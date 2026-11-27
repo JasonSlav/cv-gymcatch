@@ -3,7 +3,7 @@
 Cakupan:
 - Registry total 26 (12 legacy + 14 baru); reverse_plank ditunda (tidak ada).
 - Threshold/hysteresis/smooth_window/rom_reference 14 config baru persis
-  laporan kalibrasi (output/calibration/calibration_report.csv).
+  laporan kalibrasi (calibration/report/calibration_report.csv).
 - Status kalibrasi per config (exact 7; non-exact 7; prone_ytw provisional).
 - 12 config lama (termasuk 4 push-up) TIDAK berubah: threshold lama,
   hysteresis default 10°, tanpa calibration_status.
@@ -29,7 +29,7 @@ from src.pipeline import (  # noqa: E402
 )
 
 
-# --- data kunci dari output/calibration/calibration_report.csv (Fase A) ---
+# --- data kunci dari calibration/report/calibration_report.csv (Fase A) ---
 
 # name: (up, down, hysteresis, smooth_window, rom_reference, camera, status)
 CALIBRATED_CONFIGS = {

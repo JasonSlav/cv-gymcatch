@@ -1,0 +1,20 @@
+file,movement_id,candidate_reps_left,candidate_reps_right,expected_reps_left,expected_reps_right,target_duration_sec,confirmed,status,notes
+arm-circles.mp4,arm_circle,,3,,3,,yes,provisional,Video 2.6 dtk; threshold rendah (up=65/down=60); 3 rep hanya stabil di smooth 3; smooth 7 = 0. PROVISIONAL
+Bird-Dog-SnapYT.App.mp4,bird_dog,1,2,1,2,,yes,needs_revalidation,Target ideal 2/2. Rep ke-2 kiri tidak selesai: video berakhir sebelum kembali ke posisi awal. Perlu rekaman ulang
+Close-Grip-Push-SnapYT.App.mp4,pushup_close_grip,3,,3,,,yes,unstable,Catatan: verifikasi margin threshold dari kurva
+Decline-Push-Ups-SnapYT.App.mp4,pushup_decline,5,,5,,,yes,unstable,Rep ke-5 di tepi akhir video; terdeteksi pada smooth 3/5 tapi hilang di smooth 7. Wajib verifikasi visual
+Downward-dog-to-SnapYT.App.mp4,plank_downward_dog,,3,,3,,yes,exact_match,
+Incline-push-ups-SnapYT.App.mp4,pushup_incline,3,,3,,,yes,exact_match,
+Shoulder-Taps-SnapYT.App.mp4,shoulder_taps,5,6,5,6,,yes,needs_trajectory_metric,Diagnostik sudut: 5/6 hanya pada smooth 5 dengan margin <1 derajat; tidak stabil (smooth 3 = 7/7; smooth 7 = 4/5). Target 5/6 BELUM tervalidasi; perlu wrist-trajectory. Threshold TIDAK diklaim memenuhi target
+Plank-Up-Down-SnapYT.App.mp4,plank_up_down,5,,5,,,yes,exact_match,Sisi kanan undercount (4); target divalidasi pada sisi kiri
+Prone-YTW-SnapYT.App.mp4,prone_ytw,1,,1,,,yes,exact_match,Verify shoulder-angle candidate count
+Reverse-Plank-SnapYT.App.mp4,reverse_plank,,,,,30,yes,static_duration,Target 30 dtk adalah target durasi bukan hasil aktual. Video hold hanya 7.8 dtk
+Reverse-Snow-Angel-SnapYT.App.mp4,reverse_snow_angel,4,,4,,,yes,unstable,Validitas frame rendah; verifikasi visual wajib
+Self-resisted-bicep-curl-SnapYT.App.mp4,bicep_curl_self_resisted,,4,,4,,yes,exact_match,Verify elbow-angle candidate count
+Superman-exercise-SnapYT.App.mp4,superman,5,5,5,5,,yes,exact_match,ROM kecil (~17 derajat); gap threshold 5 derajat; exact_match stabil di smooth 3/5/7
+Triceps-Extension-Push-ups-SnapYT.App.mp4,pushup_triceps,4,4,4,4,,yes,exact_match,
+Wall-walk-SnapYT.App.mp4,wall_walk_hold,,1,,1,,yes,exact_match,STATIC mode + override up=115/down=25 untuk stabilitas smoothing
+coach_diamondpushup_samping.mp4,pushup_diamond,,3,,3,,yes,exact_match,Shared chest/arms
+coach_pikepushup_samping.mp4,pushup_pike,,3,,3,,yes,exact_match,Weak screening separation; verify plot
+coach_pushupnormal_samping.mp4,pushup_standard,,3,,3,,yes,exact_match,
+coach_widepushup_samping.mp4,pushup_wide,,3,,3,,yes,exact_match,

@@ -29,5 +29,9 @@ Thumbs.db
 opencode.json
 history.db
 
+# Artefak tooling lokal (bukan bagian repo)
+.llmyze/
+.llmyze.zip
+
 # Environment (rahasia)
 .env

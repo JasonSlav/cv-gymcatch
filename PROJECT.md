@@ -209,7 +209,9 @@ Landmark MediaPipe: 23 (L hip), 25 (L knee), 27 (L ankle)
 
 ### 6.8 Kalibrasi Fase A & Status Config (2026-11-26)
 - Kalibrasi grid search pada 19 video berlabel (`calibration/manifest.csv`,
-  `calibration/labels.csv`); hasil di `output/calibration/`.
+  `calibration/labels.csv`); report hasil di `calibration/report/`
+  (di-versioning), artefak besar (series/curves/review) tetap di
+  `output/calibration/` (gitignored).
 - `MovementConfig` kini memiliki `hysteresis`, `smooth_window`,
   `calibration_status`, dan `calibration_note`. Config lama memakai default
   `hysteresis=10°`, `smooth_window=5`, tanpa status — perilaku tidak berubah.

@@ -1,0 +1,20 @@
+file,movement_id,group,joint_name,parent,joint,child,right_parent,right_joint,right_child,camera_angle_target,camera_angle_current,exercise_type,status,expected_reps,notes
+arm-circles.mp4,arm_circle,shoulder,shoulder,23,11,13,24,12,14,front,front,dynamic,calibrate,,Updated video; shoulder-angle may still need trajectory metric
+Bird-Dog-SnapYT.App.mp4,bird_dog,back,hip,11,23,25,12,24,26,side,side,dynamic,perlu_tuning,,Slow rep; verify candidate count from plot
+Close-Grip-Push-SnapYT.App.mp4,pushup_close_grip,arms,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,
+Decline-Push-Ups-SnapYT.App.mp4,pushup_decline,chest,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,
+Downward-dog-to-SnapYT.App.mp4,plank_downward_dog,shoulder,hip,11,23,25,12,24,26,side,side,dynamic,calibrate,,
+Incline-push-ups-SnapYT.App.mp4,pushup_incline,chest,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,
+Shoulder-Taps-SnapYT.App.mp4,shoulder_taps,shoulder,shoulder,23,11,13,24,12,14,front,front,dynamic,calibrate,,Updated front view
+Plank-Up-Down-SnapYT.App.mp4,plank_up_down,arms,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,
+Prone-YTW-SnapYT.App.mp4,prone_ytw,back,shoulder,23,11,13,24,12,14,front,front,dynamic,perlu_tuning,,Verify shoulder-angle candidate count
+Reverse-Plank-SnapYT.App.mp4,reverse_plank,back,hip,11,23,25,12,24,26,side,side,static,calibrate_static,,Video shorter than 30s target duration
+Reverse-Snow-Angel-SnapYT.App.mp4,reverse_snow_angel,back,shoulder,23,11,13,24,12,14,front,front,dynamic,calibrate,,Updated front/overhead view
+Self-resisted-bicep-curl-SnapYT.App.mp4,bicep_curl_self_resisted,arms,elbow,11,13,15,12,14,16,front,front,dynamic,perlu_tuning,,Verify elbow-angle candidate count
+Superman-exercise-SnapYT.App.mp4,superman,back,hip,11,23,25,12,24,26,side,side,dynamic,calibrate,,Small ROM; verify from plot
+Triceps-Extension-Push-ups-SnapYT.App.mp4,pushup_triceps,arms,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,
+Wall-walk-SnapYT.App.mp4,wall_walk_hold,shoulder,shoulder,23,11,13,24,12,14,side,side,dynamic,calibrate,,Updated video is wall-walk reps, not static hold
+coach_diamondpushup_samping.mp4,pushup_diamond,chest+arms,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,Shared chest/arms
+coach_pikepushup_samping.mp4,pushup_pike,shoulder,elbow,11,13,15,12,14,16,side,side,dynamic,perlu_tuning,,Weak screening separation; verify plot
+coach_pushupnormal_samping.mp4,pushup_standard,chest,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,
+coach_widepushup_samping.mp4,pushup_wide,chest,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,

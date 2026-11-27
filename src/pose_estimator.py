@@ -231,7 +231,53 @@ class PoseEstimator:
         except Exception as e:
             raise PoseEstimatorError(f"Gagal membuat PoseLandmarker: {e}") from e
 
+        self._model_path = str(model_path)
+        self._num_poses = num_poses
+        self._min_detection_confidence = min_pose_detection_confidence
+        self._min_presence_confidence = min_pose_presence_confidence
+        self._static_detector = None
         self._closed = False
+
+    def _ensure_static_detector(self) -> None:
+        """Buat detector IMAGE mode (tanpa tracking antar-frame) saat dibutuhkan."""
+        if self._static_detector is not None:
+            return
+        model_path = Path(self._model_path)
+        base_options = mp_python.BaseOptions(model_asset_path=str(model_path))
+        options = mp_vision.PoseLandmarkerOptions(
+            base_options=base_options,
+            running_mode=mp_vision.RunningMode.IMAGE,
+            num_poses=self._num_poses,
+            min_pose_detection_confidence=self._min_detection_confidence,
+            min_pose_presence_confidence=self._min_presence_confidence,
+        )
+        try:
+            self._static_detector = mp_vision.PoseLandmarker.create_from_options(options)
+        except Exception as e:
+            raise PoseEstimatorError(f"Gagal membuat static PoseLandmarker: {e}") from e
+
+    def detect_static(self, frame_bgr: np.ndarray) -> PoseResult:
+        """
+        Deteksi pose per-frame tanpa temporal tracking (IMAGE mode).
+
+        Gunakan untuk video di mana VIDEO mode tracking drift
+        (misal: pose inverted/overhead seperti wall walk).
+
+        Raises
+        ------
+        PoseEstimatorError
+            Jika estimator sudah ditutup atau frame tidak valid.
+        """
+        if self._closed:
+            raise PoseEstimatorError("Estimator sudah ditutup (close() dipanggil).")
+        if frame_bgr is None or frame_bgr.size == 0:
+            raise PoseEstimatorError("Frame kosong atau None.")
+
+        self._ensure_static_detector()
+        rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
+        mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
+        raw_result = self._static_detector.detect(mp_image)
+        return convert_result(raw_result)
 
     def detect(self, frame_bgr: np.ndarray, timestamp_ms: int) -> PoseResult:
         """
@@ -268,6 +314,12 @@ class PoseEstimator:
         """Release resource MediaPipe. Aman dipanggil berkali-kali."""
         if self._closed:
             return
+        static_detector = getattr(self, "_static_detector", None)
+        if static_detector is not None:
+            try:
+                static_detector.close()
+            except Exception:  # noqa: BLE001
+                pass
         try:
             self._detector.close()
         finally:
