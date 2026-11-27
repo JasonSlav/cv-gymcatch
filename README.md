@@ -105,26 +105,28 @@ Hasil analisis (CSV, Grafik, Teks Ringkasan) akan tersimpan di folder `output/`.
 ```cmd
 pip install -r requirements-dev.txt
 ```
-- Jalankan seluruh unit test (167 test, folder `tests/`):
+- Jalankan seluruh unit test (223 test, folder `tests/`):
 ```cmd
 pytest tests/ -q
 ```
 - Test Streamlit legacy (opsional): `pytest legacy/ -q`.
-- Detail teknis (keterbatasan, konvensi sudut, log keputusan) ada di [`PROJECT.md`](PROJECT.md).
+- Detail teknis (keterbatasan, konvensi sudut, log keputusan, status kalibrasi) ada di [`PROJECT.md`](PROJECT.md).
 
 ---
 
 ## 🚀 Roadmap & Skalabilitas
 Sistem ini dirancang secara modular. Logika utama (deteksi pose, perhitungan sudut, state machine repetisi) terpisah dari antarmuka (UI).
-- **Gerakan yang Didukung Saat Ini (12):** Squat, Push-up, Lunge, Deadlift, Plank, Overhead Press, Row, Calf Raise, Crunch, Glute Bridge, Bicep Curl, Lateral Raise — satu file config per gerakan di `src/movements/`.
+- **Gerakan yang Didukung Saat Ini (26 config):** 12 gerakan legacy (Squat, Push-up, Crunch, Back Up, V-Sit, dll.) + 14 gerakan hasil kalibrasi Fase A (`arm_circle`, `bird_dog`, `pushup_close_grip`, `pushup_decline`, `plank_downward_dog`, `pushup_incline`, `shoulder_taps`, `plank_up_down`, `prone_ytw`, `reverse_snow_angel`, `bicep_curl_self_resisted`, `superman`, `pushup_triceps`, `wall_walk_hold`) — satu file config per gerakan di `src/movements/`.
+- **Status kalibrasi:** 7 config `exact_match`, 7 config non-exact (`provisional`/`unstable`/`needs_revalidation`/`needs_trajectory_metric`, terdaftar untuk riset — tidak diekspos UI); `reverse_plank` ditunda. Config lama tetap memakai threshold/hysteresis legacy.
+- **Perspektif kamera:** sudut adalah proyeksi 2D — threshold kalibrasi side-view tidak berlaku untuk video front-view (dan sebaliknya) tanpa kalibrasi terpisah. 4 push-up lama dibekukan sampai ada video front berlabel.
 - **Auto-Detect:** Sistem 100% otomatis — jenis gerakan dideteksi Decision Tree (`src/auto_detect.py`) dari fitur postur video (tubuh mendatar, asimetri kiri-kanan, hip hinge, ROM sendi) tanpa dropdown.
-- **Pengembangan Selanjutnya:** Kalibrasi ambang Auto-Detect dengan video nyata; gerakan baru cukup menambah file konfigurasi di `src/movements/` + registrasi di `__init__.py`.
+- **Pengembangan Selanjutnya:** Kalibrasi ambang Auto-Detect dengan video nyata; validasi config non-exact dengan lebih banyak video; gerakan baru cukup menambah file konfigurasi di `src/movements/` + registrasi di `__init__.py`.
 - **Validasi Ilmiah:** Perbandingan hasil AI dengan penilaian ahli/instruktur (rubrik) untuk menguji akurasi klinis.
 
 ---
 
 ## ⚙️ Batasan Sistem
 - **Analisis 2D:** Sudut yang diukur adalah proyeksi 2D dari kamera, bukan sudut anatomis 3D.
-- **Posisi Kamera:** Hasil terbaik didapat jika kamera sejajar lantai (setinggi pinggul) dan mengambil dari samping (sagittal view).
+- **Posisi Kamera:** Hasil terbaik didapat jika kamera sejajar lantai (setinggi pinggul) dan mengambil dari samping (sagittal view). Threshold kalibrasi tidak invariant terhadap sudut kamera — rekaman dengan sudut berbeda dari video kalibrasi dapat menghasilkan hitungan rep yang berbeda.
 - **Video Codec:** Hasil analisis menggunakan WebM (vp80) sehingga dapat diputar langsung di browser. File video juga dapat diunduh.
 - **Skor & Feedback:** Skor kualitas, stabilitas, dan feedback teknis dihasilkan dari aturan sederhana (rule-based), bukan validasi klinis. Disclaimer ditampilkan di UI.

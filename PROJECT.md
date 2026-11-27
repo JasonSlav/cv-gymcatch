@@ -118,7 +118,7 @@ C:\Projects\cv\gymcatch\
 │     ├─ squat.py ... glute_bridge.py  # 12 config gerakan
 │     └─ template.py           # template gerakan baru
 │
-├─ tests\                      # unit test (167 test)
+├─ tests\                      # unit test (223 test)
 │  ├─ test_geometry.py
 │  ├─ test_metrics.py
 │  ├─ test_video_io.py
@@ -126,7 +126,8 @@ C:\Projects\cv\gymcatch\
 │  ├─ test_visualize.py
 │  ├─ test_report.py
 │  ├─ test_pipeline.py
-│  └─ test_auto_detect.py
+│  ├─ test_auto_detect.py
+│  └─ test_calibrated_configs.py
 │
 ├─ history.db                  # SQLite (login & riwayat) — di-gitignore
 ├─ models\
@@ -206,6 +207,40 @@ Landmark MediaPipe: 23 (L hip), 25 (L knee), 27 (L ankle)
 - Validasi berikutnya membutuhkan minimal **3 video berlabel** dengan
   variasi ROM, tempo, kontrol gerakan, dan kemampuan subjek.
 
+### 6.8 Kalibrasi Fase A & Status Config (2026-11-26)
+- Kalibrasi grid search pada 19 video berlabel (`calibration/manifest.csv`,
+  `calibration/labels.csv`); hasil di `output/calibration/`.
+- `MovementConfig` kini memiliki `hysteresis`, `smooth_window`,
+  `calibration_status`, dan `calibration_note`. Config lama memakai default
+  `hysteresis=10°`, `smooth_window=5`, tanpa status — perilaku tidak berubah.
+- `pipeline.analyze_side()` menerima `hysteresis` & `smooth_window`;
+  `analyze_video()` meneruskan dari config via `_analyze_side_from_config()`.
+  Smoothing hanya terjadi **sekali di `count_reps()`**.
+- **14 config baru** terdaftar (total registry 26 = 12 legacy + 14 baru):
+  - `exact_match` (7): `plank_downward_dog`, `pushup_incline`,
+    `plank_up_down`, `bicep_curl_self_resisted`, `superman`,
+    `pushup_triceps`, `wall_walk_hold`.
+  - non-exact (7): `arm_circle` (provisional), `bird_dog`
+    (needs_revalidation), `pushup_close_grip` (unstable),
+    `pushup_decline` (unstable), `shoulder_taps` (needs_trajectory_metric),
+    `reverse_snow_angel` (unstable), `prone_ytw` (provisional; report
+    exact tetapi n=1).
+  - Config non-exact terdaftar untuk riset — bukan produksi dan tidak
+    diekspos di UI.
+- **`reverse_plank` ditunda** (static_duration; video hold 7.8 dtk vs
+  target 30 dtk) — tidak dibuat config, tidak mendaftar threshold.
+- **4 push-up lama dibekukan**: `pushup_standard`, `pushup_wide`,
+  `pushup_diamond`, `pushup_pike` tetap memakai threshold/hysteresis lama.
+  Kalibrasi side-view Fase A **tidak diterapkan** karena sudut adalah
+  proyeksi 2D piksel (§6.1) yang tidak invariant terhadap perspektif —
+  threshold side tidak boleh dipindah ke config front tanpa video
+  kalibrasi front berlabel. Video `data/old/*_depan.mp4` tidak masuk
+  manifest/labels Fase A sehingga tidak dipakai.
+- Risiko tersisa: `plank_up_down` kanan 4/5 (serial kanan ~87/173 frame
+  valid); `superman` margin 1.76° (h5 wajib); `prone_ytw` n=1;
+  `shoulder_taps` margin 0.45°; `rom_reference` dari 1 video (p75) bersifat
+  provisional.
+
 ---
 
 ## 7. Parameter yang Dihasilkan
@@ -275,6 +310,8 @@ Ditampilkan sebagai panduan di UI (halaman Flask `index.html` & app.py legacy):
 6. Metrik consistency adalah **proxy visual**, bukan ukuran universal.
 7. Auto-Detect (Decision Tree) dan threshold 12 gerakan adalah **heuristik prototype** — belum dikalibrasi/diuji dengan video nyata untuk semua gerakan.
 8. Threshold Back Up 160°, `rom_reference` 42°, dan movement control adalah **provisional**; baru diuji pada 1 video dan bukan standar klinis.
+9. Threshold kalibrasi Fase A **tidak invariant terhadap sudut kamera**: sudut 2D piksel berubah dengan perspektif, sehingga threshold side-view tidak berlaku untuk rekaman front-view (dan sebaliknya) tanpa kalibrasi terpisah.
+10. 14 config baru hasil kalibrasi Fase A berasal dari **1 video per gerakan** (B/C-provisional); 7 config non-exact tidak siap produksi.
 
 ### Asumsi
 1. Video memenuhi protokol pengambilan (side view, 1 orang, full body).
@@ -314,7 +351,7 @@ Ditampilkan sebagai panduan di UI (halaman Flask `index.html` & app.py legacy):
 
 1. **Bekerja bertahap**, tidak membangun semua fitur sekaligus.
 2. **Modularitas ketat**: Satu file = satu tanggung jawab (UI, Pipeline, Geometri, dll).
-3. **Selalu jalankan test** setelah implementasi (167 unit test).
+3. **Selalu jalankan test** setelah implementasi (223 unit test).
 4. **Jujur pada hasil**: Jangan klaim fitur berjalan jika belum diuji dengan data nyata.
 5. **Jangan tambah dependensi** di luar yang terkunci tanpa persetujuan.
 6. **Laporkan error/gagal** apa adanya, jangan di-*bypass*.
@@ -339,6 +376,7 @@ Ditampilkan sebagai panduan di UI (halaman Flask `index.html` & app.py legacy):
 | 2026-10-25 | Migrasi UI dari Streamlit ke Flask + HTML murni | Streamlit terlalu terbatas untuk mencapai desain mockup 100%; Flask memisahkan Frontend (HTML/JS) dan Backend (Python/AI) secara bersih. |
 | 2026-11-09 | Implementasi 12 gerakan arketipe dan Decision Tree Auto-Detect | Sistem 100% otomatis tanpa dropdown; 12 config di `src/movements/` + klasifikasi postur (horizontal, asimetri kiri-kanan, torso, ROM sendi) di `src/auto_detect.py` |
 | 2026-11-19 | Back Up: threshold 160°, `rom_reference` 42°, movement control diagnostik, output `joint_angle.*` | Kalibrasi provisional dari 1 video (5 repetisi, sudut 149–180°); movement control tidak masuk skor dan bukan validasi klinis. Perlu minimal 3 video berlabel. |
+| 2026-11-26 | Kalibrasi Fase A: +14 config baru (registry 26), field `hysteresis`/`smooth_window`/`calibration_status`/`calibration_note`, 4 push-up lama dibekukan | Threshold side-view tidak diterapkan ke config front (sudut 2D tidak invariant terhadap perspektif); `reverse_plank` ditunda (video 7.8 dtk < target 30 dtk); 7 config non-exact hanya untuk riset. |
 
 ---
 
@@ -348,11 +386,16 @@ Arsitektur `src/movements/` memungkinkan penambahan gerakan baru tanpa
 menyentuh pipeline utama.
 
 - State machine, konsistensi & skor tetap di `src/metrics.py` (generic).
-- Ambang sudut, indeks landmark & pesan feedback **per gerakan** di `src/movements/<nama>.py` (12 config + `template.py` untuk gerakan baru).
-- Didukung saat ini (12): **Squat, Push-up, Lunge, Deadlift, Plank, Overhead Press, Row, Calf Raise, Crunch, Glute Bridge, Bicep Curl, Lateral Raise** — dideteksi otomatis via Decision Tree `src/auto_detect.py`.
+- Ambang sudut, indeks landmark & pesan feedback **per gerakan** di `src/movements/<nama>.py` (26 config: 12 legacy + 14 hasil kalibrasi Fase A + `template.py` untuk gerakan baru).
+- Config hasil kalibrasi membawa `calibration_status` (`exact_match` /
+  `provisional` / `unstable` / `needs_revalidation` /
+  `needs_trajectory_metric`); yang non-exact hanya untuk riset, tidak
+  diekspos UI.
+- `reverse_plank` ditunda sampai ada video hold ≥30 dtk.
+- Kalibrasi front-view untuk 4 push-up lama masih menunggu video berlabel.
 - Gerakan baru = file config baru + registrasi di `__init__.py`.
 - Validasi ilmiah: perbandingan hasil AI dengan rubrik ahli/instruktur.
 
 ---
 
-*Terakhir diperbarui: 2026-11-09*
+*Terakhir diperbarui: 2026-11-26*

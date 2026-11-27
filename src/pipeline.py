@@ -21,6 +21,8 @@ import cv2
 
 from src.metrics import (
     DEFAULT_DOWN_THRESHOLD,
+    DEFAULT_HYSTERESIS,
+    DEFAULT_SMOOTH_WINDOW,
     DEFAULT_UP_THRESHOLD,
     MIN_REPS_FOR_CONSISTENCY,
     RepCountResult,
@@ -34,6 +36,7 @@ from src.metrics import (
     generate_rule_based_feedback,
 )
 from src.movements import get_movement_config
+from src.movements.base import MovementConfig
 from src.pose_estimator import (
     PoseEstimator,
     PoseEstimatorError,
@@ -123,17 +126,24 @@ def analyze_side(
     side_name: str,
     up_threshold: float = DEFAULT_UP_THRESHOLD,
     down_threshold: float = DEFAULT_DOWN_THRESHOLD,
+    hysteresis: float = DEFAULT_HYSTERESIS,
+    smooth_window: int = DEFAULT_SMOOTH_WINDOW,
 ) -> SideAnalysis:
     """
     Hitung rep count, ROM, consistency untuk satu sisi.
 
     Murni — bisa di-unit-test tanpa video atau model.
     Threshold dari konfigurasi gerakan (default: squat).
+
+    Smoothing hanya terjadi di dalam `count_reps()` (sekali per sisi);
+    fungsi ini tidak melakukan smoothing tambahan.
     """
     rep_result = count_reps(
         angles,
         up_threshold=up_threshold,
         down_threshold=down_threshold,
+        hysteresis=hysteresis,
+        smooth_window=smooth_window,
     )
     rom = compute_rom(angles)
     consistency = None
@@ -147,6 +157,26 @@ def analyze_side(
         rom=rom,
         consistency=consistency,
         rep_result=rep_result,
+    )
+
+
+def _analyze_side_from_config(
+    angles: Sequence[Optional[float]],
+    side_name: str,
+    config: MovementConfig,
+) -> SideAnalysis:
+    """analyze_side dengan seluruh parameter state machine dari config.
+
+    Satu titik pemetaan MovementConfig → analyze_side → count_reps agar
+    hysteresis & smooth_window config tidak bisa terlewat di jalur video.
+    """
+    return analyze_side(
+        angles,
+        side_name,
+        config.up_threshold,
+        config.down_threshold,
+        hysteresis=config.hysteresis,
+        smooth_window=config.smooth_window,
     )
 
 
@@ -342,13 +372,9 @@ def analyze_video(
     finally:
         writer.release()
 
-    # --- Analisis (threshold dari konfigurasi gerakan) ---
-    left_analysis = analyze_side(
-        left_angles, "kiri", config.up_threshold, config.down_threshold
-    )
-    right_analysis = analyze_side(
-        right_angles, "kanan", config.up_threshold, config.down_threshold
-    )
+    # --- Analisis (threshold + hysteresis + smoothing dari konfigurasi) ---
+    left_analysis = _analyze_side_from_config(left_angles, "kiri", config)
+    right_analysis = _analyze_side_from_config(right_angles, "kanan", config)
 
     # --- Sampel frame (cadangan tampilan web bila video WebM gagal diputar) ---
     valley_idx = (

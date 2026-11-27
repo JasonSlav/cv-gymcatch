@@ -91,3 +91,18 @@ class MovementConfig:
 
     # Movement control opsional; None = tidak dihitung (perilaku lama).
     control_rules: Optional[MovementControlRules] = None
+
+    # Hysteresis state machine rep counting (derajat). Default 10° =
+    # perilaku lama; config hasil kalibrasi umumnya memakai 5°.
+    hysteresis: float = 10.0
+
+    # Window smoothing sinyal sudut sebelum state machine. Default 5.
+    smooth_window: int = 5
+
+    # Status kalibrasi threshold: "legacy" (pra-kalibrasi), "exact_match",
+    # "provisional", "unstable", "needs_revalidation", atau
+    # "needs_trajectory_metric". None = config lama tanpa klaim status.
+    calibration_status: Optional[str] = None
+
+    # Catatan singkat asal-usul threshold & risikonya; boleh None.
+    calibration_note: Optional[str] = None
