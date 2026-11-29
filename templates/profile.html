@@ -137,6 +137,16 @@
         }
         .auth-links a { color: var(--accent-cyan); text-decoration: none; }
         .auth-links a:hover { text-decoration: underline; }
+        .auth-links .logout-form { display: inline; }
+        .auth-links .logout-form button {
+            background: none;
+            border: 0;
+            color: var(--accent-cyan);
+            cursor: pointer;
+            font: inherit;
+            padding: 0;
+        }
+        .auth-links .logout-form button:hover { text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -157,6 +167,7 @@
         {% endfor %}
 
         <form method="post" action="/profile/update">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <h2 class="section-title" data-id="Edit Profil" data-en="Edit Profile">Edit Profil</h2>
 
             <label for="username" data-id="Username" data-en="Username">Username</label>
@@ -179,6 +190,7 @@
         <div class="divider"></div>
 
         <form method="post" action="/profile/password">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <h2 class="section-title" data-id="Ganti Password" data-en="Change Password">Ganti Password</h2>
 
             <label for="old_password" data-id="Password Lama" data-en="Current Password">Password Lama</label>
@@ -205,7 +217,10 @@
             &nbsp;·&nbsp;
             <a href="/history" data-id="Aktivitas" data-en="Activity">Aktivitas</a>
             &nbsp;·&nbsp;
-            <a href="/logout" data-id="Logout" data-en="Logout">Logout</a>
+            <form method="post" action="/logout" class="logout-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" data-id="Logout" data-en="Logout">Logout</button>
+            </form>
         </div>
     </div>
 

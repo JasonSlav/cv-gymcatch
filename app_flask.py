@@ -53,6 +53,7 @@ from flask_login import (
     login_user,
     logout_user,
 )
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.security import check_password_hash, generate_password_hash
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
@@ -78,6 +79,7 @@ PROGRESS_JOB_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
 app = Flask(__name__)
 # Prototype: fallback dev key. Produksi wajib pakai env SECRET_KEY.
 app.secret_key = os.environ.get("SECRET_KEY", "gymcatch-dev-secret-prototype")
+csrf = CSRFProtect(app)
 
 RESET_TOKEN_MAX_AGE = 3600
 reset_serializer = URLSafeTimedSerializer(
@@ -95,6 +97,22 @@ def no_cache_html(response):
     if response.content_type.startswith("text/html"):
         response.headers["Cache-Control"] = "no-cache"
     return response
+
+
+@app.errorhandler(CSRFError)
+def handle_csrf_error(error):
+    """CSRF gagal: JSON untuk /analyze, teks 400 untuk form HTML."""
+    if request.path.startswith("/analyze"):
+        return jsonify(
+            {
+                "error": "Sesi formulir kedaluwarsa. Muat ulang halaman.",
+                "error_key": "csrf",
+            }
+        ), 400
+    return (
+        "Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.",
+        400,
+    )
 
 
 class User(UserMixin):
@@ -318,7 +336,7 @@ def register():
     return render_template("register.html", error=error, error_key=error_key)
 
 
-@app.route("/logout")
+@app.route("/logout", methods=["POST"])
 def logout():
     logout_user()
     return redirect(url_for("index"))
@@ -452,7 +470,8 @@ def profile():
     finally:
         conn.close()
     if user is None:
-        return redirect(url_for("logout"))
+        logout_user()
+        return redirect(url_for("index"))
     return render_template("profile.html", user=user)
 
 

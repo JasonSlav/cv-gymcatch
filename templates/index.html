@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Koribantes - Unlock Your Best Form</title>
     <!-- FontAwesome for Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -964,6 +965,9 @@
                     <span>Logout</span>
                     <span class="login-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
                 </a>
+                <form id="logout-form" method="post" action="/logout" hidden>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                </form>
             {% else %}
                 <a href="/login" class="btn-login">
                     <span>Log In</span>
@@ -1643,7 +1647,14 @@
                         } catch (_) { /* gangguan jaringan sesaat — lanjut polling */ }
                     }, 500);
 
-                    const res = await fetch("/analyze", { method: "POST", body: fd });
+                    const csrfToken = document.querySelector(
+                        'meta[name="csrf-token"]'
+                    ).content;
+                    const res = await fetch("/analyze", {
+                        method: "POST",
+                        headers: { "X-CSRFToken": csrfToken },
+                        body: fd
+                    });
                     if (res.redirected) {
                         // Belum login → server mengarahkan ke halaman login.
                         window.location.href = res.url;
@@ -1748,7 +1759,8 @@
 
             confirmOk.addEventListener("click", () => {
                 if (confirmOk.dataset.href) {
-                    window.location.href = confirmOk.dataset.href;
+                    const logoutForm = document.getElementById("logout-form");
+                    if (logoutForm) logoutForm.submit();
                 }
             });
 

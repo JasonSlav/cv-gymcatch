@@ -99,6 +99,7 @@
         {% if error %}<div class="error" data-ekey="{{ error_key or '' }}">{{ error }}</div>{% endif %}
 
         <form method="post" action="/register">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <label for="username" data-id="Username" data-en="Username">Username</label>
             <input type="text" id="username" name="username" required autocomplete="username">
 

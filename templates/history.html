@@ -988,6 +988,9 @@
                     <span>Logout</span>
                     <span class="login-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
                 </a>
+                <form id="logout-form" method="post" action="/logout" hidden>
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                </form>
             {% else %}
                 <a href="/login" class="btn-login">
                     <span>Log In</span>
@@ -1310,6 +1313,7 @@
                                 <i class="fa-solid fa-pen"></i>
                             </button>
                             <form method="post" action="/delete/{{ r.job_id }}" data-name="{{ r.video_name }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                 <button type="submit" class="btn-trash" title="Hapus" aria-label="Hapus">
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
@@ -1390,6 +1394,7 @@
             <button type="button" class="modal-close" data-rename-close aria-label="Close">&times;</button>
             <h3 class="modal-title" id="rename-title"></h3>
             <form id="rename-form" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <input class="modal-input" id="rename-input" type="text" name="video_name"
                        maxlength="200" autocomplete="off">
                 <div class="modal-actions">
@@ -1701,7 +1706,8 @@
 
             confirmOk.addEventListener("click", () => {
                 if (confirmOk.dataset.action === "logout") {
-                    window.location.href = confirmOk.dataset.href;
+                    const logoutForm = document.getElementById("logout-form");
+                    if (logoutForm) logoutForm.submit();
                 } else if (pendingDeleteForm) {
                     pendingDeleteForm.submit();
                 }
