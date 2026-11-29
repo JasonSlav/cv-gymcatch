@@ -485,7 +485,7 @@
         .modal-btn.danger:hover { border-color: #ef4444; background: #ef4444; color: #ffffff; }
 
         .modal-btn.primary {
-            border-color: rgba(0, 200, 215, 0.55);
+            border-color: rgba(200, 255, 0, 0.55);
             background: rgba(200, 255, 0, 0.12);
             color: var(--accent-cyan);
         }
@@ -877,7 +877,7 @@
             }
 
             .text-cyan, .m-angle {
-                color: #007BFF !important;
+                color: #7a9900 !important;
             }
 
             canvas, img {
@@ -1332,7 +1332,7 @@
 
             /* Teks statis i18n */
             document.querySelectorAll("[data-id]").forEach(el => {
-                el.innerHTML = el.getAttribute("data-" + lang) || el.getAttribute("data-id");
+                el.textContent = el.getAttribute("data-" + lang) || el.getAttribute("data-id");
             });
 
             /* Placeholder pencarian */
