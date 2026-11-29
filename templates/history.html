@@ -968,41 +968,11 @@
             nav .logo-text { display: none; }
         }
     </style>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <script src="/static/js/i18n.js" defer></script>
 </head>
 <body>
-    <!-- Navbar: logo kiri, menu tengah, aksi kanan -->
-    <nav>
-        <a href="/" class="logo" aria-label="Koribantes Home">
-            <img class="logo-img" src="/static/logo_koribantes.png" alt="Koribantes">
-        </a>
-
-        <div class="nav-center">
-            <a href="/" class="nav-pill">Home</a>
-            <a href="/history" class="nav-pill active">Activity</a>
-        </div>
-
-        <div class="nav-right">
-            {% if current_user.is_authenticated %}
-                <a href="/profile" class="nav-user-name">{{ current_user.username }}</a>
-                <a href="/logout" class="btn-login btn-logout" data-logout>
-                    <span>Logout</span>
-                    <span class="login-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
-                </a>
-                <form id="logout-form" method="post" action="/logout" hidden>
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                </form>
-            {% else %}
-                <a href="/login" class="btn-login">
-                    <span>Log In</span>
-                    <span class="login-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                </a>
-            {% endif %}
-            <div class="lang-toggle" id="langToggle">
-                <button type="button" class="lang-btn active" data-lang="id">ID</button>
-                <button type="button" class="lang-btn" data-lang="en">EN</button>
-            </div>
-        </div>
-    </nav>
+    {% include "_nav.html" %}
 
     {% if mode == 'detail' %}
     {% set cls = 'good' if row.score_label == 'Baik' else ('fair' if row.score_label == 'Cukup' else 'bad') %}
@@ -1335,42 +1305,7 @@
     {% endif %}
     {% endif %}
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <div class="footer-col">
-                    <div class="footer-logo">
-                        <img class="logo-img" src="/static/logo_koribantes.png" alt="Koribantes">
-                    </div>
-                    <p class="footer-desc"
-                       data-id="Dikembangkan oleh Dr. Surya Adi Saputra, S.Pd, M.Pd, AIFO untuk mendukung evaluasi gerakan dan peningkatan performa melalui teknologi inovatif."
-                       data-en="Developed by Dr. Surya Adi Saputra, S.Pd, M.Pd, AIFO to support movement evaluation and performance improvement through innovative technology.">Dikembangkan oleh Dr. Surya Adi Saputra, S.Pd, M.Pd, AIFO untuk mendukung evaluasi gerakan dan peningkatan performa melalui teknologi inovatif.</p>
-                </div>
-
-                <div class="footer-col">
-                    <h4 data-id="Sumber Daya" data-en="Resources">Sumber Daya</h4>
-                    <ul class="footer-links">
-                        <li><a href="/#about" data-id="Tentang Kami" data-en="About Us">Tentang Kami</a></li>
-                        <li><a href="mailto:?subject=Koribantes%20Contact" data-id="Kontak" data-en="Contact">Kontak</a></li>
-                        <li><a href="#" data-id="Pusat Bantuan" data-en="Help Center">Pusat Bantuan</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4 data-id="Ikuti Kami di" data-en="Follow Us On">Ikuti Kami di</h4>
-                    <div class="social-icons">
-                        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
-                        <a href="https://github.com/JasonSlav/cv-gymcatch" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="footer-bottom"
-                 data-id="© 2026 Koribantes. Hak cipta dilindungi."
-                 data-en="© 2026 Koribantes. All rights reserved.">© 2026 Koribantes. Hak cipta dilindungi.</div>
-        </div>
-    </footer>
+    {% include "_footer.html" %}
 
     <!-- Modal konfirmasi -->
     <div id="confirm-modal" class="modal" aria-hidden="true">

@@ -289,6 +289,70 @@
             margin: 0 auto 44px;
         }
 
+        .gc-carousel {
+            max-width: 1040px;
+            margin: 0 auto 44px;
+        }
+
+        .gc-carousel-track {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            padding: 4px 2px 14px;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: thin;
+        }
+
+        .gc-slide {
+            flex: 0 0 calc((100% - 48px) / 4);
+            scroll-snap-align: start;
+        }
+
+        .gc-carousel-dots {
+            display: flex;
+            justify-content: center;
+            gap: 7px;
+            margin-top: 4px;
+        }
+
+        .gc-carousel-dot {
+            width: 8px;
+            height: 8px;
+            padding: 0;
+            border: 0;
+            border-radius: 999px;
+            background: #333333;
+            cursor: pointer;
+            transition: width 0.2s ease, background 0.2s ease;
+        }
+
+        .gc-carousel-dot.active {
+            width: 24px;
+            background: var(--accent-lime);
+        }
+
+        .movement-note {
+            max-width: 780px;
+            margin: -10px auto 30px;
+            color: var(--text-muted);
+            font-size: 0.78rem;
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        .gc-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+            margin-top: 2px;
+            font-size: 0.66rem;
+            color: var(--text-muted);
+        }
+
+        .gc-meta-muted {
+            color: #777777;
+        }
+
         .movement-card {
             position: relative;
             display: flex;
@@ -667,11 +731,31 @@
 
         .modal-panel {
             display: none;
+        }
+
+        .modal-panel.active { display: block; }
+
+        .modal-panel-head {
+            margin-bottom: 14px;
+        }
+
+        .modal-panel-head h4 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .modal-panel-head p {
+            color: var(--text-muted);
+            font-size: 0.72rem;
+            line-height: 1.55;
+        }
+
+        .movement-option-list {
+            display: grid;
             grid-template-columns: repeat(2, 1fr);
             gap: 10px;
         }
-
-        .modal-panel.active { display: grid; }
 
         /* --- Toast peringatan kartu --- */
         .card-toast {
@@ -704,9 +788,10 @@
         .movement-option {
             display: flex;
             align-items: center;
-            justify-content: center;
+            justify-content: space-between;
+            gap: 10px;
             background: #1c1c1c;
-            padding: 13px 10px;
+            padding: 13px 12px;
             border-radius: 12px;
             font-family: var(--font-main);
             font-size: 0.85rem;
@@ -714,7 +799,7 @@
             color: var(--text-main);
             border: 1px solid #3a3a3a;
             cursor: pointer;
-            text-align: center;
+            text-align: left;
             transition: border-color 0.2s, background 0.2s, color 0.2s;
         }
 
@@ -724,6 +809,53 @@
             border-color: var(--accent-cyan);
             background: rgba(0, 200, 215, 0.1);
             color: var(--accent-cyan);
+        }
+
+        .movement-option-label {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .movement-status {
+            flex-shrink: 0;
+            border-radius: 999px;
+            padding: 2px 7px;
+            font-size: 0.6rem;
+            font-weight: 600;
+            line-height: 1.5;
+            white-space: nowrap;
+        }
+
+        .status-verified {
+            color: #c8ff00;
+            background: rgba(200, 255, 0, 0.1);
+        }
+
+        .status-provisional,
+        .status-warning {
+            color: #f5c542;
+            background: rgba(245, 197, 66, 0.1);
+        }
+
+        .status-unstable {
+            color: #ff8a5c;
+            background: rgba(255, 138, 92, 0.1);
+        }
+
+        .status-uncalibrated,
+        .status-unknown,
+        .status-placeholder {
+            color: #8b8b90;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .movement-option.is-placeholder {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .movement-option.is-placeholder:hover {
+            border-color: #3a3a3a;
         }
 
         /* --- About Us Section --- */
@@ -896,6 +1028,9 @@
                 grid-template-columns: repeat(2, 1fr);
                 max-width: 680px;
             }
+            .gc-slide {
+                flex-basis: calc((100% - 16px) / 2);
+            }
         }
 
         @media (max-width: 768px) {
@@ -924,7 +1059,15 @@
             .card { padding: 24px; }
             .movement-cards { margin-bottom: 32px; }
 
-            .modal-panel { grid-template-columns: 1fr; }
+            .gc-carousel-track {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                overflow: visible;
+            }
+            .gc-slide { flex: none; }
+            .gc-carousel-dots { display: none; }
+
+            .movement-option-list { grid-template-columns: 1fr; }
             .modal-dialog { padding: 24px 20px; }
 
             .footer-grid {
@@ -942,44 +1085,15 @@
                 grid-template-columns: 1fr;
                 max-width: 340px;
             }
+            .gc-carousel-track { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="/static/css/theme.css">
+    <script src="/static/js/i18n.js" defer></script>
 </head>
 <body>
 
-    <!-- Navbar: logo kiri, menu tengah, aksi kanan -->
-    <nav>
-        <a href="/" class="logo" aria-label="Koribantes Home">
-            <img class="logo-img" src="/static/logo_koribantes.png" alt="Koribantes">
-        </a>
-
-        <div class="nav-center">
-            <a href="/" class="nav-pill active">Home</a>
-            <a href="/history" class="nav-pill">Activity</a>
-        </div>
-
-        <div class="nav-right">
-            {% if current_user.is_authenticated %}
-                <a href="/profile" class="nav-user-name">{{ current_user.username }}</a>
-                <a href="/logout" class="btn-login btn-logout" data-logout>
-                    <span>Logout</span>
-                    <span class="login-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
-                </a>
-                <form id="logout-form" method="post" action="/logout" hidden>
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                </form>
-            {% else %}
-                <a href="/login" class="btn-login">
-                    <span>Log In</span>
-                    <span class="login-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-                </a>
-            {% endif %}
-            <div class="lang-toggle" id="langToggle">
-                <button type="button" class="lang-btn active" data-lang="id">ID</button>
-                <button type="button" class="lang-btn" data-lang="en">EN</button>
-            </div>
-        </div>
-    </nav>
+    {% include "_nav.html" %}
 
     <div id="page-landing">
     <!-- Hero Section -->
@@ -999,71 +1113,52 @@
             data-id="analisis gerakanmu"
             data-en="analyze your movement">analisis gerakanmu</h2>
 
-        <!-- 4 kartu kategori gerakan -->
-        <div class="movement-cards">
-            <article class="movement-card" data-category="squat" tabindex="0">
-                <div class="movement-media">
-                    <img class="movement-img" src="/static/card_squat.png" alt="" onerror="this.remove()">
-                </div>
-                <div class="movement-body">
-                    <h3 data-id="Squat" data-en="Squat">Squat</h3>
-                    <p class="movement-sub"
-                       data-id="Kedalaman, postur, dan repetisi dianalisis otomatis."
-                       data-en="Depth, posture, and repetitions analyzed automatically.">Kedalaman, postur, dan repetisi dianalisis otomatis.</p>
-                    <div class="movement-footer">
-                        <span class="sample-label" data-category-label="squat">Variasi Gerakan</span>
-                        <button type="button" class="btn-pick">Pilih</button>
-                    </div>
-                </div>
-            </article>
+        <p class="movement-note"
+           data-id="Grup berdasarkan fokus utama gerakan; satu gerakan dapat melatih beberapa otot."
+           data-en="Groups are based on each movement's primary focus; one movement can train several muscles.">Grup berdasarkan fokus utama gerakan; satu gerakan dapat melatih beberapa otot.</p>
 
-            <article class="movement-card" data-category="pushup" tabindex="0">
-                <div class="movement-media">
-                    <img class="movement-img" src="/static/card_pushup.png" alt="" onerror="this.remove()">
-                </div>
-                <div class="movement-body">
-                    <h3 data-id="Push Up" data-en="Push Up">Push Up</h3>
-                    <p class="movement-sub"
-                       data-id="Sudut sendi, keselarasan, dan kedalaman dianalisis otomatis."
-                       data-en="Joint angles, alignment, and depth analyzed automatically.">Sudut sendi, keselarasan, dan kedalaman dianalisis otomatis.</p>
-                    <div class="movement-footer">
-                        <span class="sample-label" data-category-label="pushup">Variasi Gerakan</span>
-                        <button type="button" class="btn-pick">Pilih</button>
+        <div class="gc-carousel" data-carousel>
+            <div class="gc-carousel-track" id="movementTrack">
+                {% for group in movement_groups %}
+                <article class="movement-card gc-slide{% if not group.available %} is-empty{% endif %}"
+                         data-category="{{ group.key }}"
+                         data-empty="{{ 'true' if not group.available else 'false' }}"
+                         tabindex="0">
+                    <div class="movement-media">
+                        <img class="movement-img" src="{{ group.image }}" alt="" onerror="this.remove()">
                     </div>
-                </div>
-            </article>
-
-            <article class="movement-card" data-category="crunch" tabindex="0">
-                <div class="movement-media">
-                    <img class="movement-img" src="/static/card_crunch.png" alt="" onerror="this.remove()">
-                </div>
-                <div class="movement-body">
-                    <h3 data-id="Crunch" data-en="Crunch">Crunch</h3>
-                    <p class="movement-sub"
-                       data-id="Sudut torso, rentang gerak, dan irama dianalisis otomatis."
-                       data-en="Torso angle, range, and rhythm analyzed automatically.">Sudut torso, rentang gerak, dan irama dianalisis otomatis.</p>
-                    <div class="movement-footer">
-                        <span class="sample-label" data-category-label="crunch">Variasi Gerakan</span>
-                        <button type="button" class="btn-pick">Pilih</button>
+                    <div class="movement-body">
+                        <h3 data-id="{{ group.label_id }}" data-en="{{ group.label_en }}">{{ group.label_id }}</h3>
+                        <p class="movement-sub"
+                           data-id="{{ group.description_id }}"
+                           data-en="{{ group.description_en }}">{{ group.description_id }}</p>
+                        <div class="gc-card-meta">
+                            <span data-id="{{ group.count_label_id }}" data-en="{{ group.count_label_en }}">{{ group.count_label_id }}</span>
+                            {% if group.placeholder_count %}
+                            <span class="gc-meta-muted"
+                                  data-id="{{ group.placeholder_label_id }}"
+                                  data-en="{{ group.placeholder_label_en }}">{{ group.placeholder_label_id }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="movement-footer">
+                            <span class="sample-label" data-category-label="{{ group.key }}">Variasi Gerakan</span>
+                            {% if group.available %}
+                            <button type="button" class="btn-pick">Pilih</button>
+                            {% else %}
+                            <button type="button" class="btn-pick" disabled
+                                    data-id="Segera hadir" data-en="Coming soon">Segera hadir</button>
+                            {% endif %}
+                        </div>
                     </div>
-                </div>
-            </article>
-
-            <article class="movement-card" data-category="backup" tabindex="0">
-                <div class="movement-media">
-                    <img class="movement-img" src="/static/card_backup.png" alt="" onerror="this.remove()">
-                </div>
-                <div class="movement-body">
-                    <h3 data-id="Back Up" data-en="Back Up">Back Up</h3>
-                    <p class="movement-sub"
-                       data-id="Ekstensi tulang punggung, rentang, dan kontrol dianalisis otomatis."
-                       data-en="Spinal extension, range, and control analyzed automatically.">Ekstensi tulang punggung, rentang, dan kontrol dianalisis otomatis.</p>
-                    <div class="movement-footer">
-                        <span class="sample-label" data-category-label="backup">Variasi Gerakan</span>
-                        <button type="button" class="btn-pick">Pilih</button>
-                    </div>
-                </div>
-            </article>
+                </article>
+                {% endfor %}
+            </div>
+            <div class="gc-carousel-dots" id="movementDots" aria-label="Movement groups">
+                {% for group in movement_groups %}
+                <button type="button" class="gc-carousel-dot{% if loop.first %} active{% endif %}"
+                        data-carousel-dot aria-label="{{ group.label_id }}"></button>
+                {% endfor %}
+            </div>
         </div>
 
         <!-- Upload + Panduan Perekaman -->
@@ -1154,45 +1249,7 @@
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-grid">
-                <!-- Column 1 -->
-                <div class="footer-col">
-                    <div class="footer-logo">
-                        <img class="logo-img" src="/static/logo_koribantes.png" alt="Koribantes">
-                    </div>
-                    <p class="footer-desc"
-                       data-id="Dikembangkan oleh Dr. Surya Adi Saputra, S.Pd, M.Pd, AIFO untuk mendukung evaluasi gerakan dan peningkatan performa melalui teknologi inovatif."
-                       data-en="Developed by Dr. Surya Adi Saputra, S.Pd, M.Pd, AIFO to support movement evaluation and performance improvement through innovative technology.">Dikembangkan oleh Dr. Surya Adi Saputra, S.Pd, M.Pd, AIFO untuk mendukung evaluasi gerakan dan peningkatan performa melalui teknologi inovatif.</p>
-                </div>
-
-                <!-- Column 2 -->
-                <div class="footer-col">
-                    <h4 data-id="Sumber Daya" data-en="Resources">Sumber Daya</h4>
-                    <ul class="footer-links">
-                        <li><a href="#about" data-id="Tentang Kami" data-en="About Us">Tentang Kami</a></li>
-                        <li><a href="mailto:?subject=Koribantes%20Contact" data-id="Kontak" data-en="Contact">Kontak</a></li>
-                        <li><a href="#" data-id="Pusat Bantuan" data-en="Help Center">Pusat Bantuan</a></li>
-                    </ul>
-                </div>
-
-                <!-- Column 3 -->
-                <div class="footer-col">
-                    <h4 data-id="Ikuti Kami di" data-en="Follow Us On">Ikuti Kami di</h4>
-                    <div class="social-icons">
-                        <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-                        <a href="#" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
-                        <a href="https://github.com/JasonSlav/cv-gymcatch" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
-                    </div>
-                </div>
-            </div>
-            <div class="footer-bottom"
-                 data-id="© 2026 Koribantes. Hak cipta dilindungi."
-                 data-en="© 2026 Koribantes. All rights reserved.">© 2026 Koribantes. Hak cipta dilindungi.</div>
-        </div>
-    </footer>
+    {% include "_footer.html" %}
     </div><!-- /#page-landing -->
 
     <!-- Modal varian gerakan -->
@@ -1204,29 +1261,38 @@
                 data-id="Pilih Variasi Gerakan"
                 data-en="Choose a Movement Variant">Pilih Variasi Gerakan</h3>
 
-            <div class="modal-panel" data-panel="squat">
-                <button type="button" class="movement-option" data-movement="squat_standard" data-angle="side" data-id="Squat Biasa" data-en="Standard Squat">Squat Biasa</button>
-                <button type="button" class="movement-option" data-movement="squat_sumo" data-angle="front" data-id="Squat Sumo" data-en="Sumo Squat">Squat Sumo</button>
-                <button type="button" class="movement-option" data-movement="squat_plie" data-angle="front" data-id="Squat Plie" data-en="Plie Squat">Squat Plie</button>
+            {% for group in movement_groups %}
+            <div class="modal-panel" data-panel="{{ group.key }}">
+                <div class="modal-panel-head">
+                    <h4 data-id="{{ group.label_id }}" data-en="{{ group.label_en }}">{{ group.label_id }}</h4>
+                    <p data-id="{{ group.description_id }}" data-en="{{ group.description_en }}">{{ group.description_id }}</p>
+                </div>
+                <div class="movement-option-list">
+                    {% for movement in group.available %}
+                    <button type="button" class="movement-option"
+                            data-movement="{{ movement.id }}"
+                            data-angle="{{ movement.angle }}">
+                        <span class="movement-option-label"
+                              data-id="{{ movement.label_id }}"
+                              data-en="{{ movement.label_en }}">{{ movement.label_id }}</span>
+                        <span class="movement-status status-{{ movement.status_class }}"
+                              data-id="{{ movement.status_label_id }}"
+                              data-en="{{ movement.status_label_en }}">{{ movement.status_label_id }}</span>
+                    </button>
+                    {% endfor %}
+                    {% for placeholder in group.placeholders %}
+                    <button type="button" class="movement-option is-placeholder" disabled aria-disabled="true">
+                        <span class="movement-option-label"
+                              data-id="{{ placeholder.label_id }}"
+                              data-en="{{ placeholder.label_en }}">{{ placeholder.label_id }}</span>
+                        <span class="movement-status status-placeholder"
+                              data-id="Segera hadir"
+                              data-en="Coming soon">Segera hadir</span>
+                    </button>
+                    {% endfor %}
+                </div>
             </div>
-
-            <div class="modal-panel" data-panel="pushup">
-                <button type="button" class="movement-option" data-movement="pushup_standard" data-angle="front" data-id="Push-up Normal" data-en="Standard Push-up">Push-up Normal</button>
-                <button type="button" class="movement-option" data-movement="pushup_wide" data-angle="front" data-id="Push-up Lebar" data-en="Wide Push-up">Push-up Lebar</button>
-                <button type="button" class="movement-option" data-movement="pushup_diamond" data-angle="front" data-id="Push-up Diamond" data-en="Diamond Push-up">Push-up Diamond</button>
-                <button type="button" class="movement-option" data-movement="pushup_pike" data-angle="side" data-id="Push-up Pike" data-en="Pike Push-up">Push-up Pike</button>
-            </div>
-
-            <div class="modal-panel" data-panel="crunch">
-                <button type="button" class="movement-option" data-movement="crunch_standard" data-angle="side" data-id="Crunch Biasa" data-en="Standard Crunch">Crunch Biasa</button>
-                <button type="button" class="movement-option" data-movement="crunch_swimming" data-angle="side" data-id="Crunch Swimming" data-en="Swimming Crunch">Crunch Swimming</button>
-                <button type="button" class="movement-option" data-movement="crunch_bicycle" data-angle="side" data-id="Crunch Bicycle" data-en="Bicycle Crunch">Crunch Bicycle</button>
-                <button type="button" class="movement-option" data-movement="vsit_hold" data-angle="side" data-id="V-Sit Hold" data-en="V-Sit Hold">V-Sit Hold</button>
-            </div>
-
-            <div class="modal-panel" data-panel="backup">
-                <button type="button" class="movement-option" data-movement="back_up" data-angle="side" data-id="Back Up" data-en="Back Extension">Back Up</button>
-            </div>
+            {% endfor %}
         </div>
     </div>
 
@@ -1256,6 +1322,7 @@
                 progressFrames: "Memproses {done}/{total} frame",
                 na: "N/A",
                 chooseVariation: "Variasi Gerakan",
+                comingSoon: "Segera hadir",
                 pick: "Pilih",
                 selected: "Terpilih",
                 selectThisFirst: "Pilih variasi untuk gerakan ini terlebih dahulu.",
@@ -1354,6 +1421,7 @@
                 progressFrames: "Processing {done}/{total} frames",
                 na: "N/A",
                 chooseVariation: "Movement Variation",
+                comingSoon: "Coming soon",
                 pick: "Select",
                 selected: "Selected",
                 selectThisFirst: "Choose a variation for this movement first.",
@@ -1486,21 +1554,29 @@
             document.querySelectorAll(".movement-card").forEach(card => {
                 const label = card.querySelector(".sample-label");
                 if (!label) return;
+                if (card.dataset.empty === "true") {
+                    label.textContent = T[currentLang].comingSoon;
+                    return;
+                }
                 const panel = document.querySelector(
                     '.modal-panel[data-panel="' + card.dataset.category + '"]'
                 );
                 const active = card.classList.contains("selected") && panel
                     ? panel.querySelector(".movement-option.active")
                     : null;
-                label.textContent = active
-                    ? (active.getAttribute("data-" + currentLang) ||
-                        active.getAttribute("data-id"))
+                const activeLabel = active
+                    ? active.querySelector(".movement-option-label")
+                    : null;
+                label.textContent = activeLabel
+                    ? (activeLabel.getAttribute("data-" + currentLang) ||
+                        activeLabel.getAttribute("data-id"))
                     : T[currentLang].chooseVariation;
             });
         }
 
         function updatePickButtons() {
             document.querySelectorAll(".btn-pick").forEach(btn => {
+                if (btn.disabled) return;
                 btn.textContent = btn.classList.contains("confirmed")
                     ? T[currentLang].selected
                     : T[currentLang].pick;
@@ -1558,6 +1634,58 @@
             document.querySelectorAll(".lang-btn").forEach(btn => {
                 btn.addEventListener("click", () => applyLang(btn.dataset.lang));
             });
+
+            (function initMovementCarousel() {
+                const track = document.getElementById("movementTrack");
+                const dots = Array.from(document.querySelectorAll("[data-carousel-dot]"));
+                if (!track || !dots.length) return;
+                const slides = Array.from(track.querySelectorAll(".gc-slide"));
+                if (!slides.length) return;
+
+                function setActive(index) {
+                    dots.forEach((dot, dotIndex) => {
+                        const active = dotIndex === index;
+                        dot.classList.toggle("active", active);
+                        dot.setAttribute("aria-current", active ? "true" : "false");
+                    });
+                }
+
+                function activeIndex() {
+                    const slideWidth = slides[0].getBoundingClientRect().width;
+                    const gap = parseFloat(
+                        getComputedStyle(track).columnGap ||
+                        getComputedStyle(track).gap || "0"
+                    ) || 0;
+                    if (slideWidth <= 0) return 0;
+                    return Math.max(
+                        0,
+                        Math.min(
+                            slides.length - 1,
+                            Math.round(track.scrollLeft / (slideWidth + gap))
+                        )
+                    );
+                }
+
+                dots.forEach((dot, index) => {
+                    dot.addEventListener("click", () => {
+                        const slide = slides[index];
+                        if (!slide) return;
+                        track.scrollTo({
+                            left: slide.offsetLeft - slides[0].offsetLeft,
+                            behavior: "smooth"
+                        });
+                        setActive(index);
+                    });
+                });
+
+                let scrollTimer = null;
+                track.addEventListener("scroll", () => {
+                    clearTimeout(scrollTimer);
+                    scrollTimer = setTimeout(() => setActive(activeIndex()), 80);
+                });
+                window.addEventListener("resize", () => setActive(activeIndex()));
+                setActive(activeIndex());
+            })();
 
             const input = document.getElementById("videoInput");
             const btnSelect = document.getElementById("btnSelect");
@@ -1691,6 +1819,12 @@
             /* Kartu kategori → buka modal varian; tombol Pilih → konfirmasi + scroll */
             document.querySelectorAll(".movement-card").forEach(card => {
                 card.addEventListener("click", () => openModal(card.dataset.category));
+                card.addEventListener("keydown", (e) => {
+                    if ((e.key === "Enter" || e.key === " ") && e.target === card) {
+                        e.preventDefault();
+                        openModal(card.dataset.category);
+                    }
+                });
             });
             document.querySelectorAll(".btn-pick").forEach(btn => {
                 btn.addEventListener("click", (e) => {
@@ -1767,6 +1901,7 @@
             /* Pilih varian → update nilai tersembunyi, label, dan kartu terpilih */
             document.querySelectorAll(".movement-option").forEach(btn => {
                 btn.addEventListener("click", () => {
+                    if (btn.disabled || !btn.dataset.movement) return;
                     document.querySelectorAll(".movement-option").forEach(b => {
                         b.classList.remove("active");
                     });
