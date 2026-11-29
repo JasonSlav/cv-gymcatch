@@ -18,3 +18,10 @@ coach_diamondpushup_samping.mp4,pushup_diamond,chest+arms,elbow,11,13,15,12,14,1
 coach_pikepushup_samping.mp4,pushup_pike,shoulder,elbow,11,13,15,12,14,16,side,side,dynamic,perlu_tuning,,Weak screening separation; verify plot
 coach_pushupnormal_samping.mp4,pushup_standard,chest,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,
 coach_widepushup_samping.mp4,pushup_wide,chest,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,
+reverse-snow-angel2.mp4,reverse_snow_angel,back,shoulder,23,11,13,24,12,14,side,side,dynamic,calibrate,,New recording; camera side (v1 front/overhead) - not comparable to v1 threshold
+arm-circles2.mp4,arm_circle,shoulder,shoulder,23,11,13,24,12,14,front,front,dynamic,calibrate,,New recording; front view same angle as v1; direction variant only
+arm-circles2_forward.mp4,arm_circle,shoulder,shoulder,23,11,13,24,12,14,front,front,dynamic,calibrate,,New recording; front view same angle as v1; short clip 7.4s; direction variant only
+Reverse-Plank2.mp4,reverse_plank,back,hip,11,23,25,12,24,26,side,side,static,calibrate_static,,New recording; observed hold ~17s (observation; not a standard target)
+Bird-Dog2.mp4,bird_dog,back,hip,11,23,25,12,24,26,side,side,dynamic,calibrate,,New recording; same movement as v1; camera side; slow-hold pattern differs (unconfirmed)
+Prone-Y-T-W2.mp4,prone_ytw,back,shoulder,23,11,13,24,12,14,front,side,dynamic,perlu_tuning,,New recording; same movement as v1; camera side (v1 front) - not comparable
+Wall-Walk2.mp4,wall_walk_hold,shoulder,shoulder,23,11,13,24,12,14,side,side,dynamic,calibrate,,New recording; inverted/oblique; STATIC mode; multi-cycle

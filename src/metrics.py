@@ -650,3 +650,159 @@ def compute_isometric_score(
         "label": label,
         "feedback_list": feedback_list,
     }
+
+# --- Metrik non-repetisi (P1) ---
+#
+# Semua hasil metrik baru memakai skema JSON berversi agar konsumen dapat
+# melakukan fallback aman bila bentuk data berubah.
+
+METRIC_SCHEMA_VERSION = 1
+
+
+def measure_hold(
+    angles: Sequence[Optional[float]],
+    timestamps_sec: Sequence[float],
+    up_threshold: float,
+    hysteresis: float = DEFAULT_HYSTERESIS,
+    smooth_window: int = DEFAULT_SMOOTH_WINDOW,
+    min_hold_sec: float = 1.0,
+) -> dict:
+    """
+    Ukur durasi tahan (hold) dari deret sudut.
+
+    Definisi:
+    - Hold dimulai saat sudut mencapai >= up_threshold.
+    - Hold berakhir saat sudut turun di bawah (up_threshold - hysteresis),
+      sehingga noise kecil tidak memotong hold.
+    - Segmen lebih pendek dari min_hold_sec diabaikan (bukan hold).
+    - Hold utama = segmen terpanjang; total & daftar segmen ikut dilaporkan.
+
+    Return dict:
+        hold_sec, hold_total_sec, hold_segments, mean_angle, range_deg.
+    Nilai None bila tidak ada segmen valid / timestamp tidak sepadan.
+    """
+    arr = smooth_angles(angles, window=smooth_window)
+    n = len(arr)
+    ts: Optional[List[float]] = None
+    if len(timestamps_sec) == n:
+        ts = [float(t) for t in timestamps_sec]
+
+    exit_threshold = max(up_threshold - hysteresis, 0.0)
+
+    segments: List[tuple] = []
+    start: Optional[int] = None
+    for i in range(n):
+        a = arr[i]
+        if start is None:
+            if np.isfinite(a) and a >= up_threshold:
+                start = i
+        else:
+            if not np.isfinite(a) or a < exit_threshold:
+                segments.append((start, i - 1))
+                start = None
+    if start is not None:
+        segments.append((start, n - 1))
+
+    valid_segments: List[dict] = []
+    for lo, hi in segments:
+        duration = None
+        if ts is not None:
+            duration = max(0.0, ts[hi] - ts[lo])
+        if duration is not None and duration < min_hold_sec:
+            continue
+        vals = arr[lo : hi + 1]
+        vals = vals[np.isfinite(vals)]
+        valid_segments.append(
+            {
+                "start_sec": ts[lo] if ts is not None else None,
+                "end_sec": ts[hi] if ts is not None else None,
+                "duration_sec": duration,
+                "mean_angle": float(np.mean(vals)) if len(vals) else None,
+                "range_deg": float(np.max(vals) - np.min(vals)) if len(vals) else None,
+            }
+        )
+
+    if not valid_segments:
+        return {
+            "hold_sec": None,
+            "hold_total_sec": None,
+            "hold_segments": [],
+            "mean_angle": None,
+            "range_deg": None,
+        }
+
+    durations = [s["duration_sec"] or 0.0 for s in valid_segments]
+    main = valid_segments[int(np.argmax(durations))]
+    total = (
+        float(sum(durations)) if ts is not None else None
+    )
+    return {
+        "hold_sec": main["duration_sec"],
+        "hold_total_sec": total,
+        "hold_segments": valid_segments,
+        "mean_angle": main["mean_angle"],
+        "range_deg": main["range_deg"],
+    }
+
+
+def measure_position_sequence(
+    angles: Sequence[Optional[float]],
+    timestamps_sec: Sequence[float],
+    bands: Optional[Sequence[tuple]] = None,
+    smooth_window: int = DEFAULT_SMOOTH_WINDOW,
+    min_hold_sec: float = 0.5,
+) -> dict:
+    """
+    Deteksi rangkaian posisi dari band sudut (mis. Y -> T -> W).
+
+    `bands` = sequence (nama, lo, hi). Bila None/kosong, posisi TIDAK
+    dideteksi dan status "uncalibrated" (tidak ada klaim deteksi).
+
+    Sebuah posisi dianggap tercapai bila sudut berada di dalam band selama
+    >= min_hold_sec. `sequence_complete` hanya True bila seluruh band
+    muncul berurutan sesuai deklarasi.
+    """
+    if not bands:
+        return {
+            "status": "uncalibrated",
+            "positions": [],
+            "sequence_complete": None,
+            "bands_version": None,
+        }
+
+    arr = smooth_angles(angles, window=smooth_window)
+    n = len(arr)
+    ts: Optional[List[float]] = None
+    if len(timestamps_sec) == n:
+        ts = [float(t) for t in timestamps_sec]
+
+    labels: List[Optional[str]] = []
+    for a in arr:
+        label = None
+        if np.isfinite(a):
+            for name, lo, hi in bands:
+                if lo <= a <= hi:
+                    label = name
+                    break
+        labels.append(label)
+
+    positions: List[str] = []
+    run_label: Optional[str] = None
+    run_start = 0
+    for i in range(n + 1):
+        current = labels[i] if i < n else None
+        if current != run_label:
+            if run_label is not None and ts is not None:
+                if ts[i - 1] - ts[run_start] >= min_hold_sec:
+                    positions.append(run_label)
+            run_label = current
+            run_start = i
+
+    expected = [name for name, _lo, _hi in bands]
+    complete = positions == expected
+    return {
+        "status": "ok" if complete else "incomplete",
+        "positions": positions,
+        "sequence_complete": complete,
+        "bands_version": None,
+    }

@@ -96,7 +96,7 @@ TARGET_HOLD_SEC: dict[str, float] = {"reverse_plank": 30.0}
 # Video dengan tracking drift (pose inverted/overhead) pakai IMAGE mode.
 # Wall-walk WAJIB static mode: VIDEO mode tracking drift di 3-10 dtk
 # (sudut jatuh ke 0-17 derajat padahal pose diam ~157 derajat).
-STATIC_MODE_FILES: set[str] = {"Wall-walk-SnapYT.App.mp4"}
+STATIC_MODE_FILES: set[str] = {"Wall-walk-SnapYT.App.mp4", "Wall-Walk2.mp4"}
 
 # Override threshold per movement (dari hasil sweep manual + uji stabilitas).
 # wall_walk_hold: video mulai di sudut rendah (~27 derajat), naik ke ~154,
@@ -1567,6 +1567,8 @@ def main() -> int:
                 continue
 
             print(f"[{i}/{len(rows)}] {row.movement_id} <- {row.file}")
+            mode = "static" if row.file in STATIC_MODE_FILES else "video"
+            print(f"    mode={mode}")
             try:
                 series, timestamp_offset = extract_video(
                     estimator, row, timestamp_offset

@@ -47,6 +47,8 @@ ARM_CIRCLE_CONFIG = MovementConfig(
         ),
     ),
 
+    metric_kind="revolutions",
+
     calibration_status="provisional",
     calibration_note=(
         "Fase A: exact 3 rep hanya di smooth 3 (smooth 7 = 0); video 2.6 dtk; "

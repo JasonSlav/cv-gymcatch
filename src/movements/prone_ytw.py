@@ -50,6 +50,8 @@ PRONE_YTW_CONFIG = MovementConfig(
         ),
     ),
 
+    metric_kind="sequence",
+
     calibration_status="provisional",
     calibration_note=(
         "Fase A report exact_match tetapi n=1 (L1). Override menjadi "

@@ -49,6 +49,8 @@ BIRD_DOG_CONFIG = MovementConfig(
         ),
     ),
 
+    metric_kind="pairs",
+
     calibration_status="needs_revalidation",
     calibration_note=(
         "Fase A: L1/R2 (target ideal 2/2); rep ke-2 kiri tidak selesai karena "

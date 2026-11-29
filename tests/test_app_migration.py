@@ -202,3 +202,172 @@ def test_read_angle_series_accepts_legacy_and_new(tmp_path):
     new_data = app_flask._read_angle_series(modern)
     assert new_data is not None
     assert new_data["left"] == [100.0]
+
+
+def test_metric_columns_added_and_legacy_row_null(tmp_path):
+    db_path = tmp_path / "legacy.db"
+    _create_legacy_db(db_path)
+
+    app_flask.init_db(db_path)
+    app_flask.init_db(db_path)
+
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    try:
+        cols = {
+            r[1] for r in conn.execute("PRAGMA table_info(analyses)").fetchall()
+        }
+        assert "metric_kind" in cols
+        assert "metric_details" in cols
+
+        row = conn.execute(
+            "SELECT metric_kind, metric_details FROM analyses"
+            " WHERE job_id = 'req_000000000001'"
+        ).fetchone()
+        assert row["metric_kind"] is None
+        assert row["metric_details"] is None
+    finally:
+        conn.close()
+
+
+def test_parse_metric_details_fallbacks():
+    assert app_flask._parse_metric_details(None) is None
+    assert app_flask._parse_metric_details("") is None
+    assert app_flask._parse_metric_details("{not json") is None
+    assert app_flask._parse_metric_details("[1, 2]") is None
+    assert app_flask._parse_metric_details('{"hold_sec": 3}') is None
+    assert app_flask._parse_metric_details(
+        '{"schema_version": 2, "hold_sec": 3}'
+    ) is None
+
+    parsed = app_flask._parse_metric_details(
+        '{"schema_version": 1, "hold_sec": 3.2}'
+    )
+    assert parsed == {"schema_version": 1, "hold_sec": 3.2}
+
+
+def _prepare_metric_rows(db_path: Path, output_dir: Path) -> None:
+    app_flask.init_db(db_path)
+    conn = sqlite3.connect(db_path)
+    try:
+        conn.execute(
+            "INSERT INTO users (id, username, password_hash, full_name, email)"
+            " VALUES (1, 'tester', 'x', '', 'tester@example.com')"
+        )
+        rows = [
+            (
+                "req_000000000011",
+                "wall_walk_hold",
+                "hold",
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "hold_sec": 16.9,
+                        "target_sec": None,
+                        "cycles": 1,
+                    }
+                ),
+            ),
+            (
+                "req_000000000012",
+                "prone_ytw",
+                "sequence",
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "status": "uncalibrated",
+                        "positions": [],
+                        "sequence_complete": None,
+                    }
+                ),
+            ),
+            (
+                "req_000000000013",
+                "bird_dog",
+                "pairs",
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "reps_left": 1,
+                        "reps_right": 2,
+                        "pairs": 1,
+                    }
+                ),
+            ),
+            (
+                "req_000000000014",
+                "bird_dog",
+                "pairs",
+                "{not valid json",
+            ),
+        ]
+        for job_id, movement, kind, details in rows:
+            (output_dir / job_id).mkdir(parents=True, exist_ok=True)
+            conn.execute(
+                "INSERT INTO analyses (job_id, timestamp, video_name, score,"
+                " score_label, reps, rom, stability, consistency, feedbacks,"
+                " folder_path, user_id, movement_type, duration_sec,"
+                " exercise_type, movement_control, metric_kind, metric_details)"
+                " VALUES (?, '2026-11-19T10:00:00', 'old.mp4', ?, 'Cukup',"
+                " 1, 50, 90, 0.8, '[]', ?, 1, ?, 5.0, 'dynamic', NULL, ?, ?)",
+                (
+                    job_id,
+                    None if kind in ("hold", "sequence") else 70,
+                    f"output/{job_id}",
+                    movement,
+                    kind,
+                    details,
+                ),
+            )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def test_detail_renders_new_metric_kinds_and_invalid_fallback(
+    tmp_path, monkeypatch
+):
+    db_path = tmp_path / "metrics.db"
+    output_dir = tmp_path / "output"
+    output_dir.mkdir()
+    _prepare_metric_rows(db_path, output_dir)
+
+    monkeypatch.setattr(app_flask, "DB_PATH", db_path)
+    monkeypatch.setattr(app_flask, "OUTPUT_DIR", output_dir)
+    app_flask.app.config["TESTING"] = True
+
+    client = app_flask.app.test_client()
+    with client.session_transaction() as session:
+        session["_user_id"] = "1"
+        session["_fresh"] = True
+
+    hold = client.get("/result/req_000000000011")
+    assert hold.status_code == 200
+    body = hold.get_data(as_text=True)
+    assert "16.9" in body
+    assert "target belum ditetapkan" in body
+    assert "Tidak dinilai" in body
+
+    sequence = client.get("/result/req_000000000012")
+    assert sequence.status_code == 200
+    body = sequence.get_data(as_text=True)
+    assert "belum terkalibrasi" in body
+    assert "Tidak dinilai" in body
+
+    pairs = client.get("/result/req_000000000013")
+    assert pairs.status_code == 200
+    body = pairs.get_data(as_text=True)
+    assert "Pasangan" in body
+    assert "L 1" in body and "R 2" in body
+
+    invalid = client.get("/result/req_000000000014")
+    assert invalid.status_code == 200
+    body = invalid.get_data(as_text=True)
+    assert "Repetisi" in body
+
+    history = client.get("/history")
+    assert history.status_code == 200
+    body = history.get_data(as_text=True)
+    assert "Durasi Tahan" in body
+    assert "Pasangan" in body
+    assert "belum terkalibrasi" in body

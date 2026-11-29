@@ -106,3 +106,12 @@ class MovementConfig:
 
     # Catatan singkat asal-usul threshold & risikonya; boleh None.
     calibration_note: Optional[str] = None
+
+    # Jenis metrik utama: "reps" (perilaku lama), "pairs", "hold",
+    # "sequence", atau "revolutions". Default "reps" agar seluruh config
+    # lama berperilaku identik.
+    metric_kind: str = "reps"
+
+    # Band posisi (opsional) untuk metrik sequence. None = belum
+    # terkalibrasi; pipeline tidak boleh mengklaim deteksi posisi.
+    position_bands: Optional[tuple] = None

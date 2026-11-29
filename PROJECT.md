@@ -239,9 +239,32 @@ Landmark MediaPipe: 23 (L hip), 25 (L knee), 27 (L ankle)
   kalibrasi front berlabel. Video `data/old/*_depan.mp4` tidak masuk
   manifest/labels Fase A sehingga tidak dipakai.
 - Risiko tersisa: `plank_up_down` kanan 4/5 (serial kanan ~87/173 frame
-  valid); `superman` margin 1.76° (h5 wajib); `prone_ytw` n=1;
-  `shoulder_taps` margin 0.45°; `rom_reference` dari 1 video (p75) bersifat
+  valid); `superman` margin 1.76A� (h5 wajib); `prone_ytw` n=1;
+  `shoulder_taps` margin 0.45A�; `rom_reference` dari 1 video (p75) bersifat
   provisional.
+
+### 6.9 Metrik Non-Repetisi P1 (2026-11-28)
+- `MovementConfig.metric_kind` (default `"reps"`) menentukan metrik utama:
+  `pairs` (Bird Dog), `hold` (Wall Walk), `sequence` (Prone YTW),
+  `revolutions` (Arm Circle). Config lain tidak berubah.
+- **Bird Dog**: `pairs = min(reps_kiri, reps_kanan)` menjadi angka utama;
+  skor memakai sisi pembatas dengan formula rule-based yang sama (tanpa
+  formula baru). `reps` per sisi tetap dilaporkan.
+- **Wall Walk**: `hold_sec` terukur (bukan durasi video); `target_duration_sec`
+  tetap 0.0 sehingga UI menampilkan "target belum ditetapkan". Tidak ada
+  skor numerik dan ambang stabilitas 15A� tidak dipakai sebagai kriteria.
+- **Prone YTW**: `position_bands` masih `None` �+' status `uncalibrated`,
+  posisi tidak dideteksi (tidak ada klaim deteksi). Tidak ada skor numerik.
+- **Arm Circle**: revolusi per sisi (tidak dijumlahkan), arah selalu
+  `unknown`, hasil sudut 2D berlabel "estimasi sementara".
+- `metric_details` selalu memuat `schema_version: 1`; `metric_kind` dan
+  `metric_details` nullable di DB (migrasi idempotent, tanpa backfill).
+  Baris lama tetap memakai kolom lama (fallback). `reps` tetap diisi nilai
+  kompatibilitas, kecuali 0 untuk `hold`/`sequence`.
+- `AnalysisResult.score` kini `Optional[float]`; `score=None` hanya untuk
+  hold/sequence. Skor gerakan lama tidak berubah.
+- Status: metrik baru **provisional**, belum tervalidasi independen;
+  `calibration_status` tidak diubah oleh perubahan ini.
 
 ---
 

@@ -18,3 +18,10 @@ coach_diamondpushup_samping.mp4,pushup_diamond,,3,,3,,yes,exact_match,Shared che
 coach_pikepushup_samping.mp4,pushup_pike,,3,,3,,yes,exact_match,Weak screening separation; verify plot
 coach_pushupnormal_samping.mp4,pushup_standard,,3,,3,,yes,exact_match,
 coach_widepushup_samping.mp4,pushup_wide,,3,,3,,yes,exact_match,
+reverse-snow-angel2.mp4,reverse_snow_angel,10,,,,,no,fallback,Target reps left blank until human reviews plot/video; camera side (v1 front)
+arm-circles2.mp4,arm_circle,2,3,4,4,,no,provisional,Candidate reps provisional (observed 4/4); NOT confirmed; front view same angle as v1
+arm-circles2_forward.mp4,arm_circle,2,2,3,2,,no,provisional,Candidate reps provisional (observed L3/R2); NOT confirmed; short clip 7.4s; front view
+Reverse-Plank2.mp4,reverse_plank,,,,,17,no,static_duration,Observed hold ~17s; observation only - NOT a standard target or ground truth
+Bird-Dog2.mp4,bird_dog,1,1,,,,no,fallback,No rep target; slow-hold pattern differs from v1; needs human review
+Prone-Y-T-W2.mp4,prone_ytw,0,,2,,,no,fallback,Candidate L2/R provisional from observation; NOT confirmed; camera side (v1 front)
+Wall-Walk2.mp4,wall_walk_hold,0,0,,,,no,fallback,No rep target; multi-cycle inverted pose; needs human review

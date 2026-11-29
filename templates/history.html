@@ -1005,6 +1005,8 @@
     {% set cls = 'good' if row.score_label == 'Baik' else ('fair' if row.score_label == 'Cukup' else 'bad') %}
     {% set score_val = row.score if row.score is not none else 0 %}
     {% set is_static = (row.exercise_type or '') == 'static' or (row.movement_type or '') == 'vsit_hold' %}
+    {% set mkind = (row.metric_kind or '') if metric else '' %}
+    {% set unscored = mkind in ('hold', 'sequence') %}
     <div class="print-header" style="display: none; text-align: center; margin-bottom: 20px;">
         <h1>Koribantes — Laporan Analisis</h1>
         <p style="font-size: 12px; color: #666;">Dicetak pada: <span id="print-date"></span></p>
@@ -1044,6 +1046,17 @@
 
             <!-- Skor + metrik -->
             <div class="detail-right">
+                {% if unscored %}
+                <div class="card score-panel">
+                    <div class="score-panel-head">
+                        <span class="panel-pill" data-id="Penilaian" data-en="Assessment">Penilaian</span>
+                        <div class="score-main">
+                            <span class="score-tag" data-id="Tidak dinilai" data-en="Not scored">Tidak dinilai</span>
+                        </div>
+                    </div>
+                    <p class="score-note" data-id="Metrik ini dilaporkan tanpa skor numerik." data-en="This metric is reported without a numeric score.">Metrik ini dilaporkan tanpa skor numerik.</p>
+                </div>
+                {% else %}
                 <div class="card score-panel">
                     <div class="score-panel-head">
                         <span class="panel-pill" data-id="Skor Kualitas" data-en="Quality Score">Skor Kualitas</span>
@@ -1056,9 +1069,46 @@
                         <span class="score-bar-fill fill-{{ cls }}" style="width: {{ '%.1f'|format(score_val if score_val <= 100 else 100) }}%;"></span>
                     </div>
                 </div>
+                {% endif %}
 
                 <div class="detail-metrics">
-                    {% if is_static %}
+                    {% if mkind == 'hold' %}
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Durasi Tahan" data-en="Hold Duration">Durasi Tahan</span>
+                        <span class="tile-value">{% if metric.hold_sec is not none %}{{ '%.1f'|format(metric.hold_sec) }} <span data-id="detik" data-en="sec">detik</span>{% else %}N/A{% endif %}</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Target" data-en="Target">Target</span>
+                        <span class="tile-value">{% if metric.target_sec %}{{ '%.0f'|format(metric.target_sec) }} <span data-id="detik" data-en="sec">detik</span>{% else %}<span data-id="target belum ditetapkan" data-en="target not set">target belum ditetapkan</span>{% endif %}</span>
+                    </div>
+                    {% elif mkind == 'sequence' %}
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Rangkaian" data-en="Sequence">Rangkaian</span>
+                        <span class="tile-value">{% if metric.positions %}{{ metric.positions|join(' → ') }}{% else %}<span data-id="belum terkalibrasi — posisi tidak dideteksi" data-en="uncalibrated — positions not detected">belum terkalibrasi — posisi tidak dideteksi</span>{% endif %}</span>
+                    </div>
+                    {% elif mkind == 'pairs' %}
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Pasangan" data-en="Pairs">Pasangan</span>
+                        <span class="tile-value">{{ metric.pairs if metric.pairs is not none else 'N/A' }}</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Per Sisi" data-en="Per Side">Per Sisi</span>
+                        <span class="tile-value">L {{ metric.reps_left }} · R {{ metric.reps_right }}</span>
+                    </div>
+                    {% elif mkind == 'revolutions' %}
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Putaran Kiri" data-en="Left Revolutions">Putaran Kiri</span>
+                        <span class="tile-value">{{ metric.revolutions_left }}</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Putaran Kanan" data-en="Right Revolutions">Putaran Kanan</span>
+                        <span class="tile-value">{{ metric.revolutions_right }}</span>
+                    </div>
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Arah" data-en="Direction">Arah</span>
+                        <span class="tile-value"><span data-id="tidak diketahui" data-en="unknown">tidak diketahui</span></span>
+                    </div>
+                    {% elif is_static %}
                     <div class="metric-tile">
                         <span class="tile-label" data-id="Durasi Tahan" data-en="Hold Duration">Durasi Tahan</span>
                         <span class="tile-value">{% if row.duration_sec is not none %}{{ '%.1f'|format(row.duration_sec) }} <span data-id="detik" data-en="sec">detik</span>{% else %}N/A{% endif %}</span>
@@ -1077,10 +1127,26 @@
                         <span class="tile-label" data-id="Stabilitas" data-en="Stability">Stabilitas</span>
                         <span class="tile-value">{% if row.stability is not none %}{{ row.stability|int }}%{% else %}N/A{% endif %}</span>
                     </div>
-                    {% if not is_static %}
+                    {% if not is_static and not unscored %}
                     <div class="metric-tile">
                         <span class="tile-label" data-id="Konsistensi" data-en="Consistency">Konsistensi</span>
                         <span class="tile-value">{% if row.consistency is not none %}{{ '%.1f'|format(row.consistency * 100) }}%{% else %}N/A{% endif %}</span>
+                    </div>
+                    {% endif %}
+                    {% if mkind == 'hold' %}
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Siklus" data-en="Cycles">Siklus</span>
+                        <span class="tile-value">{{ metric.cycles if metric.cycles is not none else 'N/A' }}</span>
+                    </div>
+                    {% elif mkind == 'revolutions' %}
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Metode" data-en="Method">Metode</span>
+                        <span class="tile-value"><span data-id="estimasi sementara (sudut 2D)" data-en="temporary estimate (2D angle)">estimasi sementara (sudut 2D)</span></span>
+                    </div>
+                    {% elif mkind == 'sequence' %}
+                    <div class="metric-tile">
+                        <span class="tile-label" data-id="Status" data-en="Status">Status</span>
+                        <span class="tile-value">{{ 'terdeteksi' if metric.sequence_complete else ('belum lengkap' if metric.sequence_complete is not none else 'belum terkalibrasi') }}</span>
                     </div>
                     {% endif %}
                     {% if row.movement_control is not none %}
@@ -1167,6 +1233,8 @@
                 {% for r in rows %}
                     {% set cls = 'good' if r.score_label == 'Baik' else ('fair' if r.score_label == 'Cukup' else 'bad') %}
                     {% set is_static = (r.exercise_type or '') == 'static' or (r.movement_type or '') == 'vsit_hold' %}
+                    {% set mkind = (r.metric_kind or '') if r.metric else '' %}
+                    {% set unscored = mkind in ('hold', 'sequence') %}
                     <article class="activity-card"
                              data-href="/result/{{ r.job_id }}"
                              data-search="{{ (r.video_name ~ ' ' ~ r.movement_label ~ ' ' ~ r.date_label)|lower }}"
@@ -1174,16 +1242,37 @@
                         <div class="activity-left">
                             <span class="movement-badge" data-mtype="{{ r.movement_type or '' }}">{{ r.movement_label }}</span>
 
+                            {% if unscored %}
+                            <div class="score-block">
+                                <span class="metric-label" data-id="Penilaian" data-en="Assessment">Penilaian</span>
+                                <span class="score-tag" data-id="Tidak dinilai" data-en="Not scored">Tidak dinilai</span>
+                            </div>
+                            {% else %}
                             <div class="score-block">
                                 <span class="metric-label" data-id="Skor Kualitas" data-en="Quality Score">Skor Kualitas</span>
                                 <span class="score-value score-{{ cls }}">{{ '%.1f'|format(r.score if r.score is not none else 0) }}%{% if cls == 'bad' %} <i class="fa-solid fa-arrow-down"></i>{% endif %}</span>
                                 <span class="score-tag score-tag-{{ cls }}">{{ r.score_label or '' }}</span>
                             </div>
+                            {% endif %}
 
                             <div class="mini-metrics">
                                 <div class="mini-metric">
+                                    {% if mkind == 'hold' %}
+                                    <span class="mini-label" data-id="Durasi Tahan" data-en="Hold Duration">Durasi Tahan</span>
+                                    <span class="mini-value">{% if r.metric.hold_sec is not none %}{{ '%.1f'|format(r.metric.hold_sec) }} <span data-id="detik" data-en="sec">detik</span>{% else %}N/A{% endif %}</span>
+                                    {% elif mkind == 'sequence' %}
+                                    <span class="mini-label" data-id="Rangkaian" data-en="Sequence">Rangkaian</span>
+                                    <span class="mini-value">{% if r.metric.positions %}{{ r.metric.positions|join(' → ') }}{% else %}<span data-id="belum terkalibrasi" data-en="uncalibrated">belum terkalibrasi</span>{% endif %}</span>
+                                    {% elif mkind == 'pairs' %}
+                                    <span class="mini-label" data-id="Pasangan" data-en="Pairs">Pasangan</span>
+                                    <span class="mini-value">{{ r.metric.pairs if r.metric.pairs is not none else 'N/A' }}</span>
+                                    {% elif mkind == 'revolutions' %}
+                                    <span class="mini-label" data-id="Putaran" data-en="Revolutions">Putaran</span>
+                                    <span class="mini-value">L {{ r.metric.revolutions_left }} · R {{ r.metric.revolutions_right }}</span>
+                                    {% else %}
                                     <span class="mini-label" data-id="Repetisi" data-en="Repetitions">Repetisi</span>
                                     <span class="mini-value">{% if is_static %}<span data-id="Tahan" data-en="Hold">Tahan</span>{% else %}{{ r.reps if r.reps is not none else 'N/A' }}{% endif %}</span>
+                                    {% endif %}
                                 </div>
                                 <div class="mini-metric">
                                     <span class="mini-label">ROM</span>

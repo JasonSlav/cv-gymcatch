@@ -192,7 +192,9 @@ def init_db(db_path=None) -> None:
                 movement_type TEXT DEFAULT 'squat',
                 duration_sec REAL,
                 exercise_type TEXT DEFAULT 'dynamic',
-                movement_control REAL
+                movement_control REAL,
+                metric_kind TEXT,
+                metric_details TEXT
             )
             """
         )
@@ -218,6 +220,12 @@ def init_db(db_path=None) -> None:
         if "movement_control" not in cols:
             conn.execute(
                 "ALTER TABLE analyses ADD COLUMN movement_control REAL"
+            )
+        if "metric_kind" not in cols:
+            conn.execute("ALTER TABLE analyses ADD COLUMN metric_kind TEXT")
+        if "metric_details" not in cols:
+            conn.execute(
+                "ALTER TABLE analyses ADD COLUMN metric_details TEXT"
             )
         # Migrasi profil: kolom full_name & email (default string kosong).
         user_cols = {r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
@@ -632,6 +640,16 @@ def analyze():
     else:
         primary = left
 
+    # Metrik non-repetisi memakai sisi pembatas sebagai basis skor
+    # (Bird Dog: pairs = min(L, R)).
+    if result.score_side in ("kiri", "kanan"):
+        primary = left if result.score_side == "kiri" else right
+
+    # Hold/sequence tidak memakai kolom reps sebagai sumber kebenaran.
+    reps_value = (
+        0 if result.metric_kind in ("hold", "sequence") else primary.rep_count
+    )
+
     samples = [
         _to_output_url(p)
         for p in result.sample_frames
@@ -657,15 +675,20 @@ def analyze():
                     "INSERT INTO analyses (job_id, timestamp, video_name, score,"
                     " score_label, reps, rom, stability, consistency, feedbacks,"
                     " folder_path, user_id, movement_type, duration_sec,"
-                    " exercise_type, movement_control)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    " exercise_type, movement_control, metric_kind,"
+                    " metric_details)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
                         job_id,
                         datetime.now().isoformat(timespec="seconds"),
                         file.filename,
-                        round(result.score, 1),
+                        (
+                            round(result.score, 1)
+                            if result.score is not None
+                            else None
+                        ),
                         result.score_label,
-                        primary.rep_count,
+                        reps_value,
                         round(primary.rom, 1) if primary.rom is not None else None,
                         round(result.stability),
                         (
@@ -684,6 +707,12 @@ def analyze():
                             if result.movement_control is not None
                             else None
                         ),
+                        result.metric_kind,
+                        (
+                            json.dumps(result.metric_details, ensure_ascii=False)
+                            if result.metric_details is not None
+                            else None
+                        ),
                     ),
                 )
                 conn.commit()
@@ -694,9 +723,13 @@ def analyze():
 
     return jsonify(
         {
-            "score": round(result.score, 1),
+            "score": (
+                round(result.score, 1) if result.score is not None else None
+            ),
             "score_label": result.score_label,
-            "reps": primary.rep_count,
+            "reps": reps_value,
+            "metric_kind": result.metric_kind,
+            "metric_details": result.metric_details,
             "rom": round(primary.rom, 1) if primary.rom is not None else None,
             "stability": round(result.stability),
             "consistency": (
@@ -764,6 +797,25 @@ def _movement_label(movement_type: str | None) -> str:
     return _MOVEMENT_LABELS.get(key, key.replace("_", " ").capitalize())
 
 
+def _parse_metric_details(raw) -> dict | None:
+    """Parse metric_details; hanya schema_version 1 yang dipakai.
+
+    NULL, JSON invalid, bukan objek, atau versi lain → None agar UI
+    memakai fallback kolom lama (tanpa error).
+    """
+    if not raw:
+        return None
+    try:
+        value = json.loads(raw)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(value, dict):
+        return None
+    if value.get("schema_version") != 1:
+        return None
+    return value
+
+
 @app.route("/history")
 @login_required
 def history():
@@ -773,7 +825,7 @@ def history():
         rows = conn.execute(
             "SELECT id, job_id, timestamp, video_name, score, score_label, reps,"
             " rom, consistency, stability, folder_path, movement_type,"
-            " duration_sec, exercise_type"
+            " duration_sec, exercise_type, metric_kind, metric_details"
             " FROM analyses WHERE user_id = ?"
             " ORDER BY timestamp DESC, id DESC LIMIT 50",
             (current_user.get_id(),),
@@ -810,6 +862,7 @@ def history():
             date_only = r["timestamp"]
         data.append({
             **dict(r),
+            "metric": _parse_metric_details(r["metric_details"]),
             "video_file": video,
             "csv_file": csv_file,
             "movement_label": movement_label,
@@ -909,6 +962,7 @@ def result_detail(job_id: str):
         movement_label=movement_label,
         timestamp_label=timestamp_label,
         angle_data=angle_data,
+        metric=_parse_metric_details(row["metric_details"]),
     )
 
 

@@ -24,6 +24,7 @@ from src.metrics import (
     DEFAULT_HYSTERESIS,
     DEFAULT_SMOOTH_WINDOW,
     DEFAULT_UP_THRESHOLD,
+    METRIC_SCHEMA_VERSION,
     MIN_REPS_FOR_CONSISTENCY,
     RepCountResult,
     compute_consistency,
@@ -34,6 +35,8 @@ from src.metrics import (
     count_reps,
     extract_rep_curves,
     generate_rule_based_feedback,
+    measure_hold,
+    measure_position_sequence,
 )
 from src.movements import get_movement_config
 from src.movements.base import MovementConfig
@@ -110,7 +113,7 @@ class AnalysisResult:
     summary_text: str
     process_sec: float
     stability: float
-    score: float
+    score: Optional[float]
     score_label: str
     feedback_list: list[str]
     sample_frames: list[Path] = field(default_factory=list)
@@ -119,6 +122,9 @@ class AnalysisResult:
     duration_sec: float = 0.0
     movement_control: Optional[float] = None
     movement_control_details: Optional[dict] = None
+    metric_kind: str = "reps"
+    metric_details: Optional[dict] = None
+    score_side: Optional[str] = None
 
 
 def analyze_side(
@@ -396,6 +402,11 @@ def analyze_video(
         if left_analysis.rep_count >= right_analysis.rep_count
         else right_analysis
     )
+    primary_angles = left_angles if primary is left_analysis else right_angles
+    metric_kind = config.metric_kind
+    metric_details: Optional[dict] = None
+    score_side: Optional[str] = None
+
     if config.exercise_type == "static":
         score_info = compute_isometric_score(
             duration_sec, stability, config.target_duration_sec
@@ -403,6 +414,117 @@ def analyze_video(
         for side in (left_analysis, right_analysis):
             side.rep_count = 0
             side.consistency = None
+    elif metric_kind == "pairs":
+        both_valid = (
+            left_analysis.valid_frames > 0 and right_analysis.valid_frames > 0
+        )
+        pairs = (
+            min(left_analysis.rep_count, right_analysis.rep_count)
+            if both_valid
+            else None
+        )
+        if both_valid:
+            # Sisi pembatas (yang menentukan pairs) menjadi basis skor.
+            score_side = (
+                "kiri"
+                if left_analysis.rep_count <= right_analysis.rep_count
+                else "kanan"
+            )
+            basis = left_analysis if score_side == "kiri" else right_analysis
+        else:
+            basis = primary
+        score_info = generate_rule_based_feedback(
+            basis.rom,
+            basis.consistency,
+            stability,
+            config.feedback_rules,
+            config.rom_reference,
+        )
+        metric_details = {
+            "schema_version": METRIC_SCHEMA_VERSION,
+            "reps_left": left_analysis.rep_count,
+            "reps_right": right_analysis.rep_count,
+            "pairs": pairs,
+            "pairs_reason": None if both_valid else "side_missing",
+        }
+    elif metric_kind == "hold":
+        left_hold = measure_hold(
+            left_angles,
+            timestamps_sec,
+            config.up_threshold,
+            hysteresis=config.hysteresis,
+            smooth_window=config.smooth_window,
+        )
+        right_hold = measure_hold(
+            right_angles,
+            timestamps_sec,
+            config.up_threshold,
+            hysteresis=config.hysteresis,
+            smooth_window=config.smooth_window,
+        )
+        left_sec = left_hold["hold_sec"] if left_hold["hold_sec"] is not None else -1.0
+        right_sec = (
+            right_hold["hold_sec"] if right_hold["hold_sec"] is not None else -1.0
+        )
+        hold_side = "kiri" if left_sec >= right_sec else "kanan"
+        chosen = left_hold if hold_side == "kiri" else right_hold
+        chosen_analysis = (
+            left_analysis if hold_side == "kiri" else right_analysis
+        )
+        score_info = {
+            "score": None,
+            "label": "Tidak dinilai",
+            "feedback_list": [],
+        }
+        metric_details = {
+            "schema_version": METRIC_SCHEMA_VERSION,
+            "side": hold_side,
+            "hold_sec": chosen["hold_sec"],
+            "hold_total_sec": chosen["hold_total_sec"],
+            "target_sec": config.target_duration_sec or None,
+            "cycles": chosen_analysis.rep_count,
+            "mean_angle": chosen["mean_angle"],
+            "range_deg": chosen["range_deg"],
+            "method": "shoulder_angle_2d",
+            "provisional": True,
+        }
+    elif metric_kind == "sequence":
+        seq = measure_position_sequence(
+            primary_angles,
+            timestamps_sec,
+            config.position_bands,
+            smooth_window=config.smooth_window,
+        )
+        score_info = {
+            "score": None,
+            "label": "Tidak dinilai",
+            "feedback_list": [],
+        }
+        metric_details = {
+            "schema_version": METRIC_SCHEMA_VERSION,
+            "status": seq["status"],
+            "positions": seq["positions"],
+            "sequence_complete": seq["sequence_complete"],
+            "bands_version": seq["bands_version"],
+            "method": "shoulder_angle_2d",
+            "provisional": True,
+        }
+    elif metric_kind == "revolutions":
+        score_info = generate_rule_based_feedback(
+            primary.rom,
+            primary.consistency,
+            stability,
+            config.feedback_rules,
+            config.rom_reference,
+        )
+        metric_details = {
+            "schema_version": METRIC_SCHEMA_VERSION,
+            "revolutions_left": left_analysis.rep_count,
+            "revolutions_right": right_analysis.rep_count,
+            "direction": "unknown",
+            "method": "shoulder_angle_2d_proxy",
+            "provisional": True,
+        }
     else:
         score_info = generate_rule_based_feedback(
             primary.rom,
@@ -416,9 +538,6 @@ def analyze_video(
     movement_control = None
     movement_control_details = None
     if config.control_rules is not None:
-        primary_angles = (
-            left_angles if primary is left_analysis else right_angles
-        )
         movement_control_details = compute_movement_control(
             primary_angles,
             timestamps_sec,
@@ -494,4 +613,7 @@ def analyze_video(
         duration_sec=duration_sec,
         movement_control=movement_control,
         movement_control_details=movement_control_details,
+        metric_kind=metric_kind,
+        metric_details=metric_details,
+        score_side=score_side,
     )

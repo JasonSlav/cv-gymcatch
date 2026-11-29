@@ -51,6 +51,8 @@ WALL_WALK_HOLD_CONFIG = MovementConfig(
         ),
     ),
 
+    metric_kind="hold",
+
     calibration_status="exact_match",
     calibration_note=(
         "Fase A: R1 exact di smooth 3/5/7 (B-provisional). Video = repetisi "

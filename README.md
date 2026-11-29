@@ -77,6 +77,8 @@ Hasil analisis (CSV, Grafik, Teks Ringkasan) akan tersimpan di folder `output/`.
   "score": 77.8,
   "score_label": "Cukup",
   "reps": 3,
+  "metric_kind": "reps",
+  "metric_details": null,
   "rom": 130.8,
   "stability": 41,
   "consistency": 0.915,
@@ -93,6 +95,13 @@ Hasil analisis (CSV, Grafik, Teks Ringkasan) akan tersimpan di folder `output/`.
 }
 ```
 - `feedbacks` berisi pesan rule-based (dari `src/movements/`); kosong bila gerakan sudah baik.
+- `metric_kind` = jenis metrik utama: `reps` (perilaku lama), `pairs` (Bird Dog),
+  `hold` (Wall Walk), `sequence` (Prone YTW), atau `revolutions` (Arm Circle).
+- `metric_details` = objek JSON `{"schema_version": 1, ...}` untuk metrik baru;
+  `null` untuk gerakan lama. Hold/sequence tidak memiliki skor numerik
+  (`score` dan `score_label` bernilai `null`/"Tidak dinilai"). Konsumen harus
+  melakukan fallback ke kolom lama bila `metric_details` null atau versinya
+  tidak dikenal.
 - `movement_control` = diagnostik kontrol gerakan Back Up (0–100), terpisah dari skor total; `null` bila data tidak cukup.
 - `angle_data` = deret sudut per frame untuk grafik interaktif.
 - Output baru memakai `joint_angle.csv`/`joint_angle.png`; hasil lama `knee_angle.*` tetap dibaca.
