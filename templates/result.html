@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}Koribantes - Detail Analisis{% endblock %}
+{% block content %}
+{% set cls = 'good' if row.score_label == 'Baik' else ('fair' if row.score_label == 'Cukup' else 'bad') %}
+{% set score_val = row.score if row.score is not none else 0 %}
+{% set is_static = (row.exercise_type or '') == 'static' or (row.movement_type or '') == 'vsit_hold' %}
+{% set mkind = (row.metric_kind or '') if metric else '' %}
+{% set unscored = mkind in ('hold', 'sequence') %}
+<div class="print-header" style="display: none; text-align: center; margin-bottom: 20px;">
+    <h1>Koribantes — Laporan Analisis</h1>
+    <p style="font-size: 12px; color: #666;">Dicetak pada: <span id="print-date"></span></p>
+</div>
+
+<div class="max-w-5xl mx-auto">
+    <header class="text-center mt-4 mb-8 relative">
+        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-brand-green blur-[80px] opacity-20 z-0"></div>
+        <h1 class="text-3xl font-bold relative z-10"><span data-id="Detail" data-en="Analysis">Detail</span> <span class="text-brand-green" data-id="Analisis" data-en="Detail">Analisis</span></h1>
+    </header>
+
+    <div class="detail-grid">
+        <div class="card bg-brand-card rounded-2xl border border-zinc-800 video-card">
+            <span class="panel-pill" data-id="Video Dianalisis" data-en="Analyzed Video">Video Dianalisis</span>
+            {% if files.get('video') %}
+                <video controls src="/output/{{ row.job_id }}/{{ files['video'] }}" class="detail-video"></video>
+                <p class="video-placeholder-for-print"
+                   data-id="Video tidak dapat dicetak"
+                   data-en="Video cannot be printed">Video tidak dapat dicetak</p>
+            {% else %}
+                <p class="chart-empty" data-id="Video tidak tersedia" data-en="Video not available">Video tidak tersedia</p>
+            {% endif %}
+            <div class="video-meta">
+                <p class="video-name">{{ row.video_name }}</p>
+                <div class="video-meta-row">
+                    <span class="movement-badge m-movement-badge" data-mtype="{{ row.movement_type or '' }}">{{ movement_label }}</span>
+                    <span class="video-date">{{ timestamp_label }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="detail-right">
+            {% if unscored %}
+            <div class="bg-brand-card rounded-2xl p-6 border border-zinc-800">
+                <div class="score-panel-head">
+                    <span class="panel-pill" data-id="Penilaian" data-en="Assessment">Penilaian</span>
+                    <div class="score-main">
+                        <span class="score-tag" data-id="Tidak dinilai" data-en="Not scored">Tidak dinilai</span>
+                    </div>
+                </div>
+                <p class="score-note" data-id="Metrik ini dilaporkan tanpa skor numerik." data-en="This metric is reported without a numeric score.">Metrik ini dilaporkan tanpa skor numerik.</p>
+            </div>
+            {% else %}
+            <div class="bg-brand-card rounded-2xl p-6 border border-zinc-800">
+                <div class="score-panel-head">
+                    <span class="panel-pill" data-id="Skor Kualitas" data-en="Quality Score">Skor Kualitas</span>
+                    <div class="score-main">
+                        <span class="score-big score-{{ cls }}">{{ '%.1f'|format(score_val) }}%{% if cls == 'bad' %} <i class="fa-solid fa-arrow-down"></i>{% endif %}</span>
+                        <span class="score-tag score-tag-{{ cls }}">{{ row.score_label or '' }}</span>
+                    </div>
+                </div>
+                <div class="score-bar">
+                    <span class="score-bar-fill fill-{{ cls }}" style="width: {{ '%.1f'|format(score_val if score_val <= 100 else 100) }}%;"></span>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="detail-metrics">
+                {% if mkind == 'hold' %}
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Durasi Tahan" data-en="Hold Duration">Durasi Tahan</span>
+                    <span class="tile-value">{% if metric.hold_sec is not none %}{{ '%.1f'|format(metric.hold_sec) }}s{% else %}N/A{% endif %}</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Target" data-en="Target">Target</span>
+                    <span class="tile-value">{% if metric.target_sec %}{{ '%.0f'|format(metric.target_sec) }}s{% else %}<span data-id="target belum ditetapkan" data-en="target not set">target belum ditetapkan</span>{% endif %}</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Siklus" data-en="Cycles">Siklus</span>
+                    <span class="tile-value">{{ metric.cycles if metric.cycles is not none else 'N/A' }}</span>
+                </div>
+                {% elif mkind == 'sequence' %}
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Rangkaian" data-en="Sequence">Rangkaian</span>
+                    <span class="tile-value">{% if metric.positions %}{{ metric.positions|join(' → ') }}{% else %}<span data-id="posisi tidak dideteksi" data-en="positions not detected">posisi tidak dideteksi</span>{% endif %}</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Status" data-en="Status">Status</span>
+                    <span class="tile-value">{{ 'terdeteksi' if metric.sequence_complete else ('belum lengkap' if metric.sequence_complete is not none else 'belum terkalibrasi') }}</span>
+                </div>
+                {% elif mkind == 'pairs' %}
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Pasangan" data-en="Pairs">Pasangan</span>
+                    <span class="tile-value">{{ metric.pairs if metric.pairs is not none else 'N/A' }}</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Per Sisi" data-en="Per Side">Per Sisi</span>
+                    <span class="tile-value">{{ metric.reps_left }} / {{ metric.reps_right }}</span>
+                </div>
+                {% elif mkind == 'revolutions' %}
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Putaran Kiri" data-en="Left Revolutions">Putaran Kiri</span>
+                    <span class="tile-value">{{ metric.revolutions_left }}</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Putaran Kanan" data-en="Right Revolutions">Putaran Kanan</span>
+                    <span class="tile-value">{{ metric.revolutions_right }}</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Metode" data-en="Method">Metode</span>
+                    <span class="tile-value"><span data-id="estimasi sementara (sudut 2D)" data-en="temporary estimate (2D angle)">estimasi sementara (sudut 2D)</span></span>
+                </div>
+                {% elif is_static %}
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Durasi Tahan" data-en="Hold Duration">Durasi Tahan</span>
+                    <span class="tile-value">{% if row.duration_sec is not none %}{{ '%.1f'|format(row.duration_sec) }}s{% else %}N/A{% endif %}</span>
+                </div>
+                {% else %}
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Repetisi" data-en="Repetitions">Repetisi</span>
+                    <span class="tile-value">{{ row.reps if row.reps is not none else 'N/A' }}</span>
+                </div>
+                {% endif %}
+                <div class="metric-tile">
+                    <span class="tile-label">ROM</span>
+                    <span class="tile-value">{% if row.rom is not none %}{{ '%.1f'|format(row.rom) }}°{% else %}N/A{% endif %}</span>
+                </div>
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Stabilitas" data-en="Stability">Stabilitas</span>
+                    <span class="tile-value">{% if row.stability is not none %}{{ row.stability|int }}%{% else %}N/A{% endif %}</span>
+                </div>
+                {% if not is_static and not unscored %}
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Konsistensi" data-en="Consistency">Konsistensi</span>
+                    <span class="tile-value">{% if row.consistency is not none %}{{ '%.1f'|format(row.consistency * 100) }}%{% else %}N/A{% endif %}</span>
+                </div>
+                {% endif %}
+                {% if row.movement_control is not none %}
+                <div class="metric-tile">
+                    <span class="tile-label" data-id="Kontrol Gerakan" data-en="Movement Control">Kontrol Gerakan</span>
+                    <span class="tile-value">{{ row.movement_control|int }}%</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-brand-card rounded-2xl p-6 border border-zinc-800 mt-5">
+        <span class="panel-pill" data-id="Feedback" data-en="Feedback">Feedback</span>
+        <ul class="feedback-box">
+            {% for f in feedbacks %}
+                <li>{{ f }}</li>
+            {% else %}
+                <li data-id="Gerakan sudah sangat baik. Pertahankan!" data-en="Excellent movement. Keep it up!">Gerakan sudah sangat baik. Pertahankan!</li>
+            {% endfor %}
+        </ul>
+        <p class="text-gray-500 text-xs mt-4">
+            <strong data-id="Catatan*" data-en="Notes*">Catatan*</strong>
+            <span data-id=" Jaga postur dan kontrol gerakan di setiap repetisi. Pastikan seluruh tubuh terlihat dalam frame dan kamera stabil agar hasil analisis lebih akurat."
+                  data-en=" Keep your posture controlled throughout each repetition. Make sure your whole body is visible in frame and the camera is steady for more accurate analysis."> Jaga postur dan kontrol gerakan di setiap repetisi. Pastikan seluruh tubuh terlihat dalam frame dan kamera stabil agar hasil analisis lebih akurat.</span>
+        </p>
+    </div>
+
+    {% if angle_data %}
+    <div class="bg-brand-card rounded-2xl p-6 border border-zinc-800 mt-5">
+        <span class="panel-pill" data-id="Grafik Sudut" data-en="Angle Graph">Grafik Sudut</span>
+        <div class="chart-wrap"><canvas id="angleChart"></canvas></div>
+    </div>
+    {% elif files.get('plot') %}
+    <div class="bg-brand-card rounded-2xl p-6 border border-zinc-800 mt-5">
+        <span class="panel-pill" data-id="Grafik Sudut" data-en="Angle Graph">Grafik Sudut</span>
+        <img class="w-full rounded-2xl" src="/output/{{ row.job_id }}/{{ files['plot'] }}" alt="Plot sudut sendi">
+    </div>
+    {% endif %}
+
+    <div class="detail-actions mt-6">
+        {% if files.get('csv') %}
+        <a class="bg-brand-green text-black text-xs font-bold px-6 py-3 rounded-full hover:bg-white transition inline-block"
+           style="text-decoration: none;" href="/download/{{ row.job_id }}/{{ files['csv'] }}"
+           data-id="Simpan Data Sudut" data-en="Save Angle Data">Simpan Data Sudut</a>
+        {% endif %}
+        {% if files.get('video') %}
+        <a class="text-xs text-gray-400 border border-zinc-700 px-5 py-3 rounded-full hover:text-brand-green hover:border-brand-green transition inline-block"
+           style="text-decoration: none;" href="/download/{{ row.job_id }}/{{ files['video'] }}"
+           data-id="Simpan Video" data-en="Save Video">Simpan Video</a>
+        {% endif %}
+        <button type="button" id="btn-print" class="text-xs text-gray-400 border border-zinc-700 px-5 py-3 rounded-full hover:text-brand-green hover:border-brand-green transition"
+                onclick="window.print()" data-id="Cetak / Simpan PDF" data-en="Print / Save PDF">Cetak / Simpan PDF</button>
+    </div>
+
+    <div class="detail-actions mt-3">
+        <a class="bg-brand-green text-black text-xs font-bold px-6 py-3 rounded-full hover:bg-white transition inline-block"
+           style="text-decoration: none;" href="/" data-id="Analisis Video Baru" data-en="New Analysis">Analisis Video Baru</a>
+        <a class="text-xs text-gray-400 border border-zinc-700 px-5 py-3 rounded-full hover:text-brand-green hover:border-brand-green transition inline-block"
+           style="text-decoration: none;" href="{{ url_for('history') }}" data-id="Kembali ke Riwayat" data-en="Back to Activity">Kembali ke Riwayat</a>
+    </div>
+</div>
+
+<script id="angle-data" type="application/json">{{ (angle_data | tojson) if angle_data else 'null' }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

@@ -256,6 +256,28 @@ def init_db(db_path=None) -> None:
             conn.execute(
                 "ALTER TABLE users ADD COLUMN email TEXT NOT NULL DEFAULT ''"
             )
+        # Migrasi profil Gemini: first_name, last_name, job_title.
+        # full_name tetap dipertahankan (sinkron = first + last).
+        user_cols = {r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+        if "first_name" not in user_cols:
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN first_name TEXT NOT NULL DEFAULT ''"
+            )
+        if "last_name" not in user_cols:
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN last_name TEXT NOT NULL DEFAULT ''"
+            )
+        if "job_title" not in user_cols:
+            conn.execute(
+                "ALTER TABLE users ADD COLUMN job_title TEXT NOT NULL DEFAULT ''"
+            )
+        user_cols = {r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+        if {"first_name", "full_name"} <= user_cols:
+            conn.execute(
+                "UPDATE users SET first_name = full_name"
+                " WHERE (first_name IS NULL OR first_name = '')"
+                " AND full_name IS NOT NULL AND full_name != ''"
+            )
         conn.commit()
     finally:
         conn.close()
@@ -264,9 +286,14 @@ def init_db(db_path=None) -> None:
 init_db()
 
 
+@app.context_processor
+def inject_movement_labels_en():
+    return {"movement_labels_en": _MOVEMENT_LABELS_EN}
+
+
 @app.route("/")
 def index():
-    return render_template("index.html", movement_groups=_build_movement_groups())
+    return render_template("home.html", movements=_build_movement_list())
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -465,7 +492,8 @@ def profile():
     conn.row_factory = sqlite3.Row
     try:
         user = conn.execute(
-            "SELECT username, full_name, email FROM users WHERE id = ?",
+            "SELECT username, full_name, email, first_name, last_name,"
+            " job_title FROM users WHERE id = ?",
             (int(current_user.id),),
         ).fetchone()
     finally:
@@ -479,87 +507,75 @@ def profile():
 @app.route("/profile/update", methods=["POST"])
 @login_required
 def profile_update():
-    username = (request.form.get("username") or "").strip()
-    full_name = (request.form.get("full_name") or "").strip()
-    email = (request.form.get("email") or "").strip()
-
-    if not username:
-        _flash("Username wajib diisi.", "Username is required.", "error")
-        return redirect(url_for("profile"))
-
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        duplicate = conn.execute(
-            "SELECT id FROM users WHERE username = ? AND id != ?",
-            (username, int(current_user.id)),
-        ).fetchone()
-        if duplicate:
-            _flash(
-                "Username sudah dipakai.",
-                "Username is already taken.",
-                "error",
-            )
-            return redirect(url_for("profile"))
-        conn.execute(
-            "UPDATE users SET username = ?, full_name = ?, email = ? WHERE id = ?",
-            (username, full_name, email, int(current_user.id)),
-        )
-        conn.commit()
-    except sqlite3.IntegrityError:
-        _flash("Username sudah dipakai.", "Username is already taken.", "error")
-        return redirect(url_for("profile"))
-    finally:
-        conn.close()
-
-    _flash("Profil berhasil diperbarui.", "Profile updated successfully.")
-    return redirect(url_for("profile"))
-
-
-@app.route("/profile/password", methods=["POST"])
-@login_required
-def profile_password():
+    first_name = (request.form.get("first_name") or "").strip()
+    last_name = (request.form.get("last_name") or "").strip()
+    job_title = (request.form.get("job_title") or "").strip()
+    email = (request.form.get("email") or "").strip().lower()
     old_password = request.form.get("old_password") or ""
     new_password = request.form.get("new_password") or ""
-    confirm_password = request.form.get("confirm_password") or ""
 
     conn = sqlite3.connect(DB_PATH)
     try:
         row = conn.execute(
-            "SELECT password_hash FROM users WHERE id = ?",
+            "SELECT username, email, password_hash FROM users WHERE id = ?",
             (int(current_user.id),),
         ).fetchone()
+        if row is None:
+            logout_user()
+            conn.close()
+            return redirect(url_for("index"))
 
-        if row is None or not check_password_hash(row[0], old_password):
-            _flash(
-                "Password lama salah.",
-                "Current password is incorrect.",
-                "error",
-            )
-        elif len(new_password) < 4:
-            _flash(
-                "Password baru minimal 4 karakter.",
-                "New password must be at least 4 characters.",
-                "error",
-            )
-        elif new_password != confirm_password:
-            _flash(
-                "Konfirmasi password tidak cocok.",
-                "Password confirmation does not match.",
-                "error",
-            )
-        else:
+        # Email opsional: hanya divalidasi/diubah bila diisi dan berbeda.
+        new_email = email if email else (row[1] or "")
+        if email and email != (row[1] or ""):
+            duplicate_email = conn.execute(
+                "SELECT id FROM users WHERE LOWER(email) = ? AND id != ?",
+                (email, int(current_user.id)),
+            ).fetchone()
+            if duplicate_email:
+                _flash("Email sudah dipakai.", "Email is already taken.", "error")
+                return redirect(url_for("profile"))
+
+        # Password opsional: wajib verifikasi password lama bila diganti.
+        if new_password:
+            if not check_password_hash(row[2], old_password):
+                _flash(
+                    "Password lama salah.",
+                    "Current password is incorrect.",
+                    "error",
+                )
+                return redirect(url_for("profile"))
+            if len(new_password) < 4:
+                _flash(
+                    "Password baru minimal 4 karakter.",
+                    "New password must be at least 4 characters.",
+                    "error",
+                )
+                return redirect(url_for("profile"))
             conn.execute(
                 "UPDATE users SET password_hash = ? WHERE id = ?",
                 (generate_password_hash(new_password), int(current_user.id)),
             )
-            conn.commit()
-            _flash(
-                "Password berhasil diganti.",
-                "Password updated successfully.",
-            )
+
+        # full_name tetap sinkron (first + last) untuk kompatibilitas lama.
+        full_name = f"{first_name} {last_name}".strip()
+        conn.execute(
+            "UPDATE users SET first_name = ?, last_name = ?, job_title = ?,"
+            " email = ?, full_name = ? WHERE id = ?",
+            (
+                first_name,
+                last_name,
+                job_title,
+                new_email,
+                full_name,
+                int(current_user.id),
+            ),
+        )
+        conn.commit()
     finally:
         conn.close()
 
+    _flash("Profil berhasil diperbarui.", "Profile updated successfully.")
     return redirect(url_for("profile"))
 
 
@@ -853,267 +869,87 @@ _MOVEMENT_LABELS_EN = {
     "wall_walk_hold": "Wall Walk Hold",
 }
 
-_CALIBRATION_STATUS_META = {
-    "exact_match": {
-        "label_id": "Terverifikasi",
-        "label_en": "Verified",
-        "class": "verified",
-    },
-    "provisional": {
-        "label_id": "Provisional",
-        "label_en": "Provisional",
-        "class": "provisional",
-    },
-    "unstable": {
-        "label_id": "Belum stabil",
-        "label_en": "Unstable",
-        "class": "unstable",
-    },
-    "needs_revalidation": {
-        "label_id": "Perlu validasi ulang",
-        "label_en": "Needs revalidation",
-        "class": "warning",
-    },
-    "needs_trajectory_metric": {
-        "label_id": "Perlu metrik trajektori",
-        "label_en": "Needs trajectory metric",
-        "class": "warning",
-    },
+_MOVEMENT_GROUP_OF = {
+    "pushup_standard": "chest",
+    "pushup_wide": "chest",
+    "pushup_diamond": "chest",
+    "pushup_incline": "chest",
+    "pushup_decline": "chest",
+    "superman": "back",
+    "reverse_snow_angel": "back",
+    "prone_ytw": "back",
+    "bird_dog": "back",
+    "back_up": "back",
+    "pushup_pike": "shoulders",
+    "arm_circle": "shoulders",
+    "shoulder_taps": "shoulders",
+    "wall_walk_hold": "shoulders",
+    "plank_downward_dog": "shoulders",
+    "pushup_close_grip": "arms",
+    "pushup_triceps": "arms",
+    "bicep_curl_self_resisted": "arms",
+    "plank_up_down": "arms",
+    "crunch_standard": "core",
+    "crunch_bicycle": "core",
+    "crunch_swimming": "core",
+    "vsit_hold": "core",
+    "squat_sumo": "glutes",
+    "squat_plie": "glutes",
+    "squat_standard": "quads",
 }
 
-_MOVEMENT_GROUP_SPECS = (
-    {
-        "key": "chest",
-        "label_id": "Dada",
-        "label_en": "Chest",
-        "description_id": "Push-up dan variasi untuk kekuatan dada.",
-        "description_en": "Push-ups and variations for chest strength.",
-        "image": "/static/card_pushup.png",
-        "movements": (
-            "pushup_standard",
-            "pushup_wide",
-            "pushup_diamond",
-            "pushup_incline",
-            "pushup_decline",
-        ),
-        "placeholders": (),
-    },
-    {
-        "key": "back",
-        "label_id": "Punggung",
-        "label_en": "Back",
-        "description_id": "Ekstensi dan kontrol otot punggung.",
-        "description_en": "Back extension and control.",
-        "image": "/static/card_backup.png",
-        "movements": (
-            "superman",
-            "reverse_snow_angel",
-            "prone_ytw",
-            "bird_dog",
-            "back_up",
-        ),
-        "placeholders": (
-            {"label_id": "Reverse Plank", "label_en": "Reverse Plank"},
-        ),
-    },
-    {
-        "key": "shoulders",
-        "label_id": "Bahu",
-        "label_en": "Shoulders",
-        "description_id": "Stabilitas dan kekuatan bahu.",
-        "description_en": "Shoulder stability and strength.",
-        "image": "/static/card_pushup.png",
-        "movements": (
-            "pushup_pike",
-            "arm_circle",
-            "shoulder_taps",
-            "wall_walk_hold",
-            "plank_downward_dog",
-        ),
-        "placeholders": (),
-    },
-    {
-        "key": "arms",
-        "label_id": "Lengan",
-        "label_en": "Arms",
-        "description_id": "Kekuatan trisep dan bisep.",
-        "description_en": "Triceps and biceps strength.",
-        "image": "/static/card_pushup.png",
-        "movements": (
-            "pushup_close_grip",
-            "pushup_triceps",
-            "bicep_curl_self_resisted",
-            "plank_up_down",
-        ),
-        "placeholders": (),
-    },
-    {
-        "key": "core",
-        "label_id": "Perut",
-        "label_en": "Core",
-        "description_id": "Stabilitas dan kekuatan otot inti.",
-        "description_en": "Core stability and strength.",
-        "image": "/static/card_crunch.png",
-        "movements": (
-            "crunch_standard",
-            "crunch_bicycle",
-            "crunch_swimming",
-            "vsit_hold",
-        ),
-        "placeholders": (
-            {"label_id": "Sit-up", "label_en": "Sit-up"},
-            {"label_id": "Plank", "label_en": "Plank"},
-            {"label_id": "Leg Raise", "label_en": "Leg Raise"},
-            {"label_id": "Russian Twist", "label_en": "Russian Twist"},
-            {"label_id": "Mountain Climber", "label_en": "Mountain Climber"},
-        ),
-    },
-    {
-        "key": "glutes",
-        "label_id": "Glutes",
-        "label_en": "Glutes",
-        "description_id": "Aktivasi dan kekuatan otot glutes.",
-        "description_en": "Glute activation and strength.",
-        "image": "/static/card_squat.png",
-        "movements": (
-            "squat_sumo",
-            "squat_plie",
-        ),
-        "placeholders": (
-            {"label_id": "Glute Bridge", "label_en": "Glute Bridge"},
-            {
-                "label_id": "Single-Leg Glute Bridge",
-                "label_en": "Single-Leg Glute Bridge",
-            },
-            {"label_id": "Donkey Kicks", "label_en": "Donkey Kicks"},
-            {"label_id": "Fire Hydrant", "label_en": "Fire Hydrant"},
-            {"label_id": "Hip Thrust", "label_en": "Hip Thrust"},
-        ),
-    },
-    {
-        "key": "quads",
-        "label_id": "Paha",
-        "label_en": "Quads",
-        "description_id": "Kekuatan paha depan.",
-        "description_en": "Front thigh strength.",
-        "image": "/static/card_squat.png",
-        "movements": (
-            "squat_standard",
-        ),
-        "placeholders": (
-            {"label_id": "Jump Squat", "label_en": "Jump Squat"},
-            {"label_id": "Lunges", "label_en": "Lunges"},
-            {"label_id": "Reverse Lunges", "label_en": "Reverse Lunges"},
-            {"label_id": "Wall Sit", "label_en": "Wall Sit"},
-            {
-                "label_id": "Bulgarian Split Squat",
-                "label_en": "Bulgarian Split Squat",
-            },
-            {"label_id": "Single-Leg RDL", "label_en": "Single-Leg RDL"},
-        ),
-    },
-    {
-        "key": "calves",
-        "label_id": "Betis",
-        "label_en": "Calves",
-        "description_id": "Kekuatan betis; gerakan segera hadir.",
-        "description_en": "Calf strength; movements coming soon.",
-        "image": "/static/card_squat.png",
-        "movements": (),
-        "placeholders": (
-            {
-                "label_id": "Standing Calf Raise",
-                "label_en": "Standing Calf Raise",
-            },
-            {
-                "label_id": "Single-Leg Calf Raise",
-                "label_en": "Single-Leg Calf Raise",
-            },
-            {
-                "label_id": "Bent-Knee Calf Raise",
-                "label_en": "Bent-Knee Calf Raise",
-            },
-            {"label_id": "Calf Raise Pulse", "label_en": "Calf Raise Pulse"},
-            {"label_id": "Calf Raise Hold", "label_en": "Calf Raise Hold"},
-        ),
-    },
-)
+_MOVEMENT_GROUP_LABELS = {
+    "chest": ("Dada", "Chest"),
+    "back": ("Punggung", "Back"),
+    "shoulders": ("Bahu", "Shoulders"),
+    "arms": ("Lengan", "Arms"),
+    "core": ("Perut", "Core"),
+    "glutes": ("Glutes", "Glutes"),
+    "quads": ("Paha", "Quads"),
+}
+
+_MOVEMENT_IMAGE_BY_GROUP = {
+    "chest": "card_pushup.png",
+    "back": "card_backup.png",
+    "shoulders": "card_pushup.png",
+    "arms": "card_pushup.png",
+    "core": "card_crunch.png",
+    "glutes": "card_squat.png",
+    "quads": "card_squat.png",
+}
 
 
-def _calibration_status_meta(status: str | None) -> dict:
-    if status is None or not str(status).strip():
-        return {
-            "label_id": "Belum ada data kalibrasi",
-            "label_en": "No calibration data",
-            "class": "uncalibrated",
-        }
-    key = str(status).strip()
-    meta = _CALIBRATION_STATUS_META.get(key)
-    if meta is not None:
-        return meta
-    return {
-        "label_id": f"Status: {key}",
-        "label_en": f"Status: {key}",
-        "class": "unknown",
-    }
-
-
-def _build_movement_groups() -> list[dict]:
-    groups = []
-    for spec in _MOVEMENT_GROUP_SPECS:
-        available = []
-        for movement_id in spec["movements"]:
-            config = get_movement_config(movement_id)
-            status = getattr(config, "calibration_status", None)
-            status_meta = _calibration_status_meta(status)
-            angle = (getattr(config, "camera_angle", "") or "").strip().lower()
-            angle_label_id = {"front": "Depan", "side": "Samping"}.get(
-                angle, angle.capitalize() or "-"
-            )
-            angle_label_en = {"front": "Front", "side": "Side"}.get(
-                angle, angle.capitalize() or "-"
-            )
-            available.append(
-                {
-                    "id": movement_id,
-                    "label_id": _MOVEMENT_LABELS.get(
-                        movement_id, movement_id.replace("_", " ").capitalize()
-                    ),
-                    "label_en": _MOVEMENT_LABELS_EN.get(
-                        movement_id, movement_id.replace("_", " ").capitalize()
-                    ),
-                    "angle": angle,
-                    "angle_label_id": angle_label_id,
-                    "angle_label_en": angle_label_en,
-                    "status": status or "",
-                    "status_label_id": status_meta["label_id"],
-                    "status_label_en": status_meta["label_en"],
-                    "status_class": status_meta["class"],
-                }
-            )
-
-        count = len(available)
-        placeholder_count = len(spec["placeholders"])
-        groups.append(
+def _build_movement_list() -> list[dict]:
+    items = []
+    for movement_id, group_key in _MOVEMENT_GROUP_OF.items():
+        config = get_movement_config(movement_id)
+        angle = (getattr(config, "camera_angle", "") or "").strip().lower()
+        angle_id = {"front": "Depan", "side": "Samping"}.get(
+            angle, angle.capitalize() or "-"
+        )
+        angle_en = {"front": "Front", "side": "Side"}.get(
+            angle, angle.capitalize() or "-"
+        )
+        group_id, group_en = _MOVEMENT_GROUP_LABELS.get(
+            group_key, (group_key, group_key.capitalize())
+        )
+        items.append(
             {
-                "key": spec["key"],
-                "label_id": spec["label_id"],
-                "label_en": spec["label_en"],
-                "description_id": spec["description_id"],
-                "description_en": spec["description_en"],
-                "image": spec["image"],
-                "available": available,
-                "placeholders": list(spec["placeholders"]),
-                "available_count": count,
-                "placeholder_count": placeholder_count,
-                "count_label_id": f"{count} gerakan",
-                "count_label_en": f"{count} movement"
-                + ("" if count == 1 else "s"),
-                "placeholder_label_id": f"{placeholder_count} segera hadir",
-                "placeholder_label_en": f"{placeholder_count} coming soon",
+                "slug": movement_id,
+                "name_id": _MOVEMENT_LABELS.get(
+                    movement_id, movement_id.replace("_", " ").capitalize()
+                ),
+                "name_en": _MOVEMENT_LABELS_EN.get(
+                    movement_id, movement_id.replace("_", " ").capitalize()
+                ),
+                "muscle_id": group_id,
+                "muscle_en": group_en,
+                "image": _MOVEMENT_IMAGE_BY_GROUP.get(group_key, "card_squat.png"),
+                "angle_id": angle_id,
+                "angle_en": angle_en,
             }
         )
-    return groups
+    return items
 
 
 def _movement_label(movement_type: str | None) -> str:
@@ -1166,12 +1002,14 @@ def history():
     lang = "id"  # Default ID (bisa di-upgrade i18n nanti)
 
     data = []
+    angle_map = {}
     for r in rows:
         folder = OUTPUT_DIR / r["job_id"]
         video = next((f.name for f in sorted(folder.glob("squat_annotated.*"))), None)
         angle_csv = find_angle_csv(folder)
         csv_file = angle_csv.name if angle_csv else None
         movement_label = _movement_label(r["movement_type"])
+        angle_map[r["job_id"]] = _mini_angle_series(folder)
 
         # Format timestamp: ISO → datetime → strftime
         try:
@@ -1193,7 +1031,7 @@ def history():
         })
 
     return render_template(
-        "history.html", mode="list", rows=data
+        "activity.html", rows=data, angle_map=angle_map
     )
 
 
@@ -1221,6 +1059,41 @@ def _read_angle_series(folder: Path):
         return None
     mode = "both" if (has_left and has_right) else ("left" if has_left else "right")
     return {"mode": mode, "left": left, "right": right}
+
+
+_MINI_CHART_MAX_POINTS = 40
+
+
+def _downsample(values: list, max_points: int = _MINI_CHART_MAX_POINTS) -> list:
+    """Kurangi jumlah titik seri untuk mini chart tanpa membaca ulang CSV."""
+    n = len(values)
+    if n <= max_points:
+        return values
+    step = n / max_points
+    return [
+        values[n - 1] if i == max_points - 1 else values[min(n - 1, int(i * step))]
+        for i in range(max_points)
+    ]
+
+
+def _mini_angle_series(folder: Path):
+    """Seri tunggal untuk mini chart activity: rata-rata sisi tersedia, downsampled."""
+    data = _read_angle_series(folder)
+    if data is None:
+        return None
+    if data["mode"] == "left":
+        series = data["left"]
+    elif data["mode"] == "right":
+        series = data["right"]
+    else:
+        series = [
+            (l + r) / 2 if (l is not None and r is not None) else (l if l is not None else r)
+            for l, r in zip(data["left"], data["right"])
+        ]
+    series = [v for v in series if v is not None]
+    if not series:
+        return None
+    return _downsample([round(float(v), 1) for v in series])
 
 
 @app.route("/result/<job_id>")
@@ -1276,8 +1149,7 @@ def result_detail(job_id: str):
     movement_label = _movement_label(row["movement_type"])
     angle_data = _read_angle_series(folder)
     return render_template(
-        "history.html",
-        mode="detail",
+        "result.html",
         row=row,
         feedbacks=feedbacks,
         files=files,

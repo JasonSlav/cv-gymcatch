@@ -358,7 +358,7 @@ def test_detail_renders_new_metric_kinds_and_invalid_fallback(
     assert pairs.status_code == 200
     body = pairs.get_data(as_text=True)
     assert "Pasangan" in body
-    assert "L 1" in body and "R 2" in body
+    assert "1 / 2" in body
 
     invalid = client.get("/result/req_000000000014")
     assert invalid.status_code == 200
@@ -368,6 +368,6 @@ def test_detail_renders_new_metric_kinds_and_invalid_fallback(
     history = client.get("/history")
     assert history.status_code == 200
     body = history.get_data(as_text=True)
-    assert "Durasi Tahan" in body
+    assert "Durasi" in body
     assert "Pasangan" in body
     assert "belum terkalibrasi" in body

@@ -1,360 +1,75 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Koribantes - Profil</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --bg-color: #000000;
-            --bg-card: #141414;
-            --bg-card-2: #1a1a1a;
-            --text-main: #ffffff;
-            --text-muted: #a1a1a6;
-            --accent-cyan: #c8ff00;
-            --border-color: #2a2a2a;
-            --font-main: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-        }
+{% extends "base.html" %}
+{% block title %}Koribantes - Profil{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto">
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+    <!-- Avatar Section -->
+    <div class="flex flex-col items-center mb-16 relative">
+        <div class="absolute top-0 w-48 h-48 bg-brand-green blur-[60px] opacity-30 rounded-full z-0"></div>
 
-        html { scroll-behavior: smooth; }
-
-        body {
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            font-family: var(--font-main);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            overflow-x: hidden;
-        }
-
-        a { text-decoration: none; color: var(--text-main); transition: color 0.3s ease; }
-
-        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
-
-        .profile-hero {
-            padding: 150px 0 34px;
-            background:
-                radial-gradient(ellipse 70% 40% at 50% 0%, rgba(200, 255, 0, 0.05), transparent 60%),
-                #050505;
-        }
-
-        .profile-title {
-            font-family: var(--font-display), var(--font-main);
-            font-size: 2rem;
-            font-weight: 800;
-            letter-spacing: -0.5px;
-            margin-bottom: 8px;
-        }
-
-        .profile-sub {
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            line-height: 1.7;
-            max-width: 560px;
-        }
-
-        .profile-grid {
-            display: grid;
-            grid-template-columns: 320px 1fr;
-            gap: 24px;
-            align-items: start;
-            padding: 20px 0 70px;
-            width: 100%;
-        }
-
-        .profile-card {
-            background: linear-gradient(180deg, var(--bg-card-2), var(--bg-card));
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 28px;
-        }
-
-        .profile-identity {
-            text-align: center;
-            position: sticky;
-            top: 110px;
-        }
-
-        .avatar {
-            width: 84px;
-            height: 84px;
-            margin: 0 auto 16px;
-            border-radius: 50%;
-            background: linear-gradient(135deg, #d4ff3d, #7a9900);
-            color: #001400;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 2rem;
-            font-weight: 800;
-        }
-
-        .identity-name {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin-bottom: 4px;
-            word-break: break-word;
-        }
-
-        .identity-username {
-            color: var(--accent-cyan);
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 6px;
-            word-break: break-word;
-        }
-
-        .identity-email {
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            word-break: break-word;
-        }
-
-        .identity-stats {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        .identity-stat {
-            flex: 1;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--border-color);
-            border-radius: 14px;
-            padding: 10px 6px;
-        }
-
-        .identity-stat i { color: var(--accent-cyan); font-size: 0.9rem; }
-
-        .identity-stat span {
-            display: block;
-            margin-top: 6px;
-            font-size: 0.68rem;
-            color: var(--text-muted);
-        }
-
-        .section-title {
-            font-size: 1rem;
-            font-weight: 700;
-            margin-bottom: 16px;
-        }
-
-        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
-
-        .form-grid .full { grid-column: 1 / -1; }
-
-        label { display: block; font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px; }
-
-        input {
-            width: 100%;
-            background: #0f0f0f;
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 12px 14px;
-            color: var(--text-main);
-            font-family: var(--font-main);
-            font-size: 0.95rem;
-            margin-bottom: 16px;
-        }
-
-        input:focus { outline: none; border-color: var(--accent-cyan); }
-
-        .btn-submit {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--accent-cyan);
-            color: #000;
-            border: none;
-            border-radius: 999px;
-            padding: 12px 26px;
-            font-family: var(--font-main);
-            font-size: 0.9rem;
-            font-weight: 700;
-            cursor: pointer;
-            transition: filter 0.2s;
-        }
-        .btn-submit:hover { filter: brightness(1.12); }
-
-        .flash {
-            border-radius: 12px;
-            padding: 12px 14px;
-            font-size: 0.85rem;
-            margin-bottom: 16px;
-        }
-
-        .flash.success {
-            background: rgba(34, 197, 94, 0.12);
-            border: 1px solid rgba(34, 197, 94, 0.45);
-            color: #86efac;
-        }
-
-        .flash.error {
-            background: rgba(220, 38, 38, 0.12);
-            border: 1px solid rgba(220, 38, 38, 0.5);
-            color: #fca5a5;
-        }
-
-        .profile-forms .profile-card + .profile-card { margin-top: 20px; }
-
-        .auth-links {
-            margin-top: 18px;
-            text-align: center;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-        }
-        .auth-links a { color: var(--accent-cyan); }
-        .auth-links a:hover { text-decoration: underline; }
-
-        footer { margin-top: auto; }
-
-        @media (max-width: 900px) {
-            .profile-hero { padding: 130px 0 26px; }
-            .profile-grid { grid-template-columns: 1fr; }
-            .profile-identity { position: static; }
-        }
-
-        @media (max-width: 560px) {
-            .form-grid { grid-template-columns: 1fr; }
-            .profile-card { padding: 22px; }
-            .profile-title { font-size: 1.6rem; }
-        }
-    </style>
-    <link rel="stylesheet" href="/static/css/theme.css">
-    <script src="/static/js/i18n.js" defer></script>
-</head>
-<body>
-    {% include "_nav.html" %}
-
-    <header class="profile-hero">
-        <div class="container">
-            <h1 class="profile-title" data-id="Profil" data-en="Profile">Profil</h1>
-            <p class="profile-sub"
-               data-id="Kelola informasi akun dan keamanan kata sandimu di Koribantes."
-               data-en="Manage your account information and password security on Koribantes.">Kelola informasi akun dan keamanan kata sandimu di Koribantes.</p>
+        <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-brand-green relative z-10 mb-4 glow-effect bg-zinc-800 flex items-center justify-center">
+            <span class="text-4xl font-black text-black">{{ (user.first_name or user.full_name or user.username or '?')|trim|first|upper }}</span>
         </div>
-    </header>
+        <h2 class="text-2xl font-bold relative z-10">{{ user.first_name or user.full_name or user.username }} {{ user.last_name or '' }}</h2>
+        <p class="text-gray-500 text-xs tracking-widest uppercase mt-1 relative z-10">{{ user.job_title or user.email or 'Fitness Education' }}</p>
+    </div>
 
-    <main class="container profile-grid">
-        <aside class="profile-card profile-identity">
-            <div class="avatar">{{ (user.full_name or user.username or '?')|trim|first|upper }}</div>
-            <h2 class="identity-name">{{ user.full_name or user.username }}</h2>
-            <p class="identity-username">@{{ user.username }}</p>
-            <p class="identity-email">{{ user.email or '-' }}</p>
-            <div class="identity-stats">
-                <div class="identity-stat">
-                    <i class="fa-solid fa-user-pen"></i>
-                    <span data-id="Edit Profil" data-en="Edit Profile">Edit Profil</span>
+    {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+    <form action="{{ url_for('profile_update') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <!-- Profile Form -->
+        <div class="mb-8">
+            <h3 class="font-bold mb-4 text-sm" data-id="Profil" data-en="Profile">Profil</h3>
+            <div class="bg-zinc-900 rounded-3xl p-6 md:p-8 border border-zinc-800 space-y-6">
+                <div class="cutout-field">
+                    <label data-id="Nama Depan" data-en="First Name">Nama Depan</label>
+                    <input type="text" name="first_name" value="{{ user.first_name or '' }}" autocomplete="given-name">
                 </div>
-                <div class="identity-stat">
-                    <i class="fa-solid fa-lock"></i>
-                    <span data-id="Ganti Password" data-en="Change Password">Ganti Password</span>
+                <div class="cutout-field">
+                    <label data-id="Nama Belakang" data-en="Last Name">Nama Belakang</label>
+                    <input type="text" name="last_name" value="{{ user.last_name or '' }}" autocomplete="family-name">
+                </div>
+                <div class="cutout-field">
+                    <label data-id="Judul Pekerjaan" data-en="Job Title">Judul Pekerjaan</label>
+                    <input type="text" name="job_title" value="{{ user.job_title or '' }}" placeholder="Fitness Expert">
                 </div>
             </div>
-        </aside>
+        </div>
 
-        <div class="profile-forms">
-            {% for category, message in get_flashed_messages(with_categories=true) %}
-            <div class="flash {{ category }}"
-                 data-id="{{ message.id }}"
-                 data-en="{{ message.en }}">{{ message.id }}</div>
-            {% endfor %}
-
-            <section class="profile-card">
-                <h2 class="section-title" data-id="Edit Profil" data-en="Edit Profile">Edit Profil</h2>
-                <form method="post" action="/profile/update">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <div class="form-grid">
-                        <div>
-                            <label for="username" data-id="Username" data-en="Username">Username</label>
-                            <input type="text" id="username" name="username"
-                                   value="{{ user.username }}" required autocomplete="username">
-                        </div>
-                        <div>
-                            <label for="full_name" data-id="Nama Lengkap" data-en="Full Name">Nama Lengkap</label>
-                            <input type="text" id="full_name" name="full_name"
-                                   value="{{ user.full_name or '' }}" autocomplete="name">
-                        </div>
-                        <div class="full">
-                            <label for="email" data-id="Email" data-en="Email">Email</label>
-                            <input type="email" id="email" name="email"
-                                   value="{{ user.email or '' }}" autocomplete="email">
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-submit">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span data-id="Simpan Perubahan" data-en="Save Changes">Simpan Perubahan</span>
-                    </button>
-                </form>
-            </section>
-
-            <section class="profile-card">
-                <h2 class="section-title" data-id="Ganti Password" data-en="Change Password">Ganti Password</h2>
-                <form method="post" action="/profile/password">
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <div class="form-grid">
-                        <div class="full">
-                            <label for="old_password" data-id="Password Lama" data-en="Current Password">Password Lama</label>
-                            <input type="password" id="old_password" name="old_password"
-                                   required autocomplete="current-password">
-                        </div>
-                        <div>
-                            <label for="new_password" data-id="Password Baru" data-en="New Password">Password Baru</label>
-                            <input type="password" id="new_password" name="new_password"
-                                   required minlength="4" autocomplete="new-password">
-                        </div>
-                        <div>
-                            <label for="confirm_password"
-                                   data-id="Konfirmasi Password Baru"
-                                   data-en="Confirm New Password">Konfirmasi Password Baru</label>
-                            <input type="password" id="confirm_password" name="confirm_password"
-                                   required minlength="4" autocomplete="new-password">
-                        </div>
-                    </div>
-                    <button type="submit" class="btn-submit">
-                        <i class="fa-solid fa-key"></i>
-                        <span data-id="Ganti Password" data-en="Change Password">Ganti Password</span>
-                    </button>
-                </form>
-            </section>
-
-            <div class="auth-links">
-                <a href="/" data-id="Beranda" data-en="Home">Beranda</a>
-                &nbsp;·&nbsp;
-                <a href="/history" data-id="Aktivitas" data-en="Activity">Aktivitas</a>
+        <!-- Account Form -->
+        <div class="mb-8">
+            <h3 class="font-bold mb-4 text-sm" data-id="Akun" data-en="Account">Akun</h3>
+            <div class="bg-zinc-900 rounded-3xl p-6 md:p-8 border border-zinc-800 space-y-6">
+                <div class="cutout-field">
+                    <label data-id="Email Baru" data-en="Change New Email">Email Baru</label>
+                    <input type="email" name="email" value="{{ user.email or '' }}" placeholder="surya@example.com" autocomplete="email">
+                </div>
+                <div class="cutout-field">
+                    <label data-id="Password Lama" data-en="Current Password">Password Lama</label>
+                    <input type="password" name="old_password" autocomplete="current-password">
+                </div>
+                <div class="cutout-field">
+                    <label data-id="Password Baru" data-en="Change New Password">Password Baru</label>
+                    <input type="password" name="new_password" placeholder="••••••••" autocomplete="new-password">
+                </div>
             </div>
         </div>
-    </main>
 
-    {% include "_footer.html" %}
+        <!-- Save / Logout -->
+        <div class="flex justify-between items-center">
+            <button type="submit" class="bg-brand-green text-black text-xs font-bold px-8 py-3 rounded-full hover:bg-white transition"
+                    data-id="Simpan Perubahan" data-en="Save Changes">Simpan Perubahan</button>
+            <button type="submit" form="logout-form"
+                    class="border border-zinc-700 text-sm text-gray-300 px-6 py-2 rounded-xl hover:border-brand-green hover:text-brand-green transition flex items-center gap-2"
+                    data-id="Keluar dari Akun" data-en="Log out Account">Keluar dari Akun <i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+        </div>
+    </form>
 
-    <script>
-        (function () {
-            function applyLang(lang) {
-                if (lang !== "id" && lang !== "en") lang = "id";
-                localStorage.setItem("gc-lang", lang);
-                document.documentElement.lang = lang;
+    <form id="logout-form" method="post" action="{{ url_for('logout') }}" style="display: none;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
 
-                document.querySelectorAll("[data-id]").forEach(el => {
-                    el.textContent = el.getAttribute("data-" + lang) || el.getAttribute("data-id");
-                });
-
-                document.querySelectorAll(".lang-btn").forEach(btn => {
-                    btn.classList.toggle("active", btn.dataset.lang === lang);
-                });
-            }
-
-            document.querySelectorAll(".lang-btn").forEach(btn => {
-                btn.addEventListener("click", () => applyLang(btn.dataset.lang));
-            });
-
-            applyLang(localStorage.getItem("gc-lang") || "id");
-        })();
-    </script>
-</body>
-</html>
+</div>
+{% endblock %}

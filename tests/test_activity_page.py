@@ -1,4 +1,4 @@
-"""Test halaman Activity: payload grafik hanya di detail, bukan di list."""
+"""Test halaman Activity: mini chart di list, chart penuh di detail."""
 
 import json
 import os
@@ -52,20 +52,45 @@ def _prepare(tmp_path, monkeypatch):
     return client, output_dir
 
 
-def test_history_list_has_no_angle_payload(tmp_path, monkeypatch):
-    client, _ = _prepare(tmp_path, monkeypatch)
+def test_history_list_has_mini_chart_payload(tmp_path, monkeypatch):
+    client, output_dir = _prepare(tmp_path, monkeypatch)
+    csv_path = output_dir / "req_000000000001" / "joint_angle.csv"
+    csv_path.write_text(
+        "frame,left_knee_angle_deg,right_knee_angle_deg,left_valid,right_valid\n"
+        "0,170.0,171.0,1,1\n"
+        "1,160.0,161.0,1,1\n",
+        encoding="utf-8",
+    )
 
     response = client.get("/history")
     assert response.status_code == 200
     body = response.get_data(as_text=True)
 
-    assert "activity-chart" not in body
+    assert 'class="rep-chart"' in body
+    assert "data-angles=" in body
+    assert "[170.5, 160.5]" in body
+
+    # Chart detail (script id="angle-data") hanya ada di halaman detail.
     assert 'id="angle-data"' not in body
-    assert "activity-username" in body
-    assert 'data-id="Aktivitas tester"' not in body
+    assert "activity-chart" not in body
 
 
-def test_detail_keeps_angle_chart(tmp_path, monkeypatch):
+def test_mini_angle_series_downsamples():
+    folder = Path(tempfile.mkdtemp(prefix="gymcatch-mini-"))
+    csv_path = folder / "joint_angle.csv"
+    csv_path.write_text(
+        "frame,left_knee_angle_deg,right_knee_angle_deg,left_valid,right_valid\n"
+        + "".join(f"{i},{90.0 + i},{91.0 + i},1,1\n" for i in range(100)),
+        encoding="utf-8",
+    )
+    series = app_flask._mini_angle_series(folder)
+    assert series is not None
+    assert len(series) == app_flask._MINI_CHART_MAX_POINTS
+    assert series[0] == 90.5  # rata-rata L/R titik pertama
+    assert series[-1] == 189.5
+
+
+def test_detail_keeps_full_angle_chart(tmp_path, monkeypatch):
     client, output_dir = _prepare(tmp_path, monkeypatch)
     csv_path = output_dir / "req_000000000001" / "joint_angle.csv"
     csv_path.write_text(
