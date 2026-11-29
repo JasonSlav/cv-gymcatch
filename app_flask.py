@@ -1166,15 +1166,12 @@ def history():
     lang = "id"  # Default ID (bisa di-upgrade i18n nanti)
 
     data = []
-    angle_map = {}
     for r in rows:
         folder = OUTPUT_DIR / r["job_id"]
         video = next((f.name for f in sorted(folder.glob("squat_annotated.*"))), None)
         angle_csv = find_angle_csv(folder)
         csv_file = angle_csv.name if angle_csv else None
         movement_label = _movement_label(r["movement_type"])
-        angle_data = _read_angle_series(folder)
-        angle_map[r["job_id"]] = angle_data
 
         # Format timestamp: ISO → datetime → strftime
         try:
@@ -1196,7 +1193,7 @@ def history():
         })
 
     return render_template(
-        "history.html", mode="list", rows=data, angle_map=angle_map
+        "history.html", mode="list", rows=data
     )
 
 
