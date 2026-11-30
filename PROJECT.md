@@ -95,13 +95,15 @@ C:\Projects\cv\gymcatch\
 │  └─ register.html            # halaman daftar
 │
 ├─ static\
-│  ├─ logo_koribantes.png      # logo navbar/footer & halaman auth
-│  ├─ card_squat.png           # kartu kategori Squat
-│  ├─ card_pushup.png          # kartu kategori Push Up
-│  ├─ card_crunch.png          # kartu kategori Crunch
-│  ├─ card_backup.png          # kartu kategori Back Up
-│  ├─ coach-adi-dev.png        # foto pengembang
-│  └─ chart.min.js             # Chart.js lokal (grafik interaktif)
+│  ├─ anatomy-*.png             # ilustrasi anatomi 8 grup gerakan (home)
+│  ├─ hero-portrait.png         # foto hero home
+│  ├─ card_backup.png           # foto section About
+│  ├─ favicon.ico               # favicon
+│  ├─ chart.min.js              # Chart.js lokal (hanya Activity & Detail)
+│  ├─ vendor\embla-carousel.umd.min.js  # Embla self-hosted (carousel home)
+│  ├─ css\site.css              # stylesheet utama
+│  ├─ js\site.js, js\charts.js  # skrip interaksi & grafik
+│  └─ fonts\                    # Poppins self-hosted (woff2 + OFL)
 │
 ├─ src\                        # kode modular
 │  ├─ geometry.py              # sudut, normalisasi, interpolasi (murni)

@@ -1,31 +1,41 @@
 {% extends "base.html" %}
-{% block title %}Koribantes - Daftar{% endblock %}
+{% block title %}Koribantes — Daftar{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
+{% block main_class %} class="auth-main"{% endblock %}
 {% block content %}
 <div class="auth-wrap">
-    <h1 data-id="Buat Akun" data-en="Create Account">Buat Akun</h1>
-    <p class="auth-sub" data-id="Mulai analisis gerakan latihanmu bersama Koribantes." data-en="Start analyzing your workout movements with Koribantes.">Mulai analisis gerakan latihanmu bersama Koribantes.</p>
+    <a class="auth-brand" href="/" aria-label="Koribantes home">
+        <span class="brand-symbol">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+        </span>
+        <span class="brand-name">
+            Koribantes<span class="brand-subtitle">FITNESS MOTION SENSOR</span>
+        </span>
+    </a>
+    <div class="auth-card-head">
+        <h1 data-id="Buat Akun" data-en="Create Account">Buat Akun</h1>
+        <p data-id="Mulai analisis gerakan latihanmu bersama Koribantes." data-en="Start analyzing your workout movements with Koribantes.">Mulai analisis gerakan latihanmu bersama Koribantes.</p>
+    </div>
 
     {% if error %}<div class="error flash error" data-ekey="{{ error_key or '' }}">{{ error }}</div>{% endif %}
 
-    <div class="bg-zinc-900 rounded-3xl p-6 md:p-8 border border-zinc-800">
+    <div class="gc-card-pad">
         <form method="post" action="/register">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <div class="space-y-6">
-                <div class="cutout-field">
-                    <label data-id="Username" data-en="Username">Username</label>
-                    <input type="text" id="username" name="username" required autocomplete="username">
-                </div>
-                <div class="cutout-field">
-                    <label data-id="Email" data-en="Email">Email</label>
-                    <input type="email" id="email" name="email" required autocomplete="email">
-                </div>
-                <div class="cutout-field">
-                    <label data-id="Password (minimal 4 karakter)" data-en="Password (min 4 characters)">Password (minimal 4 karakter)</label>
-                    <input type="password" id="password" name="password" required autocomplete="new-password">
-                </div>
+            <div class="cutout-field">
+                <label for="username" data-id="Username" data-en="Username">Username</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
             </div>
-            <button type="submit" class="bg-brand-green text-black text-xs font-bold px-6 py-3 rounded-full w-full mt-6 hover:bg-white transition"
-                    data-id="Daftar" data-en="Register">Daftar</button>
+            <div class="cutout-field">
+                <label for="email" data-id="Email" data-en="Email">Email</label>
+                <input type="email" id="email" name="email" required autocomplete="email">
+            </div>
+            <div class="cutout-field">
+                <label for="password" data-id="Password (minimal 4 karakter)" data-en="Password (min 4 characters)">Password (minimal 4 karakter)</label>
+                <input type="password" id="password" name="password" required autocomplete="new-password">
+            </div>
+            <button type="submit" class="btn btn-selected btn-auth" data-id="Daftar" data-en="Register">Daftar</button>
         </form>
     </div>
 

@@ -1,75 +1,57 @@
 {% extends "base.html" %}
-{% block title %}Koribantes - Profil{% endblock %}
+{% block title %}Koribantes — Profil{% endblock %}
 {% block content %}
-<div class="max-w-3xl mx-auto">
-
-    <!-- Avatar Section -->
-    <div class="flex flex-col items-center mb-16 relative">
-        <div class="absolute top-0 w-48 h-48 bg-brand-green blur-[60px] opacity-30 rounded-full z-0"></div>
-
-        <div class="w-32 h-32 rounded-full overflow-hidden border-4 border-brand-green relative z-10 mb-4 glow-effect bg-zinc-800 flex items-center justify-center">
-            <span class="text-4xl font-black text-black">{{ (user.first_name or user.full_name or user.username or '?')|trim|first|upper }}</span>
-        </div>
-        <h2 class="text-2xl font-bold relative z-10">{{ user.first_name or user.full_name or user.username }} {{ user.last_name or '' }}</h2>
-        <p class="text-gray-500 text-xs tracking-widest uppercase mt-1 relative z-10">{{ user.job_title or user.email or 'Fitness Education' }}</p>
+<div class="page-wrap" style="max-width: 640px;">
+    <div class="profile-header">
+        <div class="profile-avatar">{{ (user.first_name or user.full_name or user.username or '?')|trim|first|upper }}</div>
+        <h1>{{ user.first_name or user.full_name or user.username }} {{ user.last_name or '' }}</h1>
+        <p>{{ user.job_title or user.email or 'Fitness Education' }}</p>
     </div>
-
-    {% if error %}<div class="flash error">{{ error }}</div>{% endif %}
 
     <form action="{{ url_for('profile_update') }}" method="POST">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-        <!-- Profile Form -->
-        <div class="mb-8">
-            <h3 class="font-bold mb-4 text-sm" data-id="Profil" data-en="Profile">Profil</h3>
-            <div class="bg-zinc-900 rounded-3xl p-6 md:p-8 border border-zinc-800 space-y-6">
-                <div class="cutout-field">
-                    <label data-id="Nama Depan" data-en="First Name">Nama Depan</label>
-                    <input type="text" name="first_name" value="{{ user.first_name or '' }}" autocomplete="given-name">
-                </div>
-                <div class="cutout-field">
-                    <label data-id="Nama Belakang" data-en="Last Name">Nama Belakang</label>
-                    <input type="text" name="last_name" value="{{ user.last_name or '' }}" autocomplete="family-name">
-                </div>
-                <div class="cutout-field">
-                    <label data-id="Judul Pekerjaan" data-en="Job Title">Judul Pekerjaan</label>
-                    <input type="text" name="job_title" value="{{ user.job_title or '' }}" placeholder="Fitness Expert">
-                </div>
+        <div class="form-section-title" data-id="Profil" data-en="Profile">Profil</div>
+        <div class="gc-card-pad">
+            <div class="cutout-field">
+                <label for="first_name" data-id="Nama Depan" data-en="First Name">Nama Depan</label>
+                <input type="text" id="first_name" name="first_name" value="{{ user.first_name or '' }}" autocomplete="given-name">
+            </div>
+            <div class="cutout-field">
+                <label for="last_name" data-id="Nama Belakang" data-en="Last Name">Nama Belakang</label>
+                <input type="text" id="last_name" name="last_name" value="{{ user.last_name or '' }}" autocomplete="family-name">
+            </div>
+            <div class="cutout-field">
+                <label for="job_title" data-id="Judul Pekerjaan" data-en="Job Title">Judul Pekerjaan</label>
+                <input type="text" id="job_title" name="job_title" value="{{ user.job_title or '' }}" placeholder="Fitness Expert">
             </div>
         </div>
 
-        <!-- Account Form -->
-        <div class="mb-8">
-            <h3 class="font-bold mb-4 text-sm" data-id="Akun" data-en="Account">Akun</h3>
-            <div class="bg-zinc-900 rounded-3xl p-6 md:p-8 border border-zinc-800 space-y-6">
-                <div class="cutout-field">
-                    <label data-id="Email Baru" data-en="Change New Email">Email Baru</label>
-                    <input type="email" name="email" value="{{ user.email or '' }}" placeholder="surya@example.com" autocomplete="email">
-                </div>
-                <div class="cutout-field">
-                    <label data-id="Password Lama" data-en="Current Password">Password Lama</label>
-                    <input type="password" name="old_password" autocomplete="current-password">
-                </div>
-                <div class="cutout-field">
-                    <label data-id="Password Baru" data-en="Change New Password">Password Baru</label>
-                    <input type="password" name="new_password" placeholder="••••••••" autocomplete="new-password">
-                </div>
+        <div class="form-section-title" data-id="Akun" data-en="Account">Akun</div>
+        <div class="gc-card-pad">
+            <div class="cutout-field">
+                <label for="email" data-id="Email Baru" data-en="Change New Email">Email Baru</label>
+                <input type="email" id="email" name="email" value="{{ user.email or '' }}" placeholder="surya@example.com" autocomplete="email">
+            </div>
+            <div class="cutout-field">
+                <label for="old_password" data-id="Password Lama" data-en="Current Password">Password Lama</label>
+                <input type="password" id="old_password" name="old_password" autocomplete="current-password">
+            </div>
+            <div class="cutout-field">
+                <label for="new_password" data-id="Password Baru" data-en="Change New Password">Password Baru</label>
+                <input type="password" id="new_password" name="new_password" placeholder="••••••••" autocomplete="new-password">
             </div>
         </div>
 
-        <!-- Save / Logout -->
-        <div class="flex justify-between items-center">
-            <button type="submit" class="bg-brand-green text-black text-xs font-bold px-8 py-3 rounded-full hover:bg-white transition"
-                    data-id="Simpan Perubahan" data-en="Save Changes">Simpan Perubahan</button>
-            <button type="submit" form="logout-form"
-                    class="border border-zinc-700 text-sm text-gray-300 px-6 py-2 rounded-xl hover:border-brand-green hover:text-brand-green transition flex items-center gap-2"
-                    data-id="Keluar dari Akun" data-en="Log out Account">Keluar dari Akun <i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+        <div class="profile-logout-row">
+            <button type="submit" class="btn btn-selected btn-sm" data-id="Simpan Perubahan" data-en="Save Changes">Simpan Perubahan</button>
+            <button type="submit" form="logout-form" class="btn btn-fitness btn-sm"
+                    data-id="Keluar dari Akun" data-en="Log out Account">Keluar dari Akun</button>
         </div>
     </form>
 
     <form id="logout-form" method="post" action="{{ url_for('logout') }}" style="display: none;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     </form>
-
 </div>
 {% endblock %}

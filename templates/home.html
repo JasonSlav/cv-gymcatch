@@ -1,114 +1,106 @@
 {% extends "base.html" %}
-{% block title %}Koribantes - Fitness Education{% endblock %}
+{% block title %}Koribantes — Fitness Motion Sensor{% endblock %}
+
 {% block content %}
-{% set icons = {"Chest": "fa-dumbbell", "Back": "fa-person", "Shoulders": "fa-person-arrows", "Arms": "fa-hand-fist", "Core": "fa-child-reaching", "Glutes": "fa-person-running", "Quads": "fa-person-walking"} %}
-
-<!-- Hero Section -->
-<section class="flex flex-col md:flex-row items-center justify-between mt-12 md:mt-24 relative">
-    <!-- Glow Background -->
-    <div class="absolute top-1/2 right-10 w-96 h-96 bg-brand-green rounded-full blur-[120px] opacity-20 -translate-y-1/2 z-0"></div>
-
-    <div class="md:w-1/2 z-10">
-        <h1 class="text-4xl md:text-6xl font-black italic uppercase leading-tight mb-4">
-            Fitness Education <span class="text-brand-green">Expert</span><br>
-            {% if current_user.is_authenticated %}{{ (current_user.full_name or current_user.username)|upper }}{% else %}Surya Adi Saputra{% endif %}
+<section class="hero container" aria-label="Fitness education expert">
+    <div class="hero-copy">
+        <h1>
+            <em>FITNESS <span>EDUCATION EXPERT</span></em><br>
+            SURYA ADI SAPUTRA
         </h1>
-        <p class="text-gray-400 text-sm md:text-base mb-8 max-w-md leading-relaxed"
-           data-id="Jelajahi platform edukasi kebugaran dan latihan terbaik yang dipercaya para ahli. Tingkatkan latihanmu dengan wawasan dan panduan profesional."
-           data-en="Explore the ultimate fitness and exercise education platform trusted by experts. Level up your workouts with professional insights and guidance.">Jelajahi platform edukasi kebugaran dan latihan terbaik yang dipercaya para ahli. Tingkatkan latihanmu dengan wawasan dan panduan profesional.</p>
-        <a href="#analyze" class="text-sm font-semibold border-b border-brand-green pb-1 text-brand-green hover:text-white transition"
-           data-id="Baca Selengkapnya" data-en="Read More">Baca Selengkapnya <i class="fa-solid fa-arrow-right ml-1 text-xs"></i></a>
+        <p data-id="Optimalkan setiap gerakan dengan panduan yang tepat untuk memperbaiki bentuk tubuhmu, meningkatkan efektivitas latihan, dan meraih hasil terbaik."
+           data-en="Optimize every movement with proper guidance to improve your form, maximize workout effectiveness, and achieve the best results.">Optimalkan setiap gerakan dengan panduan yang tepat untuk memperbaiki bentuk tubuhmu, meningkatkan efektivitas latihan, dan meraih hasil terbaik.</p>
+        <a class="btn btn-fitness btn-compact" href="#about" data-id="Pelajari Lebih Lanjut" data-en="Learn More">Pelajari Lebih Lanjut</a>
     </div>
-
-    <div class="md:w-1/2 flex justify-center md:justify-end mt-12 md:mt-0 relative z-10">
-        <!-- Image Circle -->
-        <div class="w-64 h-64 md:w-80 md:h-80 rounded-full bg-brand-green overflow-hidden relative flex items-end justify-center border-4 border-transparent">
-            <img src="{{ url_for('static', filename='coach-adi-dev.png') }}" alt="Surya Adi" class="w-full h-full object-cover mix-blend-multiply opacity-80">
-        </div>
+    <div class="hero-portrait">
+        <img src="{{ url_for('static', filename='hero-portrait.png') }}" alt="Surya Adi Saputra, fitness trainer" fetchpriority="high">
     </div>
 </section>
 
-<!-- Analyze Your Movement -->
-<section id="analyze" class="mt-32">
-    <div class="text-center mb-12">
-        <h2 class="text-3xl font-bold mb-2"><span data-id="Analisis" data-en="Analyze">Analisis</span> <span class="text-brand-green" data-id="Gerakanmu" data-en="Your Movement">Gerakanmu</span></h2>
-        <p class="text-gray-500 text-xs"
-           data-id="Lacak latihanmu dan dapatkan feedback real-time untuk bentuk gerakanmu."
-           data-en="Track your exercises and get real-time feedback on your form.">Lacak latihanmu dan dapatkan feedback real-time untuk bentuk gerakanmu.</p>
-    </div>
+<section class="movement-section container" id="activity">
+    <h2 class="section-heading"><span class="plain" data-id="Analisis" data-en="Analyze Your">Analisis</span> <span class="lime" data-id="Gerakan" data-en="Movement">Gerakan</span></h2>
+    <p class="section-subtitle"
+       data-id="Anda dapat memilih dari gerakan yang tersedia untuk memulai analisis yang lebih optimal."
+       data-en="You can select from the available movements to initiate a more optimal analysis.">Anda dapat memilih dari gerakan yang tersedia untuk memulai analisis yang lebih optimal.</p>
 
-    <input type="hidden" name="movement_type" id="selectedMovement" value="{{ movements[0].slug if movements else '' }}">
+    <input type="hidden" name="movement_type" id="selectedMovement" value="{{ movement_groups[0].exercises[0].slug if movement_groups and movement_groups[0].exercises else 'squat_standard' }}">
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {% for m in movements %}
-        <div class="bg-brand-card rounded-2xl p-6 flex flex-col items-center border {{ 'border-brand-green' if loop.first else 'border-zinc-800' }} hover:border-brand-green transition duration-300 cursor-pointer movement-card"
-             data-movement="{{ m.slug }}" tabindex="0">
-            <div class="w-full h-48 bg-zinc-800 rounded-xl mb-6 flex justify-center items-center overflow-hidden">
-                <i class="fa-solid {{ icons.get(m.muscle_en, 'fa-person') }} text-6xl text-brand-green opacity-50"></i>
+    <div class="movement-carousel">
+        <div class="carousel-viewport" data-carousel-viewport aria-label="Muscle groups">
+            <div class="carousel-track">
+                {% for group in movement_groups %}
+                <article class="movement-card" data-group="{{ group.id }}">
+                    <img class="anatomy-image" src="{{ url_for('static', filename=group.image) }}" alt="{{ group.name }} anatomy illustration" loading="lazy" draggable="false">
+                    <h3>{{ group.name }}</h3>
+                    <p class="muscle-description">{{ group.description }}</p>
+                    <p class="selected-exercises" data-selected-label>&nbsp;</p>
+                    <div class="movement-card-bottom">
+                        <span data-id="Pilih variasi gerakan" data-en="Select movement variations">Pilih variasi gerakan</span>
+                        <button type="button" class="btn btn-fitness btn-compact" data-select-group="{{ group.id }}"
+                                aria-label="Select {{ group.name }}">Pilih</button>
+                    </div>
+                </article>
+                {% endfor %}
             </div>
-            <h3 class="font-bold text-lg mb-1 m-movement-badge" data-mtype="{{ m.slug }}" data-id="{{ m.name_id }}" data-en="{{ m.name_en }}">{{ m.name_id }}</h3>
-            <p class="text-gray-500 text-xs mb-4"><span data-id="Target:" data-en="Target:">Target:</span> {{ m.muscle_en }}</p>
-            <button type="button" class="select-btn text-xs font-bold px-6 py-2 rounded-full mt-auto transition {{ 'bg-brand-green text-black' if loop.first else 'bg-zinc-800 text-white hover:bg-brand-green hover:text-black' }}"
-                    data-id-text="Mulai" data-selected-text="Terpilih">{{ 'Terpilih' if loop.first else 'Mulai' }}</button>
         </div>
-        {% endfor %}
+        <div class="carousel-pagination" aria-label="Carousel pages" data-carousel-pagination></div>
     </div>
 
-    <!-- App Download Banner -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-        <div class="bg-brand-card rounded-2xl p-6 flex flex-col items-center justify-center border border-zinc-800">
-            <div class="w-12 h-12 bg-zinc-800 rounded-full flex items-center justify-center mb-3">
-                <i class="fa-solid fa-mobile-screen text-brand-green"></i>
+    <!-- Variation dialog (referensi: Radix Dialog) -->
+    <div class="modal" id="variation-dialog" aria-hidden="true">
+        <div class="modal-overlay" data-variation-close></div>
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="variation-title">
+            <button type="button" class="modal-close" data-variation-close aria-label="Tutup" data-aria-id="Tutup" data-aria-en="Close">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            <h2 class="variation-heading" id="variation-title"></h2>
+            <p class="variation-sub" data-variation-sub></p>
+            <div class="exercise-list" data-exercise-list></div>
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-fitness btn-sm" data-variation-close
+                        data-id="Batal" data-en="Cancel">Batal</button>
+                <button type="button" class="btn btn-selected btn-sm" data-variation-confirm>
+                    <span data-confirm-label data-id="Konfirmasi pilihan" data-en="Confirm selection">Konfirmasi pilihan</span>
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                </button>
             </div>
-            <span class="font-bold" data-id="Semua dalam satu aplikasi" data-en="All in one app">Semua dalam satu aplikasi</span>
-            <button type="button" class="text-xs text-gray-400 mt-2 border border-zinc-700 px-4 py-1 rounded-full hover:text-white transition cursor-default"
-                    data-id="Unduh" data-en="Download">Unduh</button>
-        </div>
-        <div class="bg-brand-card rounded-2xl p-6 border border-zinc-800 md:col-span-2 flex flex-col justify-center">
-            <h4 class="font-bold text-sm mb-2" data-id="Lacak Gerakan Harianmu" data-en="Track Your Daily Movement">Lacak Gerakan Harianmu</h4>
-            <p class="text-gray-500 text-xs leading-relaxed"
-               data-id="Dapatkan analitik detail tentang repetisi, konsistensi, dan tingkat error untuk menyempurnakan bentuk gerakan dan mencegah cedera."
-               data-en="Get detailed analytics on your repetitions, consistency, and error rates to perfect your form and prevent injuries.">Dapatkan analitik detail tentang repetisi, konsistensi, dan tingkat error untuk menyempurnakan bentuk gerakan dan mencegah cedera.</p>
         </div>
     </div>
 
-    <!-- Upload + Panduan -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-        <div class="bg-brand-card rounded-2xl p-6 flex flex-col items-center justify-center border border-dashed border-zinc-700 upload-box md:col-span-2" id="dropZone">
-            <i class="fa-solid fa-cloud-arrow-up text-brand-green text-3xl mb-3"></i>
-            <p id="fileNameDisplay" class="text-sm text-gray-400 mb-3"
-               data-id="Tambahkan file untuk diunggah" data-en="Add file to upload">Tambahkan file untuk diunggah</p>
-            <input type="file" name="video" id="videoInput" accept=".mp4,.mov,video/mp4,video/quicktime" hidden>
-            <button type="button" class="text-xs text-gray-400 border border-zinc-700 px-4 py-1.5 rounded-full hover:text-white transition"
-                    onclick="document.getElementById('videoInput').click()"
-                    data-id="Pilih File" data-en="Choose File">Pilih File</button>
-            <button type="button" id="btn-analyze-dropzone" class="bg-brand-green text-black text-xs font-bold px-6 py-2 rounded-full mt-3"
-                    data-id="Analisis Pose" data-en="Analyze Pose">Analisis Pose</button>
+    <div class="recording-layout" id="recording-guide">
+        <div class="upload-card" id="dropZone">
+            <input type="file" accept=".mp4,.mov,video/mp4,video/quicktime" id="videoInput"
+                   class="sr-only" aria-label="Pilih video latihanmu" data-aria-id="Pilih video latihanmu" data-aria-en="Choose your exercise video">
+            <span class="upload-icon" data-upload-icon>
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M12 12v9"/><path d="m16 16-4-4-4 4"/></svg>
+            </span>
+            <video class="upload-preview" data-upload-preview controls playsinline hidden aria-label="Exercise video preview"></video>
+            <h3 data-file-name data-id="Tambahkan file untuk diunggah" data-en="Add files to upload">Tambahkan file untuk diunggah</h3>
+            <p data-file-meta data-id="Pilih video latihanmu" data-en="Choose your exercise video">Pilih video latihanmu</p>
+            <div class="upload-row">
+                <button type="button" class="btn btn-quiet btn-compact" id="btnSelect"
+                        data-id="Lihat File" data-en="See Files">Lihat File</button>
+                <button type="button" class="btn btn-ghost btn-icon" id="btnRemoveVideo" hidden aria-label="Hapus video" data-aria-id="Hapus video" data-aria-en="Remove video" style="width: 24px; height: 24px;">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+                <button type="button" class="btn btn-selected btn-compact" id="btn-analyze-dropzone"
+                        data-id="Analisis Pose" data-en="Analyze Pose">Analisis Pose</button>
+            </div>
+            <div class="upload-error" id="upload-error" role="alert" hidden></div>
         </div>
 
-        <div class="bg-brand-card rounded-2xl p-6 border border-zinc-800">
-            <h4 class="font-bold text-sm mb-3" data-id="Panduan Perekaman Terbaik" data-en="Best Recording Guide">Panduan Perekaman Terbaik</h4>
-            <ul class="text-gray-500 text-xs leading-relaxed list-disc pl-4 space-y-2">
-                <li data-id="Pastikan seluruh tubuh terlihat dalam frame kamera dari kepala hingga kaki." data-en="Ensure your full body is visible inside the camera frame from head to toe.">Pastikan seluruh tubuh terlihat dalam frame kamera dari kepala hingga kaki.</li>
-                <li data-id="Posisikan kamera sesuai sudut gerakan (tampak samping atau depan)." data-en="Position the camera according to the movement angle (side-view or front-view).">Posisikan kamera sesuai sudut gerakan (tampak samping atau depan).</li>
-                <li data-id="Rekam di lingkungan terang dengan latar belakang minim gangguan." data-en="Record in a well-lit environment with minimal background clutter.">Rekam di lingkungan terang dengan latar belakang minim gangguan.</li>
-                <li data-id="Gunakan pakaian olahraga pas agar landmark sendi terlacak akurat." data-en="Wear fitted workout clothing so joint landmarks are accurately tracked.">Gunakan pakaian olahraga pas agar landmark sendi terlacak akurat.</li>
-                <li data-id="Rekam minimal 3 repetisi agar skor konsistensi dapat dihitung." data-en="Record at least 3 repetitions so the consistency score can be computed.">Rekam minimal 3 repetisi agar skor konsistensi dapat dihitung.</li>
-            </ul>
-        </div>
+        <aside class="recording-guide">
+            <h3 data-id="Panduan Perekaman Optimal" data-en="Optimal Recording Guide">Panduan Perekaman Optimal</h3>
+            <ol>
+                <li data-id="Durasi: 5–10 detik, seluruh tubuh terlihat dalam frame." data-en="Duration: 5–10 seconds, the entire body is visible within the frame.">Durasi: 5–10 detik, seluruh tubuh terlihat dalam frame.</li>
+                <li data-id="Kamera statis (tanpa tripod) — 2–3 meter dari subjek, setinggi pinggul." data-en="Static camera (no tripod) — 2–3 meters from the subject, at hip height.">Kamera statis (tanpa tripod) — 2–3 meter dari subjek, setinggi pinggul.</li>
+                <li data-id="Sudut pengambilan: 45°–90° terhadap orang yang bergerak." data-en="Capture angle: 45°–90° to the person in motion.">Sudut pengambilan: 45°–90° terhadap orang yang bergerak.</li>
+                <li data-id="Pencahayaan cukup agar deteksi tubuh jelas." data-en="Sufficient lighting for clear body detection.">Pencahayaan cukup agar deteksi tubuh jelas.</li>
+                <li data-id="Seluruh tubuh terlihat dari kepala hingga kaki." data-en="Full body visible from head to feet.">Seluruh tubuh terlihat dari kepala hingga kaki.</li>
+                <li data-id="Hanya satu orang dalam frame." data-en="Only one person in the frame.">Hanya satu orang dalam frame.</li>
+            </ol>
+        </aside>
     </div>
-
-    <div id="preview-container" class="bg-brand-card rounded-2xl p-6 border border-zinc-800 mt-6" style="display: none;">
-        <video id="preview-video" controls class="preview-video"></video>
-        <div class="preview-actions">
-            <button type="button" id="btn-confirm-analyze" class="bg-brand-green text-black text-xs font-bold px-6 py-2 rounded-full"
-                    data-id="Analisis Video Ini" data-en="Analyze This Video">Analisis Video Ini</button>
-            <button type="button" id="btn-cancel-preview" class="text-xs text-gray-400 border border-zinc-700 px-4 py-2 rounded-full hover:text-white transition"
-                    data-id="Batal" data-en="Cancel">Batal</button>
-        </div>
-    </div>
-
-    <p id="upload-error" class="error-text" style="display: none;"></p>
 
     <div id="progress-wrapper" class="progress-wrapper" style="display: none;">
         <p class="progress-text" id="progress-text"
@@ -119,55 +111,56 @@
     </div>
 </section>
 
-<!-- About Section -->
-<section id="about" class="mt-32 flex flex-col md:flex-row items-center gap-16 relative">
-    <div class="md:w-1/2 z-10">
-        <h2 class="text-4xl font-bold mb-6"><span data-id="Tentang" data-en="About">Tentang</span> <br><span class="text-brand-green">Koribantes</span></h2>
-        <p class="text-gray-400 text-sm leading-relaxed mb-8"
-           data-id="Koribantes adalah platform analisis gerakan berbasis AI yang mengevaluasi bentuk latihan menggunakan computer vision dan estimasi pose MediaPipe. Aplikasi ini mengukur sudut sendi, Range of Motion (ROM), stabilitas tubuh, dan konsistensi gerakan untuk membantu Anda bergerak lebih baik, merasa lebih kuat, dan hidup lebih sehat."
-           data-en="Koribantes is a premier fitness education platform dedicated to helping individuals achieve their health and wellness goals. We combine cutting-edge technology with expert knowledge to provide real-time form analysis powered by computer vision and MediaPipe pose estimation. Our mission is to empower you to move better, feel stronger, and live healthier.">Koribantes adalah platform analisis gerakan berbasis AI yang mengevaluasi bentuk latihan menggunakan computer vision dan estimasi pose MediaPipe. Aplikasi ini mengukur sudut sendi, Range of Motion (ROM), stabilitas tubuh, dan konsistensi gerakan untuk membantu Anda bergerak lebih baik, merasa lebih kuat, dan hidup lebih sehat.</p>
-        <a href="{{ url_for('history') }}" class="bg-brand-green text-black text-xs font-bold px-8 py-3 rounded-full hover:bg-white transition inline-block"
-           style="text-decoration: none;"
-           data-id="Lihat Aktivitas" data-en="View Activities">Lihat Aktivitas</a>
-    </div>
-
-    <div class="md:w-1/2 relative flex justify-center">
-        <!-- Decorative Shapes -->
-        <div class="absolute -top-8 -right-8 w-32 h-32 bg-brand-green rounded-full opacity-80 blur-sm z-0"></div>
-        <div class="absolute -bottom-8 -left-8 w-48 h-24 bg-brand-green rounded-[50px] opacity-80 blur-sm z-0"></div>
-
-        <!-- Image -->
-        <div class="w-full max-w-md h-80 rounded-3xl overflow-hidden relative z-10 border border-zinc-800 bg-zinc-800 flex items-center justify-center">
-            <img src="{{ url_for('static', filename='card_backup.png') }}" alt="Koribantes" class="w-full h-full object-cover">
+<section class="about-section container" id="about">
+    <div class="about-copy">
+        <h2 class="section-heading"><span class="plain" data-id="Tentang" data-en="About">Tentang</span> <span class="lime">Koribantes</span></h2>
+        <p data-id="Koribantes Fitness Motion Sensor adalah aplikasi analisis gerakan kebugaran inovatif yang mengevaluasi, memantau, dan meningkatkan kualitas gerakan melalui teknologi deteksi gerakan berbasis kamera. Aplikasi ini menggunakan kamera smartphone, tablet, atau webcam yang dikombinasikan dengan computer vision dan teknologi Pose Estimation untuk mengidentifikasi gerakan tubuh dan menganalisis parameter biomekanik utama, termasuk sudut sendi, Range of Motion (ROM), stabilitas tubuh, konsistensi gerakan, dan performa latihan."
+           data-en="Koribantes Fitness Motion Sensor is an innovative fitness movement analysis application that evaluates, monitors, and improves movement quality through camera-based motion detection technology. The application uses smartphone cameras, tablets, or webcams combined with computer vision and Pose Estimation technology to identify body movement and analyze key biomechanical parameters, including joint angles, Range of Motion (ROM), Body Stability, Movement Consistency, and exercise performance.">Koribantes Fitness Motion Sensor adalah aplikasi analisis gerakan kebugaran inovatif yang mengevaluasi, memantau, dan meningkatkan kualitas gerakan melalui teknologi deteksi gerakan berbasis kamera. Aplikasi ini menggunakan kamera smartphone, tablet, atau webcam yang dikombinasikan dengan computer vision dan teknologi Pose Estimation untuk mengidentifikasi gerakan tubuh dan menganalisis parameter biomekanik utama, termasuk sudut sendi, Range of Motion (ROM), stabilitas tubuh, konsistensi gerakan, dan performa latihan.</p>
+        <button type="button" class="btn btn-selected btn-compact" data-contact-open>
+            <span data-id="Kontak Lebih Lanjut" data-en="More Contact">Kontak Lebih Lanjut</span>
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+        </button>
+        <div class="social-links">
+            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+            </a>
+            <a href="https://x.com/" target="_blank" rel="noreferrer" aria-label="X">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 3 16 18h-5L4 3Zm16 0L4 21"/></svg>
+            </a>
+            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+            </a>
         </div>
+    </div>
+    <div class="about-photo">
+        <img src="{{ url_for('static', filename='card_backup.png') }}" alt="Fitness trainer in a modern gym" loading="lazy">
+    </div>
+</section>
+
+<section class="team-section container" id="team">
+    <h2 class="section-heading"><span class="plain" data-id="Temui" data-en="Meet Our">Temui</span> <span class="lime" data-id="Tim" data-en="Team">Tim</span> <span class="plain" data-id="Kami" data-en=" ">Kami</span></h2>
+    <div class="team-grid">
+        <article class="team-member">
+            <div class="team-photo team-initial" aria-hidden="true">S</div>
+            <h3>Dr. Surya Adi Saputra, S.Pd., M.Pd., AIFO.</h3>
+            <p data-id="Pengembang Konsep &amp; Spesialisasi Ilmu Kebugaran" data-en="Concept Developer &amp; Fitness Science Specialist">Pengembang Konsep &amp; Spesialisasi Ilmu Kebugaran</p>
+        </article>
+        <article class="team-member">
+            <div class="team-photo team-initial" aria-hidden="true">F</div>
+            <h3>Faiza Zorya Abhista, S.Kom.</h3>
+            <p data-id="Pengembangan Perangkat Lunak" data-en="Software Development">Pengembangan Perangkat Lunak</p>
+        </article>
+        <article class="team-member">
+            <div class="team-photo team-initial" aria-hidden="true">I</div>
+            <h3>Ivan Alfariziq Alkais, S.Kom.</h3>
+            <p data-id="Pengembangan Perangkat Lunak" data-en="Software Development">Pengembangan Perangkat Lunak</p>
+        </article>
     </div>
 </section>
 
-<!-- Team Section -->
-<section class="mt-32">
-    <h2 class="text-center text-3xl font-bold mb-12"><span data-id="Bertemu" data-en="Meet">Bertemu</span> <span class="text-brand-green" data-id="Tim Kami" data-en="Our Team">Tim Kami</span></h2>
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div class="text-center">
-            <div class="w-full h-64 bg-zinc-800 rounded-3xl overflow-hidden mb-4 border border-zinc-700 flex items-end justify-center">
-                <img src="{{ url_for('static', filename='coach-adi-dev.png') }}" alt="Dr. Surya Adi Saputra" class="w-full h-full object-cover">
-            </div>
-            <h3 class="font-bold text-sm">Dr. Surya Adi Saputra, S.Pd, M.Pd, AIFO</h3>
-            <p class="text-gray-500 text-xs" data-id="Dosen FIK UM" data-en="FIK UM Lecturer">Dosen FIK UM</p>
-        </div>
-        <div class="text-center">
-            <div class="w-full h-64 bg-zinc-800 rounded-3xl overflow-hidden mb-4 border border-zinc-700 flex items-center justify-center">
-                <i class="fa-solid fa-user text-6xl text-brand-green opacity-30"></i>
-            </div>
-            <h3 class="font-bold text-sm" data-id="Segera hadir" data-en="Coming soon">Segera hadir</h3>
-            <p class="text-gray-500 text-xs" data-id="Anggota tim akan diumumkan" data-en="Team member to be announced">Anggota tim akan diumumkan</p>
-        </div>
-        <div class="text-center">
-            <div class="w-full h-64 bg-zinc-800 rounded-3xl overflow-hidden mb-4 border border-zinc-700 flex items-center justify-center">
-                <i class="fa-solid fa-user text-6xl text-brand-green opacity-30"></i>
-            </div>
-            <h3 class="font-bold text-sm" data-id="Segera hadir" data-en="Coming soon">Segera hadir</h3>
-            <p class="text-gray-500 text-xs" data-id="Anggota tim akan diumumkan" data-en="Team member to be announced">Anggota tim akan diumumkan</p>
-        </div>
-    </div>
-</section>
+<script id="groups-data" type="application/json">{{ movement_groups | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/embla-carousel.umd.min.js') }}"></script>
 {% endblock %}

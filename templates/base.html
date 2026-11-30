@@ -4,159 +4,186 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{% block title %}Koribantes - Fitness Education{% endblock %}</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- FontAwesome for Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Inter (self-hosted) -->
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            green: '#a3e635', // Neon green
-                            dark: '#0a0a0a',
-                            card: '#18181b',
-                        }
-                    }
+        /* Terapkan preferensi bahasa sebelum paint pertama (anti-FOUC).
+           data-i18n-pending hanya dipasang saat pilihan EN, dan dilepas
+           site.js setelah terjemahan diterapkan. */
+        (function () {
+            try {
+                if (localStorage.getItem('gc-lang') === 'en') {
+                    document.documentElement.lang = 'en';
+                    document.documentElement.setAttribute('data-i18n-pending', 'en');
                 }
-            }
-        }
+            } catch (e) { /* localStorage diblokir → default ID */ }
+        })();
     </script>
+    <title>{% block title %}Koribantes — Fitness Motion Sensor{% endblock %}</title>
+    <link rel="icon" href="/static/favicon.ico" type="image/x-icon">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/site.css') }}">
 </head>
-<body class="antialiased font-sans">
-
-    <!-- ================= HEADER (SHARED) ================= -->
-    <header class="flex justify-between items-center px-8 py-6 max-w-7xl mx-auto w-full">
-        <!-- Logo -->
-        <a href="{{ url_for('index') }}" class="flex items-center space-x-2" style="text-decoration: none; color: inherit;">
-            <div class="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center">
-                <i class="fa-solid fa-dumbbell text-xs"></i>
-            </div>
-            <span class="font-bold text-lg tracking-wider">Koribantes</span>
+<body>
+<div class="page-shell" id="home">
+    {% block header %}
+<header class="site-header container">
+        <a class="brand" href="{{ url_for('index') }}" aria-label="Koribantes home">
+            <span class="brand-symbol">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+            </span>
+            <span class="brand-name">
+                Koribantes<span class="brand-subtitle">FITNESS MOTION SENSOR</span>
+            </span>
         </a>
-
-        <!-- Navigation -->
-        <nav class="hidden md:flex space-x-8 text-sm font-medium text-gray-300">
-            <a href="{{ url_for('index') }}" class="hover:text-brand-green transition" data-id="Home" data-en="Home">Home</a>
-            <a href="{{ url_for('index') }}#about" class="hover:text-brand-green transition" data-id="Tentang Kami" data-en="About Us">Tentang Kami</a>
-            <a href="{{ url_for('history') }}" class="hover:text-brand-green transition" data-id="Aktivitas" data-en="Activity">Aktivitas</a>
-            <a href="{{ url_for('profile') if current_user.is_authenticated else url_for('login') }}" class="hover:text-brand-green transition" data-id="Profil" data-en="Profile">Profil</a>
-        </nav>
-
-        <!-- Right Icons -->
-        <div class="flex items-center space-x-6 text-sm">
-            <div class="lang-toggle">
-                <button type="button" class="lang-btn active" data-lang="id">ID</button>
-                <button type="button" class="lang-btn" data-lang="en">EN</button>
-            </div>
+        <nav class="desktop-nav" aria-label="Main navigation">
+            <a class="nav-link {{ 'active' if request.endpoint == 'index' }}" href="{{ url_for('index') }}" data-id="Home" data-en="Home">Home</a>
+            <a class="nav-link {{ 'active' if request.endpoint in ('history', 'result_detail') }}" href="{{ url_for('history') }}" data-id="Activity" data-en="Activity">Activity</a>
             {% if current_user.is_authenticated %}
-            <a href="{{ url_for('profile') }}" class="flex items-center gap-2 hover:text-brand-green transition" style="text-decoration: none; color: inherit;">
-                <span>{{ current_user.first_name or current_user.username }}</span>
-                <i class="fa-regular fa-circle-user"></i>
-            </a>
+            <a class="nav-link {{ 'active' if request.endpoint == 'profile' }}" href="{{ url_for('profile') }}" data-id="Profil" data-en="Profile">Profil</a>
             {% else %}
-            <a href="{{ url_for('login') }}" class="flex items-center gap-2 hover:text-brand-green transition" style="text-decoration: none; color: inherit;">
-                <span data-id="Masuk" data-en="Login">Masuk</span>
-                <i class="fa-regular fa-circle-user"></i>
-            </a>
+            <a class="nav-link {{ 'active' if request.endpoint in ('login', 'register', 'forgot_password', 'reset_password') }}" href="{{ url_for('login') }}" data-id="Masuk" data-en="Log In">Masuk</a>
             {% endif %}
-        </div>
+            <div class="lang-wrap">
+                <button type="button" class="nav-link lang-btn active" data-lang="id" aria-pressed="true">ID</button>
+                <button type="button" class="nav-link lang-btn" data-lang="en" aria-pressed="false">EN</button>
+            </div>
+        </nav>
     </header>
+{% endblock header %}
 
-    <main class="max-w-7xl mx-auto px-8 pb-20">
+    <main{% block main_class %}{% endblock %}>
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
+            {% set mid = message.id if message is mapping else message %}
+            {% set men = message.en if message is mapping else message %}
             <div class="flash {{ category }}"
-                 data-id="{{ message.id }}" data-en="{{ message.en }}">{{ message.id }}</div>
+                 data-id="{{ mid }}" data-en="{{ men }}">{{ mid }}</div>
             {% endfor %}
         {% endwith %}
 
         {% block content %}{% endblock %}
     </main>
 
-    <!-- ================= FOOTER (SHARED) ================= -->
-    <footer class="border-t border-zinc-800 py-12 mt-10">
-        <div class="max-w-7xl mx-auto px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
-            <!-- Brand Info -->
-            <div class="col-span-1 md:col-span-2">
-                <div class="flex items-center space-x-2 mb-4">
-                    <div class="w-6 h-6 rounded-full border border-white flex items-center justify-center">
-                        <i class="fa-solid fa-dumbbell text-[10px]"></i>
-                    </div>
-                    <span class="font-bold text-md">Koribantes</span>
-                </div>
-                <p class="text-gray-500 text-xs leading-relaxed max-w-sm">
-                    Jl. Letjen S. Parman No. 10, Jakarta Barat<br>
-                    support@korbantes.com<br>
-                    +62 812 3456 7890
-                </p>
+{% block footer %}
+    <footer class="site-footer">
+        <div class="footer-main container">
+            <div class="footer-brand">
+                <a class="brand" href="{{ url_for('index') }}" aria-label="Koribantes home">
+                    <span class="brand-symbol">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
+                    </span>
+                    <span class="brand-name">
+                        Koribantes<span class="brand-subtitle">FITNESS MOTION SENSOR</span>
+                    </span>
+                </a>
+                <p data-id="Dikembangkan oleh Dr. Surya Adi Saputra, S.Pd., M.Pd., AIFO. Pendekatan inovatif untuk memahami dan meningkatkan gerakan tubuh melalui teknologi kamera."
+                   data-en="Developed by Dr. Surya Adi Saputra, S.Pd., M.Pd., AIFO. An innovative approach to understanding and improving body movement through camera-based technology.">Dikembangkan oleh Dr. Surya Adi Saputra, S.Pd., M.Pd., AIFO. Pendekatan inovatif untuk memahami dan meningkatkan gerakan tubuh melalui teknologi kamera.</p>
             </div>
-
-            <!-- Links -->
-            <div>
-                <h4 class="font-bold text-sm mb-4" data-id="Tautan Cepat" data-en="Quick Links">Tautan Cepat</h4>
-                <ul class="text-xs text-gray-500 space-y-2">
-                    <li><a href="{{ url_for('index') }}" class="hover:text-brand-green" data-id="Home" data-en="Home">Home</a></li>
-                    <li><a href="{{ url_for('index') }}#about" class="hover:text-brand-green" data-id="Tentang Kami" data-en="About Us">Tentang Kami</a></li>
-                    <li><a href="{{ url_for('history') }}" class="hover:text-brand-green" data-id="Aktivitas" data-en="Activity">Aktivitas</a></li>
-                    <li><a href="{{ url_for('login') }}" class="hover:text-brand-green" data-id="Masuk" data-en="Login">Masuk</a></li>
-                </ul>
+            <div class="footer-resources">
+                <h3 data-id="Sumber Daya" data-en="Resources">Sumber Daya</h3>
+                <a href="{{ url_for('index') }}#about" data-id="Tentang Kami" data-en="About Us">Tentang Kami</a>
+                <button type="button" class="btn-link" style="font-size: 9px; margin: 3px 0;" data-contact-open data-id="Kontak" data-en="Contact">Kontak</button>
+                <a href="{{ url_for('index') }}#recording-guide" data-id="Pusat Bantuan" data-en="Help Center">Pusat Bantuan</a>
             </div>
-
-            <!-- Social -->
-            <div>
-                <h4 class="font-bold text-sm mb-4" data-id="Ikuti Kami" data-en="Follow Us">Ikuti Kami</h4>
-                <div class="flex space-x-4">
-                    <a href="#" class="w-8 h-8 rounded-full border border-zinc-700 flex items-center justify-center hover:border-brand-green hover:text-brand-green transition"><i class="fa-brands fa-instagram"></i></a>
-                    <a href="#" class="w-8 h-8 rounded-full border border-zinc-700 flex items-center justify-center hover:border-brand-green hover:text-brand-green transition"><i class="fa-brands fa-x-twitter"></i></a>
-                    <a href="#" class="w-8 h-8 rounded-full border border-zinc-700 flex items-center justify-center hover:border-brand-green hover:text-brand-green transition"><i class="fa-brands fa-facebook-f"></i></a>
+            <div class="footer-socials">
+                <h3 data-id="Ikuti Kami di" data-en="Follow Us On">Ikuti Kami di</h3>
+                <div class="social-links">
+                    <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>
+                    </a>
+                    <a href="https://x.com/" target="_blank" rel="noreferrer" aria-label="X">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m4 3 16 18h-5L4 3Zm16 0L4 21"/></svg>
+                    </a>
+                    <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+                    </a>
                 </div>
             </div>
         </div>
-
-        <div class="text-center text-[10px] text-gray-600 mt-12 border-t border-zinc-900 pt-6">
-            <span data-id="© 2026 Koribantes. Hak cipta dilindungi." data-en="© 2026 Koribantes. All Rights Reserved.">© 2026 Koribantes. Hak cipta dilindungi.</span>
-        </div>
+        <div class="copyright" data-id="© 2026 Koribantes. Hak cipta dilindungi." data-en="© 2026 Koribantes. All Rights Reserved.">© 2026 Koribantes. Hak cipta dilindungi.</div>
     </footer>
+
+    <!-- Contact dialog (referensi: contact panel) -->
+    <div class="modal" id="contact-modal" aria-hidden="true">        <div class="modal-overlay" data-contact-close></div>
+        <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="contact-title">
+            <button type="button" class="modal-close" data-contact-close aria-label="Tutup" data-aria-id="Tutup" data-aria-en="Close">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+            <h2 class="variation-heading" id="contact-title" data-id="Kontak Koribantes" data-en="Contact Koribantes">Kontak Koribantes</h2>
+            <p class="variation-sub" data-id="Detail kontak kami akan segera tersedia." data-en="Our contact details will be available soon.">Detail kontak kami akan segera tersedia.</p>
+            <div class="dialog-actions">
+                <a class="btn btn-selected btn-sm" href="{{ url_for('index') }}#team" data-contact-close>
+                    <span data-id="Temui tim" data-en="Meet the team">Temui tim</span>
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                </a>
+            </div>
+    </div>
+</div>
+{% endblock footer %}
+</div><!-- /.page-shell -->
 
     <script>
         const T = {
             id: {
                 errPrefix: "Gagal menganalisis: ",
                 dropInvalid: "Format file tidak didukung (hanya .mp4/.mov)",
-                frames: "Memproses {done}/{total} frame",
                 noMovement: "Pilih gerakan terlebih dahulu.",
                 noJobId: "ID hasil tidak ditemukan di respons server.",
+                readyPreview: " Siap dipratinjau",
                 deleteTitle: "Hapus aktivitas?",
                 deleteBody: 'Hapus "{name}"? Tindakan ini tidak bisa dibatalkan.',
                 deleteOk: "Hapus",
                 renameTitle: "Ganti Nama File",
-                renameSave: "Simpan"
+                renameSave: "Simpan",
+                selected: "Terpilih",
+                select: "Pilih",
+                seeFiles: "Lihat File",
+                changeVideo: "Ganti video",
+                analyzingCta: "Analisis Pose",
+                noExercises: "Belum ada gerakan tersedia.",
+                variationsSub: "Pilih variasi gerakanmu.",
+                confirm: "Konfirmasi pilihan",
+                cancel: "Batal",
+                selectedEmpty: "\u00a0",
+                err_no_video: "Tidak ada video yang diunggah.",
+                err_bad_format: "Format file tidak didukung (hanya .mp4/.mov).",
+                err_bad_movement: "Gerakan tidak dikenal. Muat ulang halaman lalu pilih gerakan.",
+                err_too_large: "Ukuran file melebihi batas maksimal.",
+                err_csrf: "Sesi tidak valid. Muat ulang halaman lalu coba lagi.",
+                err_pipeline_error: "Analisis gagal diproses. Coba video lain.",
+                err_server_error: "Terjadi kesalahan server. Coba lagi nanti."
             },
             en: {
                 errPrefix: "Analysis failed: ",
                 dropInvalid: "Unsupported file type (.mp4/.mov only)",
-                frames: "Processing {done}/{total} frames",
                 noMovement: "Choose a movement first.",
                 noJobId: "Result ID not found in server response.",
+                readyPreview: " · Ready to preview",
                 deleteTitle: "Delete activity?",
                 deleteBody: 'Delete "{name}"? This cannot be undone.',
                 deleteOk: "Delete",
                 renameTitle: "Rename File",
-                renameSave: "Save"
+                renameSave: "Save",
+                selected: "Selected",
+                select: "Select",
+                seeFiles: "See Files",
+                changeVideo: "Change video",
+                analyzingCta: "Analyze Pose",
+                noExercises: "No movements available yet.",
+                variationsSub: "Choose your movement variations.",
+                confirm: "Confirm selection",
+                cancel: "Cancel",
+                selectedEmpty: "\u00a0",
+                err_no_video: "No video was uploaded.",
+                err_bad_format: "Unsupported file format (.mp4/.mov only).",
+                err_bad_movement: "Unknown movement. Reload the page and pick a movement.",
+                err_too_large: "File size exceeds the maximum limit.",
+                err_csrf: "Invalid session. Reload the page and try again.",
+                err_pipeline_error: "Analysis failed to process. Try another video.",
+                err_server_error: "A server error occurred. Try again later."
             }
         };
         const MOVEMENT_EN = {{ movement_labels_en | tojson }};
     </script>
-    <script src="{{ url_for('static', filename='chart.min.js') }}"></script>
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/site.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

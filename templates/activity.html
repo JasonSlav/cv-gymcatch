@@ -1,130 +1,125 @@
 {% extends "base.html" %}
-{% block title %}Koribantes - Aktivitas{% endblock %}
+{% block title %}Koribantes — Activity{% endblock %}
 {% block content %}
-<div class="max-w-4xl mx-auto">
-    <div class="text-center mb-12 relative">
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-brand-green blur-[80px] opacity-20 z-0"></div>
-        <h2 class="text-3xl font-bold relative z-10 mb-2"><span>{{ current_user.username }}</span> <span class="text-brand-green" data-id="Aktivitas" data-en="Activity">Aktivitas</span></h2>
-        <p class="text-gray-500 text-xs relative z-10"
+<div class="page-wrap">
+    <div class="activity-head">
+        <h1><span>{{ current_user.username }}</span> <span data-id="Aktivitas" data-en="Activity">Aktivitas</span></h1>
+        <p class="section-subtitle"
            data-id="Latih potensimu, lacak secara konsisten."
            data-en="Exercise your potential, track it consistently.">Latih potensimu, lacak secara konsisten.</p>
     </div>
 
-    <!-- Search Bar -->
-    <div class="relative mb-12 max-w-xl mx-auto">
-        <input type="text" id="activitySearch" data-ph-id="Cari riwayatmu..." data-ph-en="Search your history..." placeholder="Cari riwayatmu..."
-               class="w-full bg-zinc-900 border border-zinc-800 text-sm text-white px-6 py-4 rounded-full focus:outline-none focus:border-brand-green transition">
-        <span class="absolute right-6 top-1/2 -translate-y-1/2 text-gray-400"><i class="fa-solid fa-magnifying-glass"></i></span>
+    <div class="activity-search">
+        <label class="sr-only" for="activitySearch"
+               data-id="Cari riwayat aktivitas" data-en="Search activity history">Cari riwayat aktivitas</label>
+        <input type="text" id="activitySearch" data-ph-id="Cari riwayatmu..." data-ph-en="Search your history..." placeholder="Cari riwayatmu...">
+        <svg class="icon-svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
     </div>
 
-    <!-- Activity List -->
     {% if rows %}
-    <div class="space-y-4" id="activityList">
+    <div class="activity-list" id="activityList">
         {% for r in rows %}
         {% set cls = 'good' if r.score_label == 'Baik' else ('fair' if r.score_label == 'Cukup' else 'bad') %}
         {% set is_static = (r.exercise_type or '') == 'static' or (r.movement_type or '') == 'vsit_hold' %}
         {% set mkind = (r.metric_kind or '') if r.metric else '' %}
         {% set unscored = mkind in ('hold', 'sequence') %}
-        <div class="bg-zinc-900 rounded-3xl p-6 border border-zinc-800 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 opacity-80 hover:opacity-100 transition activity-card"
+        <div class="activity-card"
              data-href="/result/{{ r.job_id }}"
-             data-title="{{ (r.video_name ~ ' ' ~ r.movement_label ~ ' ' ~ r.date_label)|lower }}"
-             tabindex="0">
-            <!-- Score -->
-            <div class="flex flex-col">
-                <span class="bg-zinc-800 text-xs px-3 py-1 rounded-full w-max mb-3 m-movement-badge" data-mtype="{{ r.movement_type or '' }}">{{ r.movement_label }}</span>
-                {% if unscored %}
-                <div class="flex items-baseline space-x-1">
-                    <span class="text-3xl font-bold text-gray-400">—</span>
+             data-title="{{ (r.video_name ~ ' ' ~ r.movement_label ~ ' ' ~ r.date_label)|lower }}">
+            <div class="activity-top">
+                <div>
+                    <span class="activity-mtype m-movement-badge" data-mtype="{{ r.movement_type or '' }}">{{ r.movement_label }}</span>
+                    <a class="activity-name" href="/result/{{ r.job_id }}">{{ r.video_name }}</a>
                 </div>
-                <span class="text-[10px] text-gray-500 uppercase tracking-wider mt-1" data-id="Tidak dinilai" data-en="Not scored">Tidak dinilai</span>
-                {% else %}
-                <div class="flex items-baseline space-x-1">
-                    <span class="text-3xl font-bold {{ 'text-brand-green' if cls == 'good' else ('text-yellow-400' if cls == 'fair' else 'text-red-500') }}">{{ '%.1f'|format(r.score if r.score is not none else 0) }}%</span>
-                </div>
-                <span class="text-[10px] text-gray-500 uppercase tracking-wider mt-1">{{ r.score_label or '' }}</span>
-                {% endif %}
+                <span class="activity-date" data-id="{{ r.date_label }}" data-en="{{ r.date_label_en }}">{{ r.date_label }}</span>
             </div>
 
-            <!-- Stats -->
-            <div class="flex space-x-8 text-sm flex-wrap gap-y-3">
-                {% if mkind == 'hold' %}
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Durasi" data-en="Duration">Durasi</p>
-                    <p class="font-bold">{% if r.metric.hold_sec is not none %}{{ '%.1f'|format(r.metric.hold_sec) }}s{% else %}N/A{% endif %}</p>
+            <div class="activity-main">
+                <div class="score-col">
+                    {% if unscored %}
+                    <div class="score text-muted">—</div>
+                    <div class="score-label" data-id="Tidak dinilai" data-en="Not scored">Tidak dinilai</div>
+                    {% else %}
+                    <div class="score score-{{ cls }}">{{ '%.1f'|format(r.score if r.score is not none else 0) }}%</div>
+                    <div class="score-label" data-id="{{ r.score_label or '' }}" data-en="{{ r.score_label_en }}">{{ r.score_label or '' }}</div>
+                    {% endif %}
                 </div>
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Siklus" data-en="Cycles">Siklus</p>
-                    <p class="font-bold">{{ r.metric.cycles if r.metric.cycles is not none else 'N/A' }}</p>
+
+                <div class="activity-stats">
+                    {% if mkind == 'hold' %}
+                    <div class="stat">
+                        <p class="stat-label" data-id="Durasi" data-en="Duration">Durasi</p>
+                        <p class="stat-val">{% if r.metric.hold_sec is not none %}{{ '%.1f'|format(r.metric.hold_sec) }}s{% else %}N/A{% endif %}</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-label" data-id="Siklus" data-en="Cycles">Siklus</p>
+                        <p class="stat-val">{{ r.metric.cycles if r.metric.cycles is not none else 'N/A' }}</p>
+                    </div>
+                    {% elif mkind == 'sequence' %}
+                    <div class="stat">
+                        <p class="stat-label" data-id="Rangkaian" data-en="Sequence">Rangkaian</p>
+                        <p class="stat-val">{% if r.metric.positions %}{{ r.metric.positions|join('→') }}{% else %}<span data-id="belum terkalibrasi" data-en="uncalibrated">belum terkalibrasi</span>{% endif %}</p>
+                    </div>
+                    {% elif mkind == 'pairs' %}
+                    <div class="stat">
+                        <p class="stat-label" data-id="Pasangan" data-en="Pairs">Pasangan</p>
+                        <p class="stat-val">{{ r.metric.pairs if r.metric.pairs is not none else 'N/A' }}</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-label" data-id="Per Sisi" data-en="Per Side">Per Sisi</p>
+                        <p class="stat-val">{{ r.metric.reps_left }} / {{ r.metric.reps_right }}</p>
+                    </div>
+                    {% elif mkind == 'revolutions' %}
+                    <div class="stat">
+                        <p class="stat-label" data-id="Putaran Kiri" data-en="Left Rev.">Putaran Kiri</p>
+                        <p class="stat-val">{{ r.metric.revolutions_left }}</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-label" data-id="Putaran Kanan" data-en="Right Rev.">Putaran Kanan</p>
+                        <p class="stat-val">{{ r.metric.revolutions_right }}</p>
+                    </div>
+                    {% else %}
+                    <div class="stat">
+                        <p class="stat-label" data-id="Repetisi" data-en="Repetition">Repetisi</p>
+                        <p class="stat-val">{% if is_static %}{% if r.duration_sec is not none %}{{ '%.1f'|format(r.duration_sec) }}s{% else %}N/A{% endif %}{% else %}{{ r.reps if r.reps is not none else 'N/A' }}{% endif %}</p>
+                    </div>
+                    {% endif %}
+                    <div class="stat">
+                        <p class="stat-label">ROM</p>
+                        <p class="stat-val">{% if r.rom is not none %}{{ '%.1f'|format(r.rom) }}°{% else %}N/A{% endif %}</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-label" data-id="Konsistensi" data-en="Consistency">Konsistensi</p>
+                        <p class="stat-val {{ 'text-primary' if r.consistency is not none and r.consistency >= 0.8 else ('text-muted' if r.consistency is none else '') }}">{% if r.consistency is not none %}{{ '%.1f'|format(r.consistency * 100) }}%{% else %}N/A{% endif %}</p>
+                    </div>
+                    <div class="stat">
+                        <p class="stat-label" data-id="Stabilitas" data-en="Stability">Stabilitas</p>
+                        <p class="stat-val {{ 'text-muted' if r.stability is none else '' }}">{% if r.stability is not none %}{{ r.stability|int }}%{% else %}N/A{% endif %}</p>
+                    </div>
                 </div>
-                {% elif mkind == 'sequence' %}
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Rangkaian" data-en="Sequence">Rangkaian</p>
-                    <p class="font-bold">{% if r.metric.positions %}{{ r.metric.positions|join('→') }}{% else %}<span data-id="belum terkalibrasi" data-en="uncalibrated">belum terkalibrasi</span>{% endif %}</p>
-                </div>
-                {% elif mkind == 'pairs' %}
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Pasangan" data-en="Pairs">Pasangan</p>
-                    <p class="font-bold">{{ r.metric.pairs if r.metric.pairs is not none else 'N/A' }}</p>
-                </div>
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Per Sisi" data-en="Per Side">Per Sisi</p>
-                    <p class="font-bold">{{ r.metric.reps_left }} / {{ r.metric.reps_right }}</p>
-                </div>
-                {% elif mkind == 'revolutions' %}
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Putaran Kiri" data-en="Left Rev.">Putaran Kiri</p>
-                    <p class="font-bold">{{ r.metric.revolutions_left }}</p>
-                </div>
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Putaran Kanan" data-en="Right Rev.">Putaran Kanan</p>
-                    <p class="font-bold">{{ r.metric.revolutions_right }}</p>
-                </div>
-                {% else %}
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Repetisi" data-en="Repetition">Repetisi</p>
-                    <p class="font-bold">{% if is_static %}{% if r.duration_sec is not none %}{{ '%.1f'|format(r.duration_sec) }}s{% else %}N/A{% endif %}{% else %}{{ r.reps if r.reps is not none else 'N/A' }}{% endif %}</p>
-                </div>
-                {% endif %}
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1">ROM</p>
-                    <p class="font-bold">{% if r.rom is not none %}{{ '%.1f'|format(r.rom) }}°{% else %}N/A{% endif %}</p>
-                </div>
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Konsistensi" data-en="Consistency">Konsistensi</p>
-                    <p class="font-bold {{ 'text-brand-green' if r.consistency is not none and r.consistency >= 0.8 else ('text-gray-400' if r.consistency is none else '') }}">{% if r.consistency is not none %}{{ '%.1f'|format(r.consistency * 100) }}%{% else %}N/A{% endif %}</p>
-                </div>
-                <div>
-                    <p class="text-gray-500 text-[10px] mb-1" data-id="Stabilitas" data-en="Stability">Stabilitas</p>
-                    <p class="font-bold {{ 'text-gray-400' if r.stability is none else '' }}">{% if r.stability is not none %}{{ r.stability|int }}%{% else %}N/A{% endif %}</p>
+
+                <div class="activity-side">
+                    {% if angle_map.get(r.job_id) %}
+                    <div class="rep-chart-wrap">
+                        <canvas class="rep-chart" data-angles='{{ angle_map[r.job_id] | tojson }}'></canvas>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
 
-            <!-- Title & Date -->
-            <div class="text-left md:text-right mt-4 md:mt-0">
-                <h4 class="font-bold text-sm">{{ r.video_name }}</h4>
-                <p class="text-xs text-gray-500">{{ r.date_label }}</p>
-            </div>
-
-            {% if angle_map.get(r.job_id) %}
-            <div class="rep-chart-wrap w-full md:w-[220px]">
-                <canvas class="rep-chart" data-angles='{{ angle_map[r.job_id] | tojson }}'></canvas>
-            </div>
-            {% endif %}
-        </div>
-
-        <!-- Actions (di luar kartu klik) -->
-        <div class="card-actions -mt-2 flex justify-end gap-2 px-2">
-            <button type="button" class="btn-icon btn-rename"
-                    data-job="{{ r.job_id }}" data-name="{{ r.video_name }}"
-                    title="Ganti nama / Rename" aria-label="Ganti nama">
-                <i class="fa-solid fa-pen"></i>
-            </button>
-            <form method="post" action="/delete/{{ r.job_id }}" data-name="{{ r.video_name }}">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                <button type="submit" class="btn-icon" title="Hapus" aria-label="Hapus">
-                    <i class="fa-solid fa-trash"></i>
+            <div class="card-actions">
+                <button type="button" class="btn-icon-sm btn-rename"
+                        data-job="{{ r.job_id }}" data-name="{{ r.video_name }}"
+                        aria-label="Ganti nama" data-aria-id="Ganti nama" data-aria-en="Rename">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
                 </button>
-            </form>
+                <form method="post" action="/delete/{{ r.job_id }}" data-name="{{ r.video_name }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn-icon-sm" aria-label="Hapus" data-aria-id="Hapus" data-aria-en="Delete">
+                        <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+                    </button>
+                </form>
+            </div>
         </div>
         {% endfor %}
     </div>
@@ -138,33 +133,39 @@
 
 <!-- Modal konfirmasi -->
 <div id="confirm-modal" class="modal" aria-hidden="true">
-    <div class="modal-backdrop" data-confirm-close></div>
-    <div class="modal-dialog">
-        <button type="button" class="modal-close" data-confirm-close aria-label="Close">&times;</button>
+    <div class="modal-overlay" data-confirm-close></div>
+    <div class="modal-panel modal-narrow" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+        <button type="button" class="modal-close" data-confirm-close aria-label="Tutup" data-aria-id="Tutup" data-aria-en="Close">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
         <h3 class="modal-title" id="confirm-title"></h3>
         <p class="modal-message" id="confirm-message"></p>
-        <div class="modal-actions">
-            <button type="button" class="modal-btn" data-confirm-close
+        <div class="dialog-actions">
+            <button type="button" class="btn btn-fitness btn-sm" data-confirm-close
                     data-id="Batal" data-en="Cancel">Batal</button>
-            <button type="button" class="modal-btn danger" id="confirm-ok"></button>
+            <button type="button" class="btn btn-fitness btn-sm modal-btn-danger" id="confirm-ok"></button>
         </div>
     </div>
 </div>
 
 <!-- Modal ganti nama -->
 <div id="rename-modal" class="modal" aria-hidden="true">
-    <div class="modal-backdrop" data-rename-close></div>
-    <div class="modal-dialog">
-        <button type="button" class="modal-close" data-rename-close aria-label="Close">&times;</button>
+    <div class="modal-overlay" data-rename-close></div>
+    <div class="modal-panel modal-narrow" role="dialog" aria-modal="true" aria-labelledby="rename-title">
+        <button type="button" class="modal-close" data-rename-close aria-label="Tutup" data-aria-id="Tutup" data-aria-en="Close">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
         <h3 class="modal-title" id="rename-title"></h3>
         <form id="rename-form" method="post">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="sr-only" for="rename-input"
+                   data-id="Nama file video" data-en="Video file name">Nama file video</label>
             <input class="modal-input" id="rename-input" type="text" name="video_name"
                    maxlength="200" autocomplete="off">
-            <div class="modal-actions">
-                <button type="button" class="modal-btn" data-rename-close
+            <div class="dialog-actions">
+                <button type="button" class="btn btn-fitness btn-sm" data-rename-close
                         data-id="Batal" data-en="Cancel">Batal</button>
-                <button type="submit" class="modal-btn primary" id="rename-save"></button>
+                <button type="submit" class="btn btn-selected btn-sm" id="rename-save"></button>
             </div>
         </form>
     </div>
@@ -172,5 +173,6 @@
 {% endblock %}
 
 {% block scripts %}
+<script src="{{ url_for('static', filename='chart.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
 {% endblock %}

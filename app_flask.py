@@ -57,6 +57,7 @@ from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.security import check_password_hash, generate_password_hash
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
+from src.feedback_i18n import feedback_en, feedbacks_en
 from src.movements import get_movement_config
 from src.pipeline import DEFAULT_MODEL_PATH, PipelineError, analyze_video
 from src.report import find_angle_csv, find_angle_plot
@@ -89,6 +90,13 @@ reset_serializer = URLSafeTimedSerializer(
 
 login_manager = LoginManager()
 login_manager.login_view = "login"
+# Pesan dwibahasa saat pengguna anonim menembak halaman ber-login
+# (dict dibaca base.html sebagai {id, en}).
+login_manager.login_message = {
+    "id": "Masuk untuk mengakses halaman ini.",
+    "en": "Please log in to access this page.",
+}
+login_manager.login_message_category = "error"
 login_manager.init_app(app)
 
 
@@ -293,7 +301,7 @@ def inject_movement_labels_en():
 
 @app.route("/")
 def index():
-    return render_template("home.html", movements=_build_movement_list())
+    return render_template("home.html", movement_groups=_build_movement_groups_ui())
 
 
 @app.route("/login", methods=["GET", "POST"])
@@ -593,6 +601,12 @@ def analyze():
         request.form.get("movement_type") or "squat_standard"
     ).strip().lower()
 
+    # Gerakan/placeholder tak dikenal ditolak lebih awal (bukan 422 pipeline).
+    if movement_type not in _MOVEMENT_GROUP_OF:
+        return jsonify(
+            {"error": "Gerakan tidak dikenal.", "error_key": "bad_movement"}
+        ), 400
+
     def on_progress(done: int, total: int) -> None:
         with progress_lock:
             PROGRESS_DICT[job_id] = (done, total)
@@ -759,6 +773,7 @@ def analyze():
 
     return jsonify(
         {
+            "job_id": job_id,
             "score": (
                 round(result.score, 1) if result.score is not None else None
             ),
@@ -889,73 +904,120 @@ _MOVEMENT_GROUP_OF = {
     "pushup_triceps": "arms",
     "bicep_curl_self_resisted": "arms",
     "plank_up_down": "arms",
-    "crunch_standard": "core",
-    "crunch_bicycle": "core",
-    "crunch_swimming": "core",
-    "vsit_hold": "core",
-    "squat_sumo": "glutes",
-    "squat_plie": "glutes",
-    "squat_standard": "quads",
+    "crunch_standard": "abdominal",
+    "crunch_bicycle": "abdominal",
+    "crunch_swimming": "abdominal",
+    "vsit_hold": "abdominal",
+    "squat_sumo": "hip",
+    "squat_plie": "hip",
+    "squat_standard": "thigh",
 }
 
-_MOVEMENT_GROUP_LABELS = {
-    "chest": ("Dada", "Chest"),
-    "back": ("Punggung", "Back"),
-    "shoulders": ("Bahu", "Shoulders"),
-    "arms": ("Lengan", "Arms"),
-    "core": ("Perut", "Core"),
-    "glutes": ("Glutes", "Glutes"),
-    "quads": ("Paha", "Quads"),
-}
+# Nama & deskripsi grup: verbatim dari referensi overhaul (Lovable).
+_MOVEMENT_GROUPS_UI = [
+    {
+        "id": "chest",
+        "image": "anatomy-chest.png",
+        "name": "Chest Muscles",
+        "description": "Build upper-body strength and control.",
+    },
+    {
+        "id": "back",
+        "image": "anatomy-back.png",
+        "name": "Back Muscles",
+        "description": "Improve posture and spinal stability.",
+    },
+    {
+        "id": "shoulders",
+        "image": "anatomy-shoulders.png",
+        "name": "Shoulders Muscles",
+        "description": "Strengthen your shoulder mobility.",
+    },
+    {
+        "id": "arms",
+        "image": "anatomy-arms.png",
+        "name": "Arm Muscles",
+        "description": "Develop strength in every lift.",
+    },
+    {
+        "id": "abdominal",
+        "image": "anatomy-abdominal.png",
+        "name": "Abdominal Muscles",
+        "description": "Find balance with a stronger core.",
+    },
+    {
+        "id": "hip",
+        "image": "anatomy-hip.png",
+        "name": "Hip Muscles",
+        "description": "Build a stable and powerful foundation.",
+    },
+    {
+        "id": "thigh",
+        "image": "anatomy-thigh.png",
+        "name": "Thigh Muscles",
+        "description": "Power your movement from the ground up.",
+    },
+    {
+        "id": "calf",
+        "image": "anatomy-calf.png",
+        "name": "Calf Muscles",
+        "description": "Improve lower-leg strength and balance.",
+    },
+]
 
-_MOVEMENT_IMAGE_BY_GROUP = {
-    "chest": "card_pushup.png",
-    "back": "card_backup.png",
-    "shoulders": "card_pushup.png",
-    "arms": "card_pushup.png",
-    "core": "card_crunch.png",
-    "glutes": "card_squat.png",
-    "quads": "card_squat.png",
-}
+_HORIZONTAL_EXERCISE_RE = (
+    "Push-up", "Push Up", "Plank", "Extension", "Superman",
+    "Bridge", "Thrust", "Crunch", "Leg Raise",
+)
 
 
-def _build_movement_list() -> list[dict]:
-    items = []
-    for movement_id, group_key in _MOVEMENT_GROUP_OF.items():
-        config = get_movement_config(movement_id)
-        angle = (getattr(config, "camera_angle", "") or "").strip().lower()
-        angle_id = {"front": "Depan", "side": "Samping"}.get(
-            angle, angle.capitalize() or "-"
-        )
-        angle_en = {"front": "Front", "side": "Side"}.get(
-            angle, angle.capitalize() or "-"
-        )
-        group_id, group_en = _MOVEMENT_GROUP_LABELS.get(
-            group_key, (group_key, group_key.capitalize())
-        )
-        items.append(
-            {
-                "slug": movement_id,
-                "name_id": _MOVEMENT_LABELS.get(
-                    movement_id, movement_id.replace("_", " ").capitalize()
-                ),
-                "name_en": _MOVEMENT_LABELS_EN.get(
-                    movement_id, movement_id.replace("_", " ").capitalize()
-                ),
-                "muscle_id": group_id,
-                "muscle_en": group_en,
-                "image": _MOVEMENT_IMAGE_BY_GROUP.get(group_key, "card_squat.png"),
-                "angle_id": angle_id,
-                "angle_en": angle_en,
-            }
-        )
-    return items
+def _is_horizontal_exercise(label: str) -> bool:
+    lowered = label.lower()
+    return any(token.lower() in lowered for token in _HORIZONTAL_EXERCISE_RE)
+
+
+def _build_movement_groups_ui() -> list[dict]:
+    groups = []
+    for spec in _MOVEMENT_GROUPS_UI:
+        exercises = []
+        for movement_id, group_key in _MOVEMENT_GROUP_OF.items():
+            if group_key != spec["id"]:
+                continue
+            label_id = _MOVEMENT_LABELS.get(
+                movement_id, movement_id.replace("_", " ").capitalize()
+            )
+            label_en = _MOVEMENT_LABELS_EN.get(
+                movement_id, movement_id.replace("_", " ").capitalize()
+            )
+            exercises.append(
+                {
+                    "slug": movement_id,
+                    "name_id": label_id,
+                    "name_en": label_en,
+                    "horizontal": _is_horizontal_exercise(label_id)
+                    or _is_horizontal_exercise(label_en),
+                }
+            )
+        groups.append({**spec, "exercises": exercises})
+    return groups
 
 
 def _movement_label(movement_type: str | None) -> str:
     """Label ramah untuk badge; fallback capitalize untuk baris DB lama."""
     key = (movement_type or "").strip().lower()
     return _MOVEMENT_LABELS.get(key, key.replace("_", " ").capitalize())
+
+
+_SCORE_LABEL_EN = {
+    "Baik": "Good",
+    "Cukup": "Fair",
+    "Perlu Perbaikan": "Needs Improvement",
+}
+
+
+def _score_label_en(label: str | None) -> str:
+    """Terjemahan label skor; fallback teks asli bila di luar pemetaan."""
+    return _SCORE_LABEL_EN.get((label or "").strip(), label or "")
 
 
 def _parse_metric_details(raw) -> dict | None:
@@ -999,7 +1061,6 @@ def history():
         "id": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
         "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     }
-    lang = "id"  # Default ID (bisa di-upgrade i18n nanti)
 
     data = []
     angle_map = {}
@@ -1011,15 +1072,19 @@ def history():
         movement_label = _movement_label(r["movement_type"])
         angle_map[r["job_id"]] = _mini_angle_series(folder)
 
-        # Format timestamp: ISO → datetime → strftime
+        # Format timestamp: ISO → datetime → strftime (ID & EN).
         try:
             dt = datetime.fromisoformat(r["timestamp"])
             month_idx = dt.month - 1
-            date_str = dt.strftime(f"%d {bulan_map[lang][month_idx]} %Y, %H:%M")
-            date_only = dt.strftime(f"%d {bulan_map[lang][month_idx]} %Y")
+            date_str = dt.strftime(f"%d {bulan_map['id'][month_idx]} %Y, %H:%M")
+            date_only = dt.strftime(f"%d {bulan_map['id'][month_idx]} %Y")
+            date_str_en = dt.strftime(f"%d {bulan_map['en'][month_idx]} %Y, %H:%M")
+            date_only_en = dt.strftime(f"%d {bulan_map['en'][month_idx]} %Y")
         except Exception:
             date_str = r["timestamp"]
             date_only = r["timestamp"]
+            date_str_en = r["timestamp"]
+            date_only_en = r["timestamp"]
         data.append({
             **dict(r),
             "metric": _parse_metric_details(r["metric_details"]),
@@ -1028,6 +1093,9 @@ def history():
             "movement_label": movement_label,
             "timestamp_label": date_str,
             "date_label": date_only,
+            "timestamp_label_en": date_str_en,
+            "date_label_en": date_only_en,
+            "score_label_en": _score_label_en(r["score_label"]),
         })
 
     return render_template(
@@ -1119,13 +1187,14 @@ def result_detail(job_id: str):
         "id": ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"],
         "en": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
     }
-    lang = "id"
     try:
         dt = datetime.fromisoformat(row["timestamp"])
         month_idx = dt.month - 1
-        timestamp_label = dt.strftime(f"%d {bulan_map[lang][month_idx]} %Y, %H:%M")
+        timestamp_label = dt.strftime(f"%d {bulan_map['id'][month_idx]} %Y, %H:%M")
+        timestamp_label_en = dt.strftime(f"%d {bulan_map['en'][month_idx]} %Y, %H:%M")
     except Exception:
         timestamp_label = row["timestamp"]
+        timestamp_label_en = row["timestamp"]
 
     try:
         feedbacks = json.loads(row["feedbacks"]) if row["feedbacks"] else []
@@ -1152,9 +1221,12 @@ def result_detail(job_id: str):
         "result.html",
         row=row,
         feedbacks=feedbacks,
+        feedbacks_en=feedbacks_en(feedbacks),
         files=files,
         movement_label=movement_label,
         timestamp_label=timestamp_label,
+        timestamp_label_en=timestamp_label_en,
+        score_label_en=_score_label_en(row["score_label"]),
         angle_data=angle_data,
         metric=_parse_metric_details(row["metric_details"]),
     )

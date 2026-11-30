@@ -1,5 +1,6 @@
-"""Test katalog gerakan flat 26 di halaman Home (desain Gemini)."""
+"""Test katalog gerakan 8 grup di halaman Home (port referensi overhaul/Lovable)."""
 
+import json
 import os
 import re
 import sys
@@ -14,36 +15,72 @@ os.environ["GYMCATCH_DB_PATH"] = str(_IMPORT_TMP / "import.db")
 import app_flask  # noqa: E402
 from src.movements import _MOVEMENTS  # noqa: E402
 
+STATIC_DIR = Path(__file__).resolve().parents[1] / "static"
 
-def test_home_catalog_matches_registry():
-    items = app_flask._build_movement_list()
-
-    assert len(items) == 26
-    assert {item["slug"] for item in items} == set(_MOVEMENTS)
-
-    for item in items:
-        assert item["name_id"]
-        assert item["name_en"]
-        assert item["muscle_id"] and item["muscle_en"]
-        assert item["image"].startswith("card_")
-        assert item["angle_id"] and item["angle_en"]
+REFERENCE_GROUPS = [
+    ("chest", "Chest Muscles"),
+    ("back", "Back Muscles"),
+    ("shoulders", "Shoulders Muscles"),
+    ("arms", "Arm Muscles"),
+    ("abdominal", "Abdominal Muscles"),
+    ("hip", "Hip Muscles"),
+    ("thigh", "Thigh Muscles"),
+    ("calf", "Calf Muscles"),
+]
 
 
-def test_home_renders_flat_grid_of_26():
+def test_home_groups_match_reference_and_registry():
+    groups = app_flask._build_movement_groups_ui()
+
+    assert [(g["id"], g["name"]) for g in groups] == REFERENCE_GROUPS
+
+    for group in groups:
+        assert group["image"] == f"anatomy-{group['id']}.png"
+        assert (STATIC_DIR / group["image"]).is_file(), group["image"]
+
+    exercises = [ex for g in groups for ex in g["exercises"]]
+    slugs = [ex["slug"] for ex in exercises]
+    assert len(slugs) == 26
+    assert set(slugs) == set(_MOVEMENTS)
+
+    for ex in exercises:
+        assert ex["name_id"] and ex["name_en"]
+        assert isinstance(ex["horizontal"], bool)
+
+    calf = next(g for g in groups if g["id"] == "calf")
+    assert calf["exercises"] == []
+
+
+def test_home_renders_reference_layout():
     client = app_flask.app.test_client()
     response = client.get("/")
     assert response.status_code == 200
     body = response.get_data(as_text=True)
 
-    assert len(re.findall(r'class="[^"]*movement-card', body)) == 26
-    assert body.count("data-movement=") == 26
-
-    for movement_id in _MOVEMENTS:
-        assert f'data-movement="{movement_id}"' in body
-
+    assert len(re.findall(r'class="movement-card"', body)) == 8
     assert 'id="selectedMovement"' in body
-    assert "gc-carousel" not in body
-    assert "is-placeholder" not in body
-    assert 'id="videoInput"' in body
-    assert 'id="dropZone"' in body
-    assert 'id="progress-wrapper"' in body
+    assert 'class="carousel-viewport"' in body
+    assert 'id="variation-dialog"' in body
+    assert 'id="recording-guide"' in body
+    assert 'id="groups-data"' in body
+
+    anatomy_srcs = re.findall(r'<img class="anatomy-image" src="([^"]+)"', body)
+    assert anatomy_srcs == [
+        f"/static/anatomy-{gid}.png" for gid, _ in REFERENCE_GROUPS
+    ]
+    assert "muscle illustration" not in body
+
+    data_match = re.search(
+        r'<script id="groups-data" type="application/json">(.*?)</script>',
+        body,
+        flags=re.S,
+    )
+    assert data_match is not None
+    rendered = json.loads(data_match.group(1))
+    slugs = {ex["slug"] for g in rendered for ex in g["exercises"]}
+    assert slugs == set(_MOVEMENTS)
+
+    assert "/static/hero-portrait.png" in body
+    assert "FITNESS" in body and "EDUCATION EXPERT" in body
+    assert "about-photo" in body
+    assert "team-grid" in body

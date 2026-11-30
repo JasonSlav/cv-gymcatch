@@ -1,8 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
   const lang = ['en', 'id'].includes(localStorage.getItem('gc-lang'))
     ? localStorage.getItem('gc-lang') : 'id';
+  // Chart.js 4.4 memakai parser warna internal yang tidak mengenal oklch().
+  // Gunakan HEX sRGB dari --primary agar garis grafik selalu valid.
+  const PRIMARY = '#befd0e';
+  const PRIMARY_FILL = 'rgba(190, 253, 14, 0.14)';
+  const PRIMARY_FILL_LIGHT = 'rgba(190, 253, 14, 0.12)';
 
-  /* Mini chart per activity card (Gemini) */
+  /* Mini chart per activity card (referensi overhaul) */
   document.querySelectorAll('.rep-chart').forEach(canvas => {
     let angles;
     try { angles = JSON.parse(canvas.dataset.angles || 'null'); } catch (_) { angles = null; }
@@ -13,8 +18,8 @@ document.addEventListener('DOMContentLoaded', () => {
         labels: angles.map((_, i) => `${i + 1}`),
         datasets: [{
           data: angles,
-          borderColor: '#a3e635',
-          backgroundColor: 'rgba(163, 230, 53, 0.12)',
+          borderColor: PRIMARY,
+          backgroundColor: PRIMARY_FILL_LIGHT,
           borderWidth: 2,
           pointRadius: 3,
           fill: true,
@@ -40,8 +45,8 @@ document.addEventListener('DOMContentLoaded', () => {
       datasets.push({
         label: lang === 'en' ? 'Left Side' : 'Sisi Kiri',
         data: angleData.left,
-        borderColor: '#a3e635',
-        backgroundColor: 'rgba(163, 230, 53, 0.18)',
+        borderColor: PRIMARY,
+        backgroundColor: PRIMARY_FILL,
         fill: true,
         tension: 0.3,
         borderWidth: 2,
@@ -75,7 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
             display: datasets.length > 1,
             position: 'top',
             align: 'end',
-            labels: { color: '#A0A5A0', boxWidth: 10, boxHeight: 10, font: { size: 10 } }
+            labels: { color: '#a1a1aa', boxWidth: 10, boxHeight: 10, font: { size: 10 } }
           },
           tooltip: {
             callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.parsed.y}°` }
@@ -83,11 +88,11 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         scales: {
           x: {
-            ticks: { color: '#A0A5A0', maxRotation: 60, minRotation: 45, autoSkip: true, font: { size: 9 } },
+            ticks: { color: '#a1a1aa', maxRotation: 60, minRotation: 45, autoSkip: true, font: { size: 9 } },
             grid: { display: false }
           },
           y: {
-            ticks: { color: '#A0A5A0', font: { size: 9 } },
+            ticks: { color: '#a1a1aa', font: { size: 9 } },
             grid: { color: 'rgba(255, 255, 255, 0.08)' }
           }
         }
