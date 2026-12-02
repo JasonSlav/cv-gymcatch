@@ -81,8 +81,8 @@ DEFAULT_MIN_REP_ROM_DEG = 10.0
 LOCAL_MIN_WINDOW = 2
 
 # Gerakan cepat / ROM kecil butuh ambang kualitas lebih longgar.
-FAST_MOVEMENTS = {"arm_circle", "shoulder_taps"}
-SMALL_ROM_MOVEMENTS = {"shoulder_taps", "superman"}
+FAST_MOVEMENTS = {"arm_circle", "shoulder_taps", "calf_raise_pulse"}
+SMALL_ROM_MOVEMENTS = {"shoulder_taps", "superman", "calf_raise_pulse"}
 
 # Status yang ditetapkan manual (tidak boleh diklaim exact-match).
 FORCED_STATUS: dict[str, str] = {
@@ -103,8 +103,14 @@ STATIC_MODE_FILES: set[str] = {"Wall-walk-SnapYT.App.mp4", "Wall-Walk2.mp4"}
 # turun, lalu naik lagi. Threshold default (up=135) melewatkan siklus
 # pertama. up=120 memberi 1 rep pada smooth 3/5 tetapi gagal di smooth 7;
 # up=115 stabil di 3/5/7. Override ini dipertahankan bersama STATIC mode.
+#
+# calf_raise_pulse: grid search mentah memilih 111/116 h10 (margin 0.65°,
+# rapuh). Sweep manual: 120/100 h5 memberi 11/11 rep valid, stabil HANYA di
+# smooth 3 (s5=2, s7=0), margin ~1.0° — pola arm_circle. Video berisi angkat
+# penuh cepat, bukan pulse murni di puncak.
 THRESHOLD_OVERRIDES: dict[str, dict[str, float]] = {
     "wall_walk_hold": {"up": 115.0, "down": 25.0},
+    "calf_raise_pulse": {"up": 120.0, "down": 100.0},
 }
 
 ACTIVE_STATUSES = {"calibrate", "calibrate_static", "perlu_tuning"}

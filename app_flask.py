@@ -788,8 +788,194 @@ _MOVEMENT_LABELS = {
     "crunch_bicycle": "Crunch Bicycle",
     "back_up": "Back Up",
     "vsit_hold": "V-Sit Hold",
+<<<<<<< Updated upstream
 }
 
+=======
+    "arm_circle": "Lingkaran Lengan",
+    "bird_dog": "Bird Dog",
+    "pushup_close_grip": "Push-up Close Grip",
+    "pushup_decline": "Push-up Decline",
+    "plank_downward_dog": "Plank Downward Dog",
+    "pushup_incline": "Push-up Incline",
+    "shoulder_taps": "Shoulder Taps",
+    "plank_up_down": "Plank Up-Down",
+    "prone_ytw": "Prone Y-T-W",
+    "reverse_snow_angel": "Reverse Snow Angel",
+    "bicep_curl_self_resisted": "Bicep Curl Self-Resisted",
+    "superman": "Superman",
+    "pushup_triceps": "Push-up Triceps",
+    "wall_walk_hold": "Wall Walk Hold",
+    "glute_bridge": "Glute Bridge",
+    "donkey_kick": "Donkey Kick",
+    "lunge": "Lunge",
+    "wall_sit": "Wall Sit",
+    "calf_raise": "Calf Raise",
+    "calf_raise_pulse": "Calf Raise Pulse",
+    "calf_raise_hold": "Calf Raise Tahan",
+}
+
+_MOVEMENT_LABELS_EN = {
+    "squat_standard": "Standard Squat",
+    "squat_sumo": "Sumo Squat",
+    "squat_plie": "Plie Squat",
+    "pushup_standard": "Standard Push-up",
+    "pushup_wide": "Wide Push-up",
+    "pushup_diamond": "Diamond Push-up",
+    "pushup_pike": "Pike Push-up",
+    "crunch_standard": "Standard Crunch",
+    "crunch_swimming": "Swimming Crunch",
+    "crunch_bicycle": "Bicycle Crunch",
+    "back_up": "Back Extension",
+    "vsit_hold": "V-Sit Hold",
+    "arm_circle": "Arm Circle",
+    "bird_dog": "Bird Dog",
+    "pushup_close_grip": "Close-Grip Push-up",
+    "pushup_decline": "Decline Push-up",
+    "plank_downward_dog": "Downward Dog Plank",
+    "pushup_incline": "Incline Push-up",
+    "shoulder_taps": "Shoulder Taps",
+    "plank_up_down": "Plank Up-Down",
+    "prone_ytw": "Prone Y-T-W",
+    "reverse_snow_angel": "Reverse Snow Angel",
+    "bicep_curl_self_resisted": "Self-Resisted Bicep Curl",
+    "superman": "Superman",
+    "pushup_triceps": "Triceps Push-up",
+    "wall_walk_hold": "Wall Walk Hold",
+    "glute_bridge": "Glute Bridge",
+    "donkey_kick": "Donkey Kick",
+    "lunge": "Lunge",
+    "wall_sit": "Wall Sit",
+    "calf_raise": "Calf Raise",
+    "calf_raise_pulse": "Calf Raise Pulse",
+    "calf_raise_hold": "Calf Raise Hold",
+}
+
+_MOVEMENT_GROUP_OF = {
+    "pushup_standard": "chest",
+    "pushup_wide": "chest",
+    "pushup_diamond": "chest",
+    "pushup_incline": "chest",
+    "pushup_decline": "chest",
+    "superman": "back",
+    "reverse_snow_angel": "back",
+    "prone_ytw": "back",
+    "bird_dog": "back",
+    "back_up": "back",
+    "pushup_pike": "shoulders",
+    "arm_circle": "shoulders",
+    "shoulder_taps": "shoulders",
+    "wall_walk_hold": "shoulders",
+    "plank_downward_dog": "shoulders",
+    "pushup_close_grip": "arms",
+    "pushup_triceps": "arms",
+    "bicep_curl_self_resisted": "arms",
+    "plank_up_down": "arms",
+    "crunch_standard": "abdominal",
+    "crunch_bicycle": "abdominal",
+    "crunch_swimming": "abdominal",
+    "vsit_hold": "abdominal",
+    "squat_sumo": "hip",
+    "squat_plie": "hip",
+    "squat_standard": "thigh",
+    "glute_bridge": "hip",
+    "donkey_kick": "hip",
+    "lunge": "thigh",
+    "wall_sit": "thigh",
+    "calf_raise": "calf",
+    "calf_raise_pulse": "calf",
+    "calf_raise_hold": "calf",
+}
+
+# Nama & deskripsi grup: verbatim dari referensi overhaul (Lovable).
+_MOVEMENT_GROUPS_UI = [
+    {
+        "id": "chest",
+        "image": "anatomy-chest.png",
+        "name": "Chest Muscles",
+        "description": "Build upper-body strength and control.",
+    },
+    {
+        "id": "back",
+        "image": "anatomy-back.png",
+        "name": "Back Muscles",
+        "description": "Improve posture and spinal stability.",
+    },
+    {
+        "id": "shoulders",
+        "image": "anatomy-shoulders.png",
+        "name": "Shoulders Muscles",
+        "description": "Strengthen your shoulder mobility.",
+    },
+    {
+        "id": "arms",
+        "image": "anatomy-arms.png",
+        "name": "Arm Muscles",
+        "description": "Develop strength in every lift.",
+    },
+    {
+        "id": "abdominal",
+        "image": "anatomy-abdominal.png",
+        "name": "Abdominal Muscles",
+        "description": "Find balance with a stronger core.",
+    },
+    {
+        "id": "hip",
+        "image": "anatomy-hip.png",
+        "name": "Hip Muscles",
+        "description": "Build a stable and powerful foundation.",
+    },
+    {
+        "id": "thigh",
+        "image": "anatomy-thigh.png",
+        "name": "Thigh Muscles",
+        "description": "Power your movement from the ground up.",
+    },
+    {
+        "id": "calf",
+        "image": "anatomy-calf.png",
+        "name": "Calf Muscles",
+        "description": "Improve lower-leg strength and balance.",
+    },
+]
+
+_HORIZONTAL_EXERCISE_RE = (
+    "Push-up", "Push Up", "Plank", "Extension", "Superman",
+    "Bridge", "Thrust", "Crunch", "Leg Raise",
+)
+
+
+def _is_horizontal_exercise(label: str) -> bool:
+    lowered = label.lower()
+    return any(token.lower() in lowered for token in _HORIZONTAL_EXERCISE_RE)
+
+
+def _build_movement_groups_ui() -> list[dict]:
+    groups = []
+    for spec in _MOVEMENT_GROUPS_UI:
+        exercises = []
+        for movement_id, group_key in _MOVEMENT_GROUP_OF.items():
+            if group_key != spec["id"]:
+                continue
+            label_id = _MOVEMENT_LABELS.get(
+                movement_id, movement_id.replace("_", " ").capitalize()
+            )
+            label_en = _MOVEMENT_LABELS_EN.get(
+                movement_id, movement_id.replace("_", " ").capitalize()
+            )
+            exercises.append(
+                {
+                    "slug": movement_id,
+                    "name_id": label_id,
+                    "name_en": label_en,
+                    "horizontal": _is_horizontal_exercise(label_id)
+                    or _is_horizontal_exercise(label_en),
+                }
+            )
+        groups.append({**spec, "exercises": exercises})
+    return groups
+
+>>>>>>> Stashed changes
 
 def _movement_label(movement_type: str | None) -> str:
     """Label ramah untuk badge; fallback capitalize untuk baris DB lama."""

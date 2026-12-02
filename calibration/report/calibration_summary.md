@@ -25,6 +25,7 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 ## Hasil
 | Movement | Validation | Target L/R | Actual L/R | Stable | Margin | Down/Up | Hyst | Reps used | ROM p75 | Confidence | Notes |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---|---|
+| calf_raise_single_leg | fallback | -/- | 2/0 | - | - | 135.0/140.1 | - | 0 | - | C-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; Separasi 7.4 derajat, 0 rep tervalidasi, video terlalu pendek/ROM dangkal. Rekam ulang: video lebih panjang (>=3 rep), ROM penuh, telapak kaki jelas. |
 | arm_circle | provisional | -/3 | -/3 | no | 4.7 | 60.0/65.0 | 5.0 | 3 | 70.8 | C-provisional | Updated video; shoulder-angle may still need trajectory metric; Video 2.6 dtk; threshold rendah (up=65/down=60); 3 rep hanya stabil di smooth 3; smooth 7 = 0. PROVISIONAL; status=provisional; s3=L?/R3 s5=L?/R3 s7=L?/R0 |
 | bird_dog | needs_revalidation | 1/2 | 1/2 | yes | 7.0 | 120.0/150.0 | 5.0 | 2 | 68.6 | C-provisional | Slow rep; verify candidate count from plot; Target ideal 2/2. Rep ke-2 kiri tidak selesai: video berakhir sebelum kembali ke posisi awal. Perlu rekaman ulang; status=needs_revalidation; s3=L1/R2 s5=L1/R2 s7=L1/R2 |
 | pushup_close_grip | unstable | 3/- | 3/- | no | 5.9 | 75.0/150.0 | 5.0 | 3 | 97.3 | C-provisional | Catatan: verifikasi margin threshold dari kurva; status=unstable; s3=L3/R? s5=L3/R? s7=L2/R? |
@@ -44,6 +45,20 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 | pushup_pike | exact_match | -/3 | -/3 | yes | 11.5 | 105.0/140.0 | 5.0 | 3 | 73.7 | C-provisional | Weak screening separation; verify plot; status=exact_match; s3=L?/R3 s5=L?/R3 s7=L?/R3 |
 | pushup_standard | exact_match | -/3 | -/3 | yes | 17.0 | 100.0/140.0 | 5.0 | 3 | 81.5 | B-provisional | status=exact_match; s3=L?/R3 s5=L?/R3 s7=L?/R3 |
 | pushup_wide | exact_match | -/3 | -/3 | yes | 14.5 | 100.0/140.0 | 5.0 | 3 | 76.5 | B-provisional | status=exact_match; s3=L?/R3 s5=L?/R3 s7=L?/R3 |
+| reverse_snow_angel | fallback | -/- | 9/- | - | - | 40.2/140.8 | - | 9 | 137.2 | C-provisional | New recording; camera side (v1 front/overhead) - not comparable to v1 threshold; Target reps left blank until human reviews plot/video; camera side (v1 front) |
+| arm_circle | provisional | 4/4 | 2/3 | no | 66.1 | 80.0/85.0 | 5.0 | 3 | 158.3 | C-provisional | New recording; front view same angle as v1; direction variant only; Candidate reps provisional (observed 4/4); NOT confirmed; front view same angle as v1; status=provisional; s3=L2/R3 s5=L2/R3 s7=L2/R3 |
+| arm_circle | provisional | 3/2 | 2/2 | no | 22.1 | 40.0/45.0 | 5.0 | 2 | 122.9 | C-provisional | New recording; front view same angle as v1; short clip 7.4s; direction variant only; Candidate reps provisional (observed L3/R2); NOT confirmed; short clip 7.4s; front view; status=provisional; s3=L2/R2 s5=L2/R2 s7=L2/R2 |
+| reverse_plank | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | New recording; observed hold ~17s (observation; not a standard target); Observed hold ~17s; observation only - NOT a standard target or ground truth |
+| bird_dog | fallback | -/- | 1/1 | - | - | 101.3/153.1 | - | 1 | 79.2 | C-provisional | New recording; same movement as v1; camera side; slow-hold pattern differs (unconfirmed); No rep target; slow-hold pattern differs from v1; needs human review |
+| prone_ytw | fallback | 2/- | -/- | - | - | 70.0/140.0 | 5.0 |  | - | C-provisional | New recording; same movement as v1; camera side (v1 front) - not comparable; Candidate L2/R provisional from observation; NOT confirmed; camera side (v1 front); tidak ada repetisi valid |
+| wall_walk_hold | fallback | -/- | -/- | - | - | 25.0/115.0 | - | 0 | - | C-provisional | New recording; inverted/oblique; STATIC mode; multi-cycle; No rep target; multi-cycle inverted pose; needs human review |
+| glute_bridge | exact_match | 3/3 | 3/3 | yes | 15.4 | 155.0/160.0 | 5.0 | 3 | 57.2 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; status=exact_match; s3=L3/R3 s5=L3/R3 s7=L3/R3 |
+| donkey_kick | exact_match | -/2 | -/2 | yes | 5.1 | 90.0/165.0 | 5.0 | 2 | 122.3 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; status=exact_match; s3=L?/R2 s5=L?/R2 s7=L?/R2 |
+| lunge | exact_match | 3/3 | 3/3 | yes | 16.4 | 90.0/150.0 | 5.0 | 3 | 104.2 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; status=exact_match; s3=L3/R3 s5=L3/R3 s7=L3/R3 |
+| wall_sit |  | -/- | -/- | - | - | -/- | - |  | - |  | File tidak ditemukan |
+| calf_raise | exact_match | -/2 | -/2 | yes | 10.3 | 105.0/110.0 | 5.0 | 2 | 31.1 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL; foot index rawan noise. Target 3-5 rep per sisi; status=exact_match; s3=L?/R2 s5=L?/R2 s7=L?/R2 |
+| calf_raise_pulse | fallback | -/- | 11/4 | - | - | 102.1/121.5 | - | 11 | 23.2 | C-provisional | Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse |
+| calf_raise_hold | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk |
 
 ## Kasus belum tervalidasi penuh
 ### Needs revalidation (video belum lengkap)
@@ -57,14 +72,26 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 - `pushup_decline` - Rep ke-5 di tepi akhir video; terdeteksi pada smooth 3/5 tapi hilang di smooth 7. Wajib verifikasi visual; status=unstable; s3=L5/R? s5=L5/R? s7=L4/R?
 - `reverse_snow_angel` - Updated front/overhead view; Validitas frame rendah; verifikasi visual wajib; status=unstable; s3=L4/R? s5=L4/R? s7=L3/R?
 
+### Fallback (target tidak terpenuhi persis)
+- `calf_raise_single_leg` - Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; Separasi 7.4 derajat, 0 rep tervalidasi, video terlalu pendek/ROM dangkal. Rekam ulang: video lebih panjang (>=3 rep), ROM penuh, telapak kaki jelas.
+- `reverse_snow_angel` - New recording; camera side (v1 front/overhead) - not comparable to v1 threshold; Target reps left blank until human reviews plot/video; camera side (v1 front)
+- `bird_dog` - New recording; same movement as v1; camera side; slow-hold pattern differs (unconfirmed); No rep target; slow-hold pattern differs from v1; needs human review
+- `prone_ytw` - New recording; same movement as v1; camera side (v1 front) - not comparable; Candidate L2/R provisional from observation; NOT confirmed; camera side (v1 front); tidak ada repetisi valid
+- `wall_walk_hold` - New recording; inverted/oblique; STATIC mode; multi-cycle; No rep target; multi-cycle inverted pose; needs human review
+- `calf_raise_pulse` - Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse
+
 ### Provisional (video pendek / threshold rendah)
 - `arm_circle` - Updated video; shoulder-angle may still need trajectory metric; Video 2.6 dtk; threshold rendah (up=65/down=60); 3 rep hanya stabil di smooth 3; smooth 7 = 0. PROVISIONAL; status=provisional; s3=L?/R3 s5=L?/R3 s7=L?/R0
+- `arm_circle` - New recording; front view same angle as v1; direction variant only; Candidate reps provisional (observed 4/4); NOT confirmed; front view same angle as v1; status=provisional; s3=L2/R3 s5=L2/R3 s7=L2/R3
+- `arm_circle` - New recording; front view same angle as v1; short clip 7.4s; direction variant only; Candidate reps provisional (observed L3/R2); NOT confirmed; short clip 7.4s; front view; status=provisional; s3=L2/R2 s5=L2/R2 s7=L2/R2
 
 ### Static duration (target durasi, bukan hasil)
 - `reverse_plank` - Video shorter than 30s target duration; Target 30 dtk adalah target durasi bukan hasil aktual. Video hold hanya 7.8 dtk
+- `reverse_plank` - New recording; observed hold ~17s (observation; not a standard target); Observed hold ~17s; observation only - NOT a standard target or ground truth
+- `calf_raise_hold` - Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk
 
 
 ## Langkah berikutnya
-1. Buka plot di `output/calibration/curves/` dan validasi posisi tiap rep.
+1. Buka plot di `output/calibration/curves/` dan validasi posisi tiap rep (report ada di calibration/report/).
 2. Konfirmasi `calibration/labels.csv` (target per-sisi + status).
 3. Tunggu ACC sebelum menulis konfigurasi gerakan Python.
