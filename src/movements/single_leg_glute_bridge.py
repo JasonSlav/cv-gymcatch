@@ -4,8 +4,9 @@ Konfigurasi gerakan SINGLE-LEG GLUTE BRIDGE (satu kaki).
 Sudut yang dianalisis: sudut pinggul (shoulder → hip → knee). Kamera: samping.
 Varian keseimbangan dari glute bridge; sudut & threshold identik.
 
-Threshold PROVISIONAL: menyalin glute bridge (exact_match Fase B, 160/155).
-Wajib kalibrasi video berlabel sebelum dipakai final.
+Threshold EXACT MATCH Fase B2 (percobaan 2, n=1): R2/2 stabil di smooth
+3/5/7, margin 12.39°. Video pertama gagal (pinggul tak terangkat);
+percobaan 2 valid (puncak ~155°, dasar ~145°).
 """
 
 from __future__ import annotations
@@ -27,18 +28,19 @@ SINGLE_LEG_GLUTE_BRIDGE_CONFIG = MovementConfig(
     right_joint_idx=24,
     right_child_idx=26,
 
-    # PROVISIONAL: menyalin glute bridge (exact_match Fase B).
-    up_threshold=160.0,
-    down_threshold=155.0,
+    # Hasil kalibrasi Fase B2 (percobaan 2, grid search h5/s5): dasar ~145°,
+    # puncak ~155°.
+    up_threshold=155.0,
+    down_threshold=145.0,
     hysteresis=5.0,
     smooth_window=5,
 
-    # Selaras rom_p75 glute bridge (video single-leg belum ada).
-    rom_reference=57.19,
+    # Selaras rom_p75 hasil kalibrasi.
+    rom_reference=43.23,
 
     feedback_rules=FeedbackRules(
-        deep_rom_deg=35.0,
-        good_rom_deg=57.0,
+        deep_rom_deg=30.0,
+        good_rom_deg=43.0,
         low_rom=(
             "Ketinggian single-leg glute bridge kurang. "
             "Angkat pinggul lebih tinggi."
@@ -54,12 +56,10 @@ SINGLE_LEG_GLUTE_BRIDGE_CONFIG = MovementConfig(
         ),
     ),
 
-    calibration_status="provisional",
+    calibration_status="exact_match",
     calibration_note=(
-        "PROVISIONAL: threshold menyalin glute bridge (exact_match Fase B; "
-        "bukan hasil grid search video sendiri). Video kalibrasi pertama "
-        "GAGAL — pinggul tidak pernah terangkat (sudut 75-87°, video 5.2 "
-        "dtk, status butuh_rekaman_ulang). Wajib kalibrasi video berlabel "
-        "(bridge penuh 3-5 rep) sebelum threshold dipakai final."
+        "Fase B2 percobaan 2 (n=1): R2/2 exact di smooth 3/5/7; ROM ~43°, "
+        "gap 10°, margin 12.39°. Video pertama gagal (pinggul tak "
+        "terangkat); percobaan 2 valid (pinggul naik 136-168°). H5/S5 wajib."
     ),
 )

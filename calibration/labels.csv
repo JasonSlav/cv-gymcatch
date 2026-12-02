@@ -33,10 +33,11 @@ calf-raise.mp4,calf_raise,,2,,2,,yes,exact_match,Gerakan baru bagian bawah tubuh
 calf-pulses.mp4,calf_raise_single_leg,7,,11,,,yes,fallback,Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse
 calf-raise-hold.mp4,calf_raise_hold,,,,,30,yes,static_duration,Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk
 leg-raise.mp4,leg_raise,2,,2,,,yes,exact_match,Kelengkapan 5 per grup; threshold PROVISIONAL (estimasi geometri). Target 3-5 rep
-single-leg-glute-bridge.mp4,single_leg_glute_bridge,0,1,,,,no,fallback,"Pinggul tidak pernah terangkat (sudut 75-87 derajat, puncak hanya 175 sesaat); video 5.2 dtk. Rekam ulang: bridge penuh 3-5 rep, pinggul naik sampai bahu-pinggul-lutut lurus, side view."
 reverse-lunge.mp4,reverse_lunge,,1,,1,,yes,exact_match,Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin lunge). Target 3-5 rep
+jump-squat.mp4,jump_squat,9,9,9,9,,yes,exact_match,Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin squat_standard). Target 3-5 rep
 seated-calf-raise.mp4,seated_calf_raise,3,,3,,,yes,exact_match,Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin calf_raise). Target 3-5 rep
 calf-pulse.mp4,calf_raise_pulse,1,0,,,,no,fallback,"Sudut ankle 140-180 derajat - BUKAN zona jinjit (95-130); video kemungkinan gerakan lain/bukan pulse. Rekam ulang: naik ke jinjit penuh dulu, lalu 5-10 beat kecil 2-4 cm TANPA tumit menyentuh lantai."
 wallsit-1.mp4,wall_sit,,,,,30,yes,static_duration,"Video kalibrasi wall sit 1/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk HOLD TERUKUR TERLALU PENDEK: wallsit-1 4.0 dtk, wallsit-2 8.7 dtk (target 30). Rekam ulang minimal 30 dtk; wallsit-2 juga terlalu tegak (lutut 105-112 derajat, ideal ~90)."
 wallsit-2.mp4,wall_sit,,,,,30,yes,static_duration,"Video kalibrasi wall sit 2/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk HOLD TERUKUR TERLALU PENDEK: wallsit-1 4.0 dtk, wallsit-2 8.7 dtk (target 30). Rekam ulang minimal 30 dtk; wallsit-2 juga terlalu tegak (lutut 105-112 derajat, ideal ~90)."
-jump-squat.mp4,jump_squat,9,9,9,9,,yes,exact_match,Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin squat_standard). Target 3-5 rep
+single-leg-glute-bridge.mp4,single_leg_glute_bridge,,1,,,,no,fallback,"Pinggul tidak pernah terangkat (sudut 75-87 derajat, puncak hanya 175 sesaat); video 5.2 dtk. Rekam ulang: bridge penuh 3-5 rep, pinggul naik sampai bahu-pinggul-lutut lurus, side view."
+single-leg-glute-bridge-2.mp4,single_leg_glute_bridge,,2,,2,,yes,exact_match,Video kalibrasi ulang (percobaan 2). Target 3-5 rep bridge penuh (pinggul naik sampai bahu-pinggul-lutut lurus)
