@@ -5,8 +5,8 @@ Sudut yang dianalisis: sudut lutut (hip → knee → ankle). Kamera: samping.
 Yang terukur = repetisi dari sudut lutut (pola squat); lompatan vertikalnya
 sendiri TIDAK diukur (butuh trajektori) — rep dihitung saat squat + mendarat.
 
-Threshold PROVISIONAL: menyalin squat standard (160/100). Wajib kalibrasi
-video berlabel sebelum dipakai final.
+Threshold EXACT MATCH Fase B2 (n=1): L9/R9 stabil di smooth 3/5/7, margin
+19.2°. Band sempit (143-153°) karena rep cepat; FAST_MOVEMENTS wajib.
 """
 
 from __future__ import annotations
@@ -28,18 +28,19 @@ JUMP_SQUAT_CONFIG = MovementConfig(
     right_joint_idx=26,
     right_child_idx=28,
 
-    # PROVISIONAL: menyalin squat standard.
-    up_threshold=160.0,
-    down_threshold=100.0,
+    # Hasil kalibrasi Fase B2 (grid halus h5/s5, gerakan cepat): band
+    # squat-mendarat 143°-153°.
+    up_threshold=153.0,
+    down_threshold=143.0,
     hysteresis=5.0,
     smooth_window=5,
 
-    # PROVISIONAL: selaras good_rom_deg, bukan standar ROM ideal/klinis.
-    rom_reference=100.0,
+    # Selaras rom_p75 hasil kalibrasi.
+    rom_reference=82.95,
 
     feedback_rules=FeedbackRules(
-        deep_rom_deg=70.0,
-        good_rom_deg=95.0,
+        deep_rom_deg=50.0,
+        good_rom_deg=83.0,
         low_rom="Kedalaman jump squat kurang. Turunkan pinggul lebih dalam sebelum melompat.",
         good_rom="Kedalaman jump squat sudah sangat baik.",
         low_consistency=(
@@ -52,10 +53,10 @@ JUMP_SQUAT_CONFIG = MovementConfig(
         ),
     ),
 
-    calibration_status="provisional",
+    calibration_status="exact_match",
     calibration_note=(
-        "PROVISIONAL: threshold menyalin squat standard; lompatan tidak "
-        "diukur (rep = sudut lutut). Wajib kalibrasi video berlabel "
-        "side-view sebelum threshold dipakai final."
+        "Fase B2 (n=1): L9/R9 exact di smooth 3/5/7; ROM ~83°, gap 10°, "
+        "margin 19.2°; gerakan cepat -> FAST_MOVEMENTS (min durasi 0.3 dtk). "
+        "Lompatan tetap tidak diukur — rep = sudut lutut."
     ),
 )

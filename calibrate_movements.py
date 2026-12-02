@@ -81,7 +81,10 @@ DEFAULT_MIN_REP_ROM_DEG = 10.0
 LOCAL_MIN_WINDOW = 2
 
 # Gerakan cepat / ROM kecil butuh ambang kualitas lebih longgar.
-FAST_MOVEMENTS = {"arm_circle", "shoulder_taps", "calf_raise_single_leg", "calf_raise_pulse"}
+FAST_MOVEMENTS = {
+    "arm_circle", "shoulder_taps", "calf_raise_single_leg",
+    "calf_raise_pulse", "jump_squat",
+}
 SMALL_ROM_MOVEMENTS = {"shoulder_taps", "superman", "calf_raise_single_leg", "calf_raise_pulse"}
 
 # Status yang ditetapkan manual (tidak boleh diklaim exact-match).

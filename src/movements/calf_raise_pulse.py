@@ -4,9 +4,8 @@ Konfigurasi gerakan CALF RAISE PULSE (beat kecil di puncak jinjit).
 Sudut yang dianalisis: sudut ankle (knee → ankle → foot index). Kamera: samping.
 Pulse = repetisi amplitudo kecil di zona atas angkat (~10°); gerakan cepat.
 
-Threshold PROVISIONAL pra-kalibrasi: estimasi zona puncak dari hasil
-kalibrasi calf_raise (up 110°). WAJIB video pulse murni di puncak — video
-calf-raise-single-leg (angkat penuh cepat) TIDAK mewakili gerakan ini.
+Threshold PROVISIONAL pra-kalibrasi: estimasi zona puncak dari calf_raise
+(110/105); dua video pulse pertama gagal — butuh rekaman ulang.
 """
 
 from __future__ import annotations
@@ -55,8 +54,9 @@ CALF_RAISE_PULSE_CONFIG = MovementConfig(
     calibration_status="provisional",
     calibration_note=(
         "PROVISIONAL pra-kalibrasi: threshold estimasi zona puncak dari "
-        "calf_raise (110/105) dipangkas; belum ada video pulse murni. "
-        "ROM kecil (~10°) & cepat — wajib kalibrasi video berlabel "
-        "side-view (5-10 beat di puncak) sebelum dipakai final."
+        "calf_raise (110/105); belum ada video pulse valid. Video pertama "
+        "GAGAL — sudut ankle 140-180° (bukan zona jinjit 95-130°), status "
+        "butuh_rekaman_ulang. Wajib video pulse murni (5-10 beat di puncak, "
+        "tumit tidak menyentuh lantai) sebelum dipakai final."
     ),
 )

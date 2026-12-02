@@ -57,8 +57,16 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 | lunge | exact_match | 3/3 | 3/3 | yes | 16.4 | 90.0/150.0 | 5.0 | 3 | 104.2 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; status=exact_match; s3=L3/R3 s5=L3/R3 s7=L3/R3 |
 | wall_sit |  | -/- | -/- | - | - | -/- | - |  | - |  | File tidak ditemukan |
 | calf_raise | exact_match | -/2 | -/2 | yes | 10.3 | 105.0/110.0 | 5.0 | 2 | 31.1 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL; foot index rawan noise. Target 3-5 rep per sisi; status=exact_match; s3=L?/R2 s5=L?/R2 s7=L?/R2 |
-| calf_raise_pulse | fallback | -/- | 11/4 | - | - | 102.1/121.5 | - | 11 | 23.2 | C-provisional | Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse |
+| calf_raise_single_leg | fallback | 11/- | 7/- | no | 0.0 | 100.0/120.0 | 5.0 | 7 | 24.2 | C-provisional | Video "dynamic single-leg calf raise standing" (11 angkat cepat). Kalibrasi: 120/100 h5/s3; Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse; status=fallback; s3=L13/R? s5=L7/R? s7=L0/R? |
 | calf_raise_hold | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk |
+| leg_raise | exact_match | 2/- | 2/- | yes | 17.3 | 100.0/160.0 | 5.0 | 2 | 97.4 | B-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (estimasi geometri). Target 3-5 rep; status=exact_match; s3=L2/R? s5=L2/R? s7=L2/R? |
+| single_leg_glute_bridge | fallback | -/- | -/1 | - | - | 81.0/84.7 | - | 0 | - | C-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin glute_bridge). Target 3-5 rep; Pinggul tidak pernah terangkat (sudut 75-87 derajat, puncak hanya 175 sesaat); video 5.2 dtk. Rekam ulang: bridge penuh 3-5 rep, pinggul naik sampai bahu-pinggul-lutut lurus, side view. |
+| reverse_lunge | exact_match | -/1 | -/1 | yes | 19.7 | 90.0/155.0 | 5.0 | 1 | 104.4 | B-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin lunge). Target 3-5 rep; status=exact_match; s3=L?/R1 s5=L?/R1 s7=L?/R1 |
+| jump_squat | unstable | 9/9 | 9/9 | no | 10.3 | 135.0/160.0 | 5.0 | 9 | 83.2 | C-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin squat_standard). Target 3-5 rep; status=unstable; s3=L9/R9 s5=L9/R9 s7=L8/R9 |
+| seated_calf_raise | exact_match | 3/- | 3/- | yes | 18.4 | 115.0/125.0 | 5.0 | 3 | 48.9 | B-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin calf_raise). Target 3-5 rep; status=exact_match; s3=L3/R? s5=L3/R? s7=L3/R? |
+| calf_raise_pulse | fallback | -/- | 1/- | - | - | 158.9/174.1 | - | 1 | 21.9 | C-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (zona puncak). Target 5-10 PULSE MURNI di puncak (bukan angkat penuh); Sudut ankle 140-180 derajat - BUKAN zona jinjit (95-130); video kemungkinan gerakan lain/bukan pulse. Rekam ulang: naik ke jinjit penuh dulu, lalu 5-10 beat kecil 2-4 cm TANPA tumit menyentuh lantai. |
+| wall_sit | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | Video kalibrasi wall sit 1/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk |
+| wall_sit | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | Video kalibrasi wall sit 2/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk |
 
 ## Kasus belum tervalidasi penuh
 ### Needs revalidation (video belum lengkap)
@@ -71,6 +79,7 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 - `pushup_close_grip` - Catatan: verifikasi margin threshold dari kurva; status=unstable; s3=L3/R? s5=L3/R? s7=L2/R?
 - `pushup_decline` - Rep ke-5 di tepi akhir video; terdeteksi pada smooth 3/5 tapi hilang di smooth 7. Wajib verifikasi visual; status=unstable; s3=L5/R? s5=L5/R? s7=L4/R?
 - `reverse_snow_angel` - Updated front/overhead view; Validitas frame rendah; verifikasi visual wajib; status=unstable; s3=L4/R? s5=L4/R? s7=L3/R?
+- `jump_squat` - Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin squat_standard). Target 3-5 rep; status=unstable; s3=L9/R9 s5=L9/R9 s7=L8/R9
 
 ### Fallback (target tidak terpenuhi persis)
 - `calf_raise_single_leg` - Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; Separasi 7.4 derajat, 0 rep tervalidasi, video terlalu pendek/ROM dangkal. Rekam ulang: video lebih panjang (>=3 rep), ROM penuh, telapak kaki jelas.
@@ -78,7 +87,9 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 - `bird_dog` - New recording; same movement as v1; camera side; slow-hold pattern differs (unconfirmed); No rep target; slow-hold pattern differs from v1; needs human review
 - `prone_ytw` - New recording; same movement as v1; camera side (v1 front) - not comparable; Candidate L2/R provisional from observation; NOT confirmed; camera side (v1 front); tidak ada repetisi valid
 - `wall_walk_hold` - New recording; inverted/oblique; STATIC mode; multi-cycle; No rep target; multi-cycle inverted pose; needs human review
-- `calf_raise_pulse` - Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse
+- `calf_raise_single_leg` - Video "dynamic single-leg calf raise standing" (11 angkat cepat). Kalibrasi: 120/100 h5/s3; Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse; status=fallback; s3=L13/R? s5=L7/R? s7=L0/R?
+- `single_leg_glute_bridge` - Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin glute_bridge). Target 3-5 rep; Pinggul tidak pernah terangkat (sudut 75-87 derajat, puncak hanya 175 sesaat); video 5.2 dtk. Rekam ulang: bridge penuh 3-5 rep, pinggul naik sampai bahu-pinggul-lutut lurus, side view.
+- `calf_raise_pulse` - Kelengkapan 5 per grup; threshold PROVISIONAL (zona puncak). Target 5-10 PULSE MURNI di puncak (bukan angkat penuh); Sudut ankle 140-180 derajat - BUKAN zona jinjit (95-130); video kemungkinan gerakan lain/bukan pulse. Rekam ulang: naik ke jinjit penuh dulu, lalu 5-10 beat kecil 2-4 cm TANPA tumit menyentuh lantai.
 
 ### Provisional (video pendek / threshold rendah)
 - `arm_circle` - Updated video; shoulder-angle may still need trajectory metric; Video 2.6 dtk; threshold rendah (up=65/down=60); 3 rep hanya stabil di smooth 3; smooth 7 = 0. PROVISIONAL; status=provisional; s3=L?/R3 s5=L?/R3 s7=L?/R0
@@ -89,6 +100,8 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 - `reverse_plank` - Video shorter than 30s target duration; Target 30 dtk adalah target durasi bukan hasil aktual. Video hold hanya 7.8 dtk
 - `reverse_plank` - New recording; observed hold ~17s (observation; not a standard target); Observed hold ~17s; observation only - NOT a standard target or ground truth
 - `calf_raise_hold` - Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk
+- `wall_sit` - Video kalibrasi wall sit 1/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk
+- `wall_sit` - Video kalibrasi wall sit 2/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk
 
 
 ## Langkah berikutnya

@@ -57,8 +57,9 @@ SINGLE_LEG_GLUTE_BRIDGE_CONFIG = MovementConfig(
     calibration_status="provisional",
     calibration_note=(
         "PROVISIONAL: threshold menyalin glute bridge (exact_match Fase B; "
-        "bukan hasil grid search video sendiri). Keseimbangan satu kaki "
-        "menambah noise landmark; wajib kalibrasi video berlabel sebelum "
-        "threshold dipakai final."
+        "bukan hasil grid search video sendiri). Video kalibrasi pertama "
+        "GAGAL — pinggul tidak pernah terangkat (sudut 75-87°, video 5.2 "
+        "dtk, status butuh_rekaman_ulang). Wajib kalibrasi video berlabel "
+        "(bridge penuh 3-5 rep) sebelum threshold dipakai final."
     ),
 )

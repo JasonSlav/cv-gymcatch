@@ -50,8 +50,9 @@ WALL_SIT_CONFIG = MovementConfig(
 
     calibration_status="provisional",
     calibration_note=(
-        "PROVISIONAL: video kalibrasi belum direkam (fase 2; direncanakan "
-        "2-3 video, sudut 60-90°). Band 70-120° masih estimasi geometri — "
-        "wajib kalibrasi sebelum dipakai final."
+        "PROVISIONAL: band 70-120° masih estimasi geometri. Video kalibrasi "
+        "fase 2 (wallsit-1/2) GAGAL target durasi — hold terukur 4.0 & 8.7 "
+        "dtk vs target 30 dtk (wallsit-2 juga terlalu tegak, lutut 105-112° "
+        "vs ideal ~90°); status butuh_rekaman_ulang. Wajib rekaman >= 30 dtk."
     ),
 )

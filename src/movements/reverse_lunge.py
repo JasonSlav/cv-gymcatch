@@ -4,8 +4,8 @@ Konfigurasi gerakan REVERSE LUNGE (langkah mundur).
 Sudut yang dianalisis: sudut lutut (hip → knee → ankle). Kamera: samping.
 Sudut lutut kaki yang sama diukur seperti lunge maju.
 
-Threshold PROVISIONAL: menyalin lunge (exact_match Fase B, 150/90). Wajib
-kalibrasi video berlabel sebelum dipakai final.
+Threshold EXACT MATCH Fase B2 (n=1): R1/1 stabil di smooth 3/5/7, margin
+19.68° (paling besar di set ini).
 """
 
 from __future__ import annotations
@@ -27,14 +27,14 @@ REVERSE_LUNGE_CONFIG = MovementConfig(
     right_joint_idx=26,
     right_child_idx=28,
 
-    # PROVISIONAL: menyalin lunge (exact_match Fase B).
-    up_threshold=150.0,
+    # Hasil kalibrasi Fase B2 (grid search h5/s5): berdiri ~155°, bawah ~90°.
+    up_threshold=155.0,
     down_threshold=90.0,
     hysteresis=5.0,
     smooth_window=5,
 
-    # Selaras rom_p75 lunge (video reverse lunge belum ada).
-    rom_reference=104.2,
+    # Selaras rom_p75 hasil kalibrasi.
+    rom_reference=104.42,
 
     feedback_rules=FeedbackRules(
         deep_rom_deg=60.0,
@@ -51,10 +51,9 @@ REVERSE_LUNGE_CONFIG = MovementConfig(
         ),
     ),
 
-    calibration_status="provisional",
+    calibration_status="exact_match",
     calibration_note=(
-        "PROVISIONAL: threshold menyalin lunge (exact_match Fase B; bukan "
-        "hasil grid search video sendiri). Wajib kalibrasi video berlabel "
-        "side-view sebelum threshold dipakai final."
+        "Fase B2 (n=1): R1/1 exact di smooth 3/5/7; ROM ~104°, gap 65°, "
+        "margin 19.68°. Hysteresis 5° & smoothing 5 dipertahankan."
     ),
 )

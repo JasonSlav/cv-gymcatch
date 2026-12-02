@@ -5,8 +5,8 @@ Sudut yang dianalisis: sudut ankle (knee → ankle → foot index). Kamera: samp
 Lutut ditekuk ~90° (duduk, beban di paha); penekanan bergeser ke soleus —
 satu-satunya variasi betis di daftar referensi selain standing/single-leg.
 
-Threshold PROVISIONAL: menyalin calf raise (exact_match Fase B, 110/105).
-Wajib kalibrasi video berlabel (kursi harus masuk frame) sebelum final.
+Threshold EXACT MATCH Fase B2 (n=1): L3/3 stabil di smooth 3/5/7, margin
+18.36°. ROM ~49° (lebih besar dari standing calf raise).
 """
 
 from __future__ import annotations
@@ -28,18 +28,18 @@ SEATED_CALF_RAISE_CONFIG = MovementConfig(
     right_joint_idx=28,
     right_child_idx=32,
 
-    # PROVISIONAL: menyalin calf raise (exact_match Fase B).
-    up_threshold=110.0,
-    down_threshold=105.0,
+    # Hasil kalibrasi Fase B2 (grid search h5/s5): dasar ~115°, puncak ~125°.
+    up_threshold=125.0,
+    down_threshold=115.0,
     hysteresis=5.0,
     smooth_window=5,
 
-    # Selaras rom_p75 calf raise (video seated belum ada).
-    rom_reference=31.13,
+    # Selaras rom_p75 hasil kalibrasi.
+    rom_reference=48.9,
 
     feedback_rules=FeedbackRules(
-        deep_rom_deg=18.0,
-        good_rom_deg=31.0,
+        deep_rom_deg=30.0,
+        good_rom_deg=49.0,
         low_rom="Ketinggian seated calf raise kurang. Naikkan tumit setinggi mungkin.",
         good_rom="Ketinggian seated calf raise sudah sangat baik.",
         low_consistency=(
@@ -52,10 +52,9 @@ SEATED_CALF_RAISE_CONFIG = MovementConfig(
         ),
     ),
 
-    calibration_status="provisional",
+    calibration_status="exact_match",
     calibration_note=(
-        "PROVISIONAL: threshold menyalin calf raise (exact_match Fase B; "
-        "bukan hasil grid search video sendiri). Video harus menampilkan "
-        "kursi + telapak kaki jelas; wajib kalibrasi sebelum final."
+        "Fase B2 (n=1): L3/3 exact di smooth 3/5/7; ROM ~49°, gap 10°, "
+        "margin 18.36°. Hysteresis 5° & smoothing 5 dipertahankan."
     ),
 )

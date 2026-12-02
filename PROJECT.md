@@ -460,6 +460,7 @@ Ditampilkan sebagai panduan di UI (halaman Flask `index.html` & app.py legacy):
 | 2026-11-19 | Back Up: threshold 160°, `rom_reference` 42°, movement control diagnostik, output `joint_angle.*` | Kalibrasi provisional dari 1 video (5 repetisi, sudut 149–180°); movement control tidak masuk skor dan bukan validasi klinis. Perlu minimal 3 video berlabel. |
 | 2026-11-26 | Kalibrasi Fase A: +14 config baru (registry 26), field `hysteresis`/`smooth_window`/`calibration_status`/`calibration_note`, 4 push-up lama dibekukan | Threshold side-view tidak diterapkan ke config front (sudut 2D tidak invariant terhadap perspektif); `reverse_plank` ditunda (video 7.8 dtk < target 30 dtk); 7 config non-exact hanya untuk riset. |
 | 2026-12-01 | Kalibrasi Fase B: +7 config bagian bawah tubuh (registry 33); 8 grup otot kini 3-5 latihan | Semua n=1 (provisional); `calf_raise_single_leg` sempat diganti pulse (video pertama gagal: separasi 7.4 deg, 0 rep) lalu dikembalikan - video "dynamic single-leg calf raise standing" valid (11 rep, 120/100 h5/s3, hanya stabil smooth 3); `wall_sit` video belum direkam (fase 2, 2-3 video, sudut 60-90 deg); sudut 2D tidak invariant terhadap perspektif. |
+| 2026-12-02 | Kalibrasi batch 2: +4 exact_match (leg_raise L2 17.3 deg, reverse_lunge R1 19.7 deg, jump_squat L9/R9 19.2 deg via FAST_MOVEMENTS, seated_calf_raise L3 18.4 deg); total 10 exact + 4 provisional | 3 video GAGAL (butuh_rekaman_ulang): single_leg_glute_bridge (pinggul tak terangkat, 5.2 dtk), calf_raise_pulse (sudut 140-180 deg - bukan zona jinjit), wall_sit (hold 4.0/8.7 dtk vs 30; wallsit-2 terlalu tegak 105-112 deg) - threshold config menyalin analog terkalibrasi, status provisional. |
 
 ---
 
@@ -482,3 +483,5 @@ menyentuh pipeline utama.
 ---
 
 *Terakhir diperbarui: 2026-11-26*
+
+| 2026-12-02 | Kalibrasi batch 2: 4 exact_match baru (leg_raise L2 17.3 deg, reverse_lunge R1 19.7 deg, jump_squat L9/R9 19.2 deg via FAST_MOVEMENTS, seated_calf_raise L3 18.4 deg); registry: 10 exact_match + 4 provisional | 3 video GAGAL (butuh_rekaman_ulang): single_leg_glute_bridge (pinggul tak terangkat, 5.2 dtk), calf_raise_pulse (sudut 140-180 deg, bukan zona jinjit), wall_sit (hold 4.0/8.7 dtk vs 30; wallsit-2 juga terlalu tegak 105-112 deg) - threshold config tetap menyalin analog terkalibrasi, status provisional. |

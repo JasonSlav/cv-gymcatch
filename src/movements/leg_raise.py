@@ -4,8 +4,8 @@ Konfigurasi gerakan LEG RAISE (angkat kaki dari telentang).
 Sudut yang dianalisis: sudut pinggul (shoulder → hip → knee). Kamera: samping.
 Kaki lurus diangkat dari lantai (~172°) hingga tegak (~110°); ROM besar.
 
-Threshold PROVISIONAL pra-kalibrasi: estimasi geometri posisi (pola glute
-bridge). Wajib kalibrasi video berlabel sebelum dipakai final.
+Threshold EXACT MATCH Fase B2 (n=1): L2/2 stabil di smooth 3/5/7, margin
+17.32°. ROM besar (~97°).
 """
 
 from __future__ import annotations
@@ -27,18 +27,19 @@ LEG_RAISE_CONFIG = MovementConfig(
     right_joint_idx=24,
     right_child_idx=26,
 
-    # PROVISIONAL pra-kalibrasi: kaki di lantai ~172°, kaki tegak ~110°.
-    up_threshold=172.0,
-    down_threshold=110.0,
+    # Hasil kalibrasi Fase B2 (grid search h5/s5): kaki di lantai ~160°,
+    # kaki terangkat ~100°.
+    up_threshold=160.0,
+    down_threshold=100.0,
     hysteresis=5.0,
     smooth_window=5,
 
-    # PROVISIONAL: selaras good_rom_deg, bukan standar ROM ideal/klinis.
-    rom_reference=55.0,
+    # Selaras rom_p75 hasil kalibrasi.
+    rom_reference=97.36,
 
     feedback_rules=FeedbackRules(
-        deep_rom_deg=35.0,
-        good_rom_deg=55.0,
+        deep_rom_deg=60.0,
+        good_rom_deg=97.0,
         low_rom="Ketinggian leg raise kurang. Angkat kaki lebih tinggi ke atas.",
         good_rom="Ketinggian leg raise sudah sangat baik.",
         low_consistency=(
@@ -51,10 +52,9 @@ LEG_RAISE_CONFIG = MovementConfig(
         ),
     ),
 
-    calibration_status="provisional",
+    calibration_status="exact_match",
     calibration_note=(
-        "PROVISIONAL pra-kalibrasi: threshold estimasi geometri posisi "
-        "(bukan hasil grid search). Wajib kalibrasi video berlabel side-view "
-        "sebelum threshold dipakai final."
+        "Fase B2 (n=1): L2/2 exact di smooth 3/5/7; ROM ~97°, gap 60°, "
+        "margin 17.32°. Hysteresis 5° & smoothing 5 dipertahankan."
     ),
 )
