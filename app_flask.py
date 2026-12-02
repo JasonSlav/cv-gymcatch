@@ -860,6 +860,12 @@ _MOVEMENT_LABELS = {
     "calf_raise": "Calf Raise",
     "calf_raise_single_leg": "Calf Raise Satu Kaki",
     "calf_raise_hold": "Calf Raise Tahan",
+    "leg_raise": "Leg Raise",
+    "single_leg_glute_bridge": "Glute Bridge Satu Kaki",
+    "reverse_lunge": "Reverse Lunge",
+    "jump_squat": "Jump Squat",
+    "seated_calf_raise": "Seated Calf Raise",
+    "calf_raise_pulse": "Calf Raise Pulse",
 }
 
 _MOVEMENT_LABELS_EN = {
@@ -896,12 +902,18 @@ _MOVEMENT_LABELS_EN = {
     "calf_raise": "Calf Raise",
     "calf_raise_single_leg": "Single-Leg Calf Raise",
     "calf_raise_hold": "Calf Raise Hold",
+    "leg_raise": "Leg Raise",
+    "single_leg_glute_bridge": "Single-Leg Glute Bridge",
+    "reverse_lunge": "Reverse Lunge",
+    "jump_squat": "Jump Squat",
+    "seated_calf_raise": "Seated Calf Raise",
+    "calf_raise_pulse": "Calf Raise Pulse",
 }
 
 _MOVEMENT_GROUP_OF = {
     "pushup_standard": "chest",
     "pushup_wide": "chest",
-    "pushup_diamond": "chest",
+    "pushup_diamond": ("chest", "arms"),
     "pushup_incline": "chest",
     "pushup_decline": "chest",
     "superman": "back",
@@ -922,16 +934,22 @@ _MOVEMENT_GROUP_OF = {
     "crunch_bicycle": "abdominal",
     "crunch_swimming": "abdominal",
     "vsit_hold": "abdominal",
+    "leg_raise": "abdominal",
     "squat_sumo": "hip",
     "squat_plie": "hip",
-    "squat_standard": "thigh",
     "glute_bridge": "hip",
     "donkey_kick": "hip",
+    "single_leg_glute_bridge": "hip",
+    "squat_standard": "thigh",
     "lunge": "thigh",
     "wall_sit": "thigh",
+    "reverse_lunge": "thigh",
+    "jump_squat": "thigh",
     "calf_raise": "calf",
     "calf_raise_single_leg": "calf",
     "calf_raise_hold": "calf",
+    "seated_calf_raise": "calf",
+    "calf_raise_pulse": "calf",
 }
 
 # Nama & deskripsi grup: verbatim dari referensi overhaul (Lovable).
@@ -1002,7 +1020,13 @@ def _build_movement_groups_ui() -> list[dict]:
     for spec in _MOVEMENT_GROUPS_UI:
         exercises = []
         for movement_id, group_key in _MOVEMENT_GROUP_OF.items():
-            if group_key != spec["id"]:
+            # group_key bisa str (satu grup) atau tuple (tampil di banyak
+            # grup, mis. diamond push-up di daftar referensi masuk chest & arms).
+            if isinstance(group_key, (list, tuple, set)):
+                in_group = spec["id"] in group_key
+            else:
+                in_group = group_key == spec["id"]
+            if not in_group:
                 continue
             label_id = _MOVEMENT_LABELS.get(
                 movement_id, movement_id.replace("_", " ").capitalize()

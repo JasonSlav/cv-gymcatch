@@ -56,10 +56,14 @@ FEEDBACK_EN: dict[str, str] = {
         "Glute bridge movement is inconsistent. Keep a steady hip up-down tempo.",
     "Gerakan incline push-up kurang konsisten. Jaga tempo turun-naik.":
         "Incline push-up movement is inconsistent. Keep a steady down-up tempo.",
+    "Gerakan jump squat kurang konsisten. Jaga tempo lompatan.":
+        "Jump squat movement is inconsistent. Keep a steady jump tempo.",
     "Gerakan kurang konsisten. Jaga lengan tetap dekat lantai sepanjang lintasan.":
         "Movement is inconsistent. Keep your arms close to the floor throughout.",
     "Gerakan kurang konsisten. Perhatikan tempo naik-turun.":
         "Movement is inconsistent. Watch your up-down tempo.",
+    "Gerakan leg raise kurang konsisten. Jaga tempo naik-turun kaki.":
+        "Leg raise movement is inconsistent. Keep a steady leg up-down tempo.",
     "Gerakan lunge kurang konsisten. Jaga tempo & jarak langkah.":
         "Lunge movement is inconsistent. Keep a steady tempo and step length.",
     "Gerakan memakai momentum leher. Pegang posisi & gunakan otot perut.":
@@ -68,6 +72,8 @@ FEEDBACK_EN: dict[str, str] = {
         "Pike push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan plank up-down kurang konsisten. Jaga tempo turun-naik antara siku dan telapak.":
         "Plank up-down movement is inconsistent. Keep a steady tempo between elbows and palms.",
+    "Gerakan pulse kurang konsisten. Jaga tempo beat tetap ritmis.":
+        "Pulse movement is inconsistent. Keep a steady rhythmic beat tempo.",
     "Gerakan push-up close grip kurang konsisten. Jaga tempo turun-naik.":
         "Close-grip push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan push-up diamond kurang konsisten. Jaga tempo turun-naik.":
@@ -76,10 +82,16 @@ FEEDBACK_EN: dict[str, str] = {
         "Push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan push-up lebar kurang konsisten. Jaga tempo turun-naik.":
         "Wide push-up movement is inconsistent. Keep a steady down-up tempo.",
+    "Gerakan reverse lunge kurang konsisten. Jaga tempo & jarak langkah.":
+        "Reverse lunge movement is inconsistent. Keep a steady tempo and step length.",
+    "Gerakan seated calf raise kurang konsisten. Jaga tempo naik-turun tumit.":
+        "Seated calf raise movement is inconsistent. Keep a steady heel up-down tempo.",
     "Gerakan shoulder taps kurang konsisten. Jaga tempo tap kiri-kanan.":
         "Shoulder tap movement is inconsistent. Keep a steady left-right tap tempo.",
     "Gerakan single-leg calf raise kurang konsisten. Jaga tempo naik-turun tumit.":
         "Single-leg calf raise movement is inconsistent. Keep a steady heel up-down tempo.",
+    "Gerakan single-leg glute bridge kurang konsisten. Jaga tempo naik-turun pinggul.":
+        "Single-leg glute bridge movement is inconsistent. Keep a steady hip up-down tempo.",
     "Gerakan squat plie kurang konsisten. Jaga tempo turun-naik.":
         "Squat plie movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan squat sumo kurang konsisten. Jaga tempo turun-naik.":
@@ -106,6 +118,10 @@ FEEDBACK_EN: dict[str, str] = {
         "Incline push-up depth is insufficient. Lower your chest further.",
     "Kedalaman incline push-up sudah sangat baik.":
         "Incline push-up depth is excellent.",
+    "Kedalaman jump squat kurang. Turunkan pinggul lebih dalam sebelum melompat.":
+        "Jump squat depth is insufficient. Lower your hips further before jumping.",
+    "Kedalaman jump squat sudah sangat baik.":
+        "Jump squat depth is excellent.",
     "Kedalaman lunge kurang. Turunkan lutut belakang lebih dalam.":
         "Lunge depth is insufficient. Lower your back knee further.",
     "Kedalaman lunge sudah sangat baik.":
@@ -130,6 +146,10 @@ FEEDBACK_EN: dict[str, str] = {
         "Wide push-up depth is excellent.",
     "Kedalaman push-up sudah sangat baik.":
         "Push-up depth is excellent.",
+    "Kedalaman reverse lunge kurang. Turunkan lutut belakang lebih dalam.":
+        "Reverse lunge depth is insufficient. Lower your back knee further.",
+    "Kedalaman reverse lunge sudah sangat baik.":
+        "Reverse lunge depth is excellent.",
     "Kedalaman squat kurang. Usahakan turun lebih dalam.":
         "Squat depth is insufficient. Try to go lower.",
     "Kedalaman squat plie kurang. Buka pinggul & turun lebih dalam.":
@@ -158,10 +178,26 @@ FEEDBACK_EN: dict[str, str] = {
         "Glute bridge height is insufficient. Lift your hips higher.",
     "Ketinggian glute bridge sudah sangat baik.":
         "Glute bridge height is excellent.",
+    "Ketinggian leg raise kurang. Angkat kaki lebih tinggi ke atas.":
+        "Leg raise height is insufficient. Lift your legs higher.",
+    "Ketinggian leg raise sudah sangat baik.":
+        "Leg raise height is excellent.",
+    "Ketinggian pulse kurang. Jaga beat tetap di puncak jinjit.":
+        "Pulse height is insufficient. Keep the beat at the top of the raise.",
+    "Ketinggian pulse sudah sangat baik.":
+        "Pulse height is excellent.",
+    "Ketinggian seated calf raise kurang. Naikkan tumit setinggi mungkin.":
+        "Seated calf raise height is insufficient. Rise onto your toes as high as possible.",
+    "Ketinggian seated calf raise sudah sangat baik.":
+        "Seated calf raise height is excellent.",
     "Ketinggian single-leg calf raise kurang. Naikkan tumit lebih tinggi.":
         "Single-leg calf raise height is insufficient. Rise onto your toes higher.",
     "Ketinggian single-leg calf raise sudah sangat baik.":
         "Single-leg calf raise height is excellent.",
+    "Ketinggian single-leg glute bridge kurang. Angkat pinggul lebih tinggi.":
+        "Single-leg glute bridge height is insufficient. Lift your hips higher.",
+    "Ketinggian single-leg glute bridge sudah sangat baik.":
+        "Single-leg glute bridge height is excellent.",
     "Kontrol gerakan back extension rendah. Jaga fase angkat dan turun tetap mulus dan terkendali.":
         "Back extension movement control is low. Keep the lift and lower phases smooth and controlled.",
     "Leher menegang memakai momentum. Fokus putaran torso, bukan kecepatan.":
@@ -190,6 +226,8 @@ FEEDBACK_EN: dict[str, str] = {
         "Your hips sway too much. Brace your core during the push-up.",
     "Pinggul terlalu banyak bergoyang. Tekan punggung bawah ke matras.":
         "Your hips sway too much. Press your lower back into the mat.",
+    "Pinggul terlalu banyak terangkat. Jaga pinggul tetap menempel lantai.":
+        "Your hips lift too much. Keep your hips on the floor.",
     "Pinggul turun terlalu jauh. Jaga bentuk pike tetap tinggi.":
         "Your hips drop too far. Keep the pike position high.",
     "Posisi tahan V-Sit sudah dalam, pertahankan!":
@@ -252,6 +290,8 @@ FEEDBACK_EN: dict[str, str] = {
         "Your body sways. Keep your torso upright and heels high.",
     "Tubuh bergoyang. Kencangkan otot perut dan punggung.":
         "Your body sways. Brace your abdominal and back muscles.",
+    "Tubuh bergoyang. Pegang penyangga & jaga keseimbangan.":
+        "Your body sways. Hold a support and keep your balance.",
     "Tubuh bergoyang. Pegang penyangga & jaga torso tegak.":
         "Your body sways. Hold a support and keep your torso upright.",
     "Tubuh terlalu banyak bergoyang. Fokuskan berat badan di tengah kaki.":

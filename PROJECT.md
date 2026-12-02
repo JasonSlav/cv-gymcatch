@@ -298,6 +298,31 @@ Landmark MediaPipe: 23 (L hip), 25 (L knee), 27 (L ankle)
   5.07° kecil; sisi non-movement di video (0 rep) tidak memengaruhi pipeline
   karena skor memakai sisi dengan rep terbanyak.
 
+### 6.11 Kelengkapan 5 per Grup Otot (2026-12-02)
+- +6 config (total registry 39; 40 kartu di UI karena `pushup_diamond`
+  tampil di 2 grup — chest & arms, sesuai daftar referensi klien):
+  `leg_raise` (abdominal), `single_leg_glute_bridge` (hip),
+  `reverse_lunge` + `jump_squat` (thigh), `seated_calf_raise` +
+  `calf_raise_pulse` (calf).
+- Semua **provisional pra-kalibrasi**: threshold menyalin gerakan analog
+  terkalibrasi (glute bridge, lunge, squat standard, calf raise) atau
+  estimasi geometri (leg raise, pulse). `_MOVEMENT_GROUP_OF` kini
+  mendukung multi-grup (nilai tuple) — hanya dipakai diamond.
+- Ke-6 butuh video kalibrasi (nama file sudah di `calibration/manifest.csv`):
+  `leg-raise.mp4`, `single-leg-glute-bridge.mp4`, `reverse-lunge.mp4`,
+  `jump-squat.mp4`, `seated-calf-raise.mp4` (kursi harus masuk frame),
+  `calf-pulse.mp4` (5-10 pulse MURNI di puncak — video angkat penuh tidak
+  mewakili). `calf_raise_pulse` masuk FAST/SMALL_ROM (grid halus + longgar).
+- `jump_squat`: yang terukur = repetisi dari sudut lutut; lompatan vertikal
+  TIDAK diukur (butuh trajektori) — dicatat di `calibration_note`.
+- Item referensi klien yang TIDAK diimplementasi (sengaja): sit-up
+  (≡ crunch), plank/leg raise (abdominal sudah 5), Russian twist &
+  mountain climber (rotasi/gerak cepat dua sendi — keterbatasan sudut 2D),
+  fire hydrant (abduksi, preseden gagal shoulder_taps), hip thrust
+  (redundan sudut + butuh bangku), Bulgarian split squat (≡ lunge +
+  bangku), single-leg RDL (tidak dipilih), reverse plank (ditunda, back
+  sudah 5), bent-knee = diwakili `seated_calf_raise` (soleus).
+
 ---
 
 ## 7. Parameter yang Dihasilkan

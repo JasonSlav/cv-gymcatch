@@ -81,8 +81,8 @@ DEFERRED = {"reverse_plank"}
 
 # --- registry & scope ---
 
-def test_registry_total_33_and_no_deferred():
-    assert len(_MOVEMENTS) == 33
+def test_registry_total_39_and_no_deferred():
+    assert len(_MOVEMENTS) == 39
     for name in DEFERRED:
         assert name not in _MOVEMENTS
 

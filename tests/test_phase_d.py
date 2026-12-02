@@ -372,15 +372,17 @@ def test_profile_update_rejects_duplicate_email(tmp_path, monkeypatch):
 def test_all_registry_slugs_valid_and_counted():
     groups = app_flask._build_movement_groups_ui()
     slugs = [ex["slug"] for g in groups for ex in g["exercises"]]
-    assert len(slugs) == 33
-    assert len(set(slugs)) == 33
+    # 39 config unik; 40 kartu (diamond di 2 grup).
+    assert len(slugs) == 40
+    assert len(set(slugs)) == 39
     for slug in slugs:
         cfg = app_flask.get_movement_config(slug)
         assert cfg is not None
-    # Grup calf kini berisi 3 varian calf raise.
+    # Grup calf kini berisi 5 varian.
     calf = next(g for g in groups if g["id"] == "calf")
     assert {ex["slug"] for ex in calf["exercises"]} == {
         "calf_raise", "calf_raise_single_leg", "calf_raise_hold",
+        "seated_calf_raise", "calf_raise_pulse",
     }
 
 

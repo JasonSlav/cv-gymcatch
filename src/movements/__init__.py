@@ -21,12 +21,15 @@ from src.movements.bicep_curl_self_resisted import BICEP_CURL_SELF_RESISTED_CONF
 from src.movements.bird_dog import BIRD_DOG_CONFIG
 from src.movements.calf_raise import CALF_RAISE_CONFIG
 from src.movements.calf_raise_hold import CALF_RAISE_HOLD_CONFIG
+from src.movements.calf_raise_pulse import CALF_RAISE_PULSE_CONFIG
 from src.movements.calf_raise_single_leg import CALF_RAISE_SINGLE_LEG_CONFIG
 from src.movements.crunch_bicycle import CRUNCH_BICYCLE_CONFIG
 from src.movements.crunch_standard import CRUNCH_STANDARD_CONFIG
 from src.movements.crunch_swimming import CRUNCH_SWIMMING_CONFIG
 from src.movements.donkey_kick import DONKEY_KICK_CONFIG
 from src.movements.glute_bridge import GLUTE_BRIDGE_CONFIG
+from src.movements.jump_squat import JUMP_SQUAT_CONFIG
+from src.movements.leg_raise import LEG_RAISE_CONFIG
 from src.movements.lunge import LUNGE_CONFIG
 from src.movements.plank_downward_dog import PLANK_DOWNWARD_DOG_CONFIG
 from src.movements.plank_up_down import PLANK_UP_DOWN_CONFIG
@@ -39,8 +42,11 @@ from src.movements.pushup_pike import PUSHUP_PIKE_CONFIG
 from src.movements.pushup_standard import PUSHUP_STANDARD_CONFIG
 from src.movements.pushup_triceps import PUSHUP_TRICEPS_CONFIG
 from src.movements.pushup_wide import PUSHUP_WIDE_CONFIG
+from src.movements.reverse_lunge import REVERSE_LUNGE_CONFIG
 from src.movements.reverse_snow_angel import REVERSE_SNOW_ANGEL_CONFIG
+from src.movements.seated_calf_raise import SEATED_CALF_RAISE_CONFIG
 from src.movements.shoulder_taps import SHOULDER_TAPS_CONFIG
+from src.movements.single_leg_glute_bridge import SINGLE_LEG_GLUTE_BRIDGE_CONFIG
 from src.movements.squat_plie import SQUAT_PLIE_CONFIG
 from src.movements.squat_standard import SQUAT_STANDARD_CONFIG
 from src.movements.squat_sumo import SQUAT_SUMO_CONFIG
@@ -88,6 +94,14 @@ _MOVEMENTS = {
     "calf_raise": CALF_RAISE_CONFIG,
     "calf_raise_single_leg": CALF_RAISE_SINGLE_LEG_CONFIG,
     "calf_raise_hold": CALF_RAISE_HOLD_CONFIG,
+
+    # --- Config kelengkapan 5 per grup (PROVISIONAL pra-kalibrasi) ---
+    "leg_raise": LEG_RAISE_CONFIG,
+    "single_leg_glute_bridge": SINGLE_LEG_GLUTE_BRIDGE_CONFIG,
+    "reverse_lunge": REVERSE_LUNGE_CONFIG,
+    "jump_squat": JUMP_SQUAT_CONFIG,
+    "seated_calf_raise": SEATED_CALF_RAISE_CONFIG,
+    "calf_raise_pulse": CALF_RAISE_PULSE_CONFIG,
 }
 
 
@@ -146,4 +160,10 @@ __all__ = [
     "CALF_RAISE_CONFIG",
     "CALF_RAISE_SINGLE_LEG_CONFIG",
     "CALF_RAISE_HOLD_CONFIG",
+    "LEG_RAISE_CONFIG",
+    "SINGLE_LEG_GLUTE_BRIDGE_CONFIG",
+    "REVERSE_LUNGE_CONFIG",
+    "JUMP_SQUAT_CONFIG",
+    "SEATED_CALF_RAISE_CONFIG",
+    "CALF_RAISE_PULSE_CONFIG",
 ]
