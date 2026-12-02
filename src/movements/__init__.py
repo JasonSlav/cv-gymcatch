@@ -21,7 +21,7 @@ from src.movements.bicep_curl_self_resisted import BICEP_CURL_SELF_RESISTED_CONF
 from src.movements.bird_dog import BIRD_DOG_CONFIG
 from src.movements.calf_raise import CALF_RAISE_CONFIG
 from src.movements.calf_raise_hold import CALF_RAISE_HOLD_CONFIG
-from src.movements.calf_raise_pulse import CALF_RAISE_PULSE_CONFIG
+from src.movements.calf_raise_single_leg import CALF_RAISE_SINGLE_LEG_CONFIG
 from src.movements.crunch_bicycle import CRUNCH_BICYCLE_CONFIG
 from src.movements.crunch_standard import CRUNCH_STANDARD_CONFIG
 from src.movements.crunch_swimming import CRUNCH_SWIMMING_CONFIG
@@ -86,7 +86,7 @@ _MOVEMENTS = {
     "lunge": LUNGE_CONFIG,
     "wall_sit": WALL_SIT_CONFIG,
     "calf_raise": CALF_RAISE_CONFIG,
-    "calf_raise_pulse": CALF_RAISE_PULSE_CONFIG,
+    "calf_raise_single_leg": CALF_RAISE_SINGLE_LEG_CONFIG,
     "calf_raise_hold": CALF_RAISE_HOLD_CONFIG,
 }
 
@@ -144,6 +144,6 @@ __all__ = [
     "LUNGE_CONFIG",
     "WALL_SIT_CONFIG",
     "CALF_RAISE_CONFIG",
-    "CALF_RAISE_PULSE_CONFIG",
+    "CALF_RAISE_SINGLE_LEG_CONFIG",
     "CALF_RAISE_HOLD_CONFIG",
 ]

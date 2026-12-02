@@ -31,4 +31,4 @@ donkey-kick.mp4,donkey_kick,,2,,2,,yes,exact_match,Gerakan baru bagian bawah tub
 lunge.mp4,lunge,3,3,3,3,,yes,exact_match,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi
 calf-raise.mp4,calf_raise,,2,,2,,yes,exact_match,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL; foot index rawan noise. Target 3-5 rep per sisi
 calf-raise-hold.mp4,calf_raise_hold,,,,,30,yes,static_duration,Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk
-calf-pulses.mp4,calf_raise_pulse,2,,11,,,yes,fallback,Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse
+calf-pulses.mp4,calf_raise_single_leg,2,,11,,,yes,fallback,Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse

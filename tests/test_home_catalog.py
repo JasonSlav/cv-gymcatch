@@ -50,7 +50,7 @@ def test_home_groups_match_reference_and_registry():
     calf = next(g for g in groups if g["id"] == "calf")
     calf_slugs = {ex["slug"] for ex in calf["exercises"]}
     assert calf_slugs == {
-        "calf_raise", "calf_raise_pulse", "calf_raise_hold",
+        "calf_raise", "calf_raise_single_leg", "calf_raise_hold",
     }
 
 

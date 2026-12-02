@@ -68,8 +68,6 @@ FEEDBACK_EN: dict[str, str] = {
         "Pike push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan plank up-down kurang konsisten. Jaga tempo turun-naik antara siku dan telapak.":
         "Plank up-down movement is inconsistent. Keep a steady tempo between elbows and palms.",
-    "Gerakan pulse kurang konsisten. Jaga tempo beat tetap ritmis.":
-        "Pulse movement is inconsistent. Keep a steady rhythmic beat tempo.",
     "Gerakan push-up close grip kurang konsisten. Jaga tempo turun-naik.":
         "Close-grip push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan push-up diamond kurang konsisten. Jaga tempo turun-naik.":
@@ -80,6 +78,8 @@ FEEDBACK_EN: dict[str, str] = {
         "Wide push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan shoulder taps kurang konsisten. Jaga tempo tap kiri-kanan.":
         "Shoulder tap movement is inconsistent. Keep a steady left-right tap tempo.",
+    "Gerakan single-leg calf raise kurang konsisten. Jaga tempo naik-turun tumit.":
+        "Single-leg calf raise movement is inconsistent. Keep a steady heel up-down tempo.",
     "Gerakan squat plie kurang konsisten. Jaga tempo turun-naik.":
         "Squat plie movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan squat sumo kurang konsisten. Jaga tempo turun-naik.":
@@ -158,10 +158,10 @@ FEEDBACK_EN: dict[str, str] = {
         "Glute bridge height is insufficient. Lift your hips higher.",
     "Ketinggian glute bridge sudah sangat baik.":
         "Glute bridge height is excellent.",
-    "Ketinggian pulse kurang. Naikkan tumit lebih tinggi di tiap beat.":
-        "Pulse height is insufficient. Rise onto your toes higher on each beat.",
-    "Ketinggian pulse sudah sangat baik.":
-        "Pulse height is excellent.",
+    "Ketinggian single-leg calf raise kurang. Naikkan tumit lebih tinggi.":
+        "Single-leg calf raise height is insufficient. Rise onto your toes higher.",
+    "Ketinggian single-leg calf raise sudah sangat baik.":
+        "Single-leg calf raise height is excellent.",
     "Kontrol gerakan back extension rendah. Jaga fase angkat dan turun tetap mulus dan terkendali.":
         "Back extension movement control is low. Keep the lift and lower phases smooth and controlled.",
     "Leher menegang memakai momentum. Fokus putaran torso, bukan kecepatan.":

@@ -1,21 +1,20 @@
 """
-Konfigurasi gerakan CALF RAISE PULSE (repetisi kecil di puncak jinjit).
+Konfigurasi gerakan CALF RAISE SINGLE LEG (dynamic, satu kaki).
 
 Sudut yang dianalisis: sudut ankle (knee → ankle → foot index). Kamera: samping.
-Pulse = rep amplitudo kecil di zona atas angkat; sudut hanya bergerak di
-rentang puncak. Otot target sama dengan calf raise (betis).
+Video kalibrasi: "dynamic single-leg calf raise standing" (heel raise, satu
+kaki, dekat dinding). Sisi yang terhitung = ankle kaki penumpu (ROM penuh).
 
 Threshold PROVISIONAL Fase B (n=1): 11/11 rep stabil HANYA di smooth 3
-(h5/s3); margin ~1.0° — rapuh, s5=2 dan s7=0. Video kalibrasi berisi angkat
-penuh cepat (bukan pulse murni di puncak).
+(h5/s3); margin ~1.0° — rapuh, s5=2 dan s7=0. Tempo video cepat (~1,07 dtk/rep).
 """
 
 from __future__ import annotations
 
 from src.movements.base import FeedbackRules, MovementConfig
 
-CALF_RAISE_PULSE_CONFIG = MovementConfig(
-    name="calf_raise_pulse",
+CALF_RAISE_SINGLE_LEG_CONFIG = MovementConfig(
+    name="calf_raise_single_leg",
     joint_name="ankle",
     camera_angle="side",
 
@@ -42,11 +41,14 @@ CALF_RAISE_PULSE_CONFIG = MovementConfig(
     feedback_rules=FeedbackRules(
         deep_rom_deg=15.0,
         good_rom_deg=27.0,
-        low_rom="Ketinggian pulse kurang. Naikkan tumit lebih tinggi di tiap beat.",
-        good_rom="Ketinggian pulse sudah sangat baik.",
+        low_rom=(
+            "Ketinggian single-leg calf raise kurang. "
+            "Naikkan tumit lebih tinggi."
+        ),
+        good_rom="Ketinggian single-leg calf raise sudah sangat baik.",
         low_consistency=(
-            "Gerakan pulse kurang konsisten. "
-            "Jaga tempo beat tetap ritmis."
+            "Gerakan single-leg calf raise kurang konsisten. "
+            "Jaga tempo naik-turun tumit."
         ),
         low_stability=(
             "Tubuh bergoyang. "
@@ -56,9 +58,9 @@ CALF_RAISE_PULSE_CONFIG = MovementConfig(
 
     calibration_status="provisional",
     calibration_note=(
-        "Fase B (n=1): L11/11 valid, margin ~1.0°, stabil HANYA di smooth 3 "
-        "(s5=2, s7=0) — pola arm_circle; s3 wajib dipertahankan. Video "
-        "kalibrasi berisi angkat penuh cepat (11 rep, ~1.07 dtk/rep), bukan "
-        "pulse murni di puncak; foot index rawan noise."
+        "Fase B (n=1, video 'dynamic single-leg calf raise standing'): "
+        "L11/11 valid, margin ~1.0°, stabil HANYA di smooth 3 (s5=2, s7=0) "
+        "— pola arm_circle; s3 wajib dipertahankan. Tempo cepat "
+        "(~1,07 dtk/rep); foot index rawan noise."
     ),
 )

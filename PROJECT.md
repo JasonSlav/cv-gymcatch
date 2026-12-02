@@ -272,20 +272,21 @@ Landmark MediaPipe: 23 (L hip), 25 (L knee), 27 (L ankle)
 - +7 config bagian bawah tubuh (total registry 33 = 26 + 7) agar 8 grup otot
   masing-masing memuat 3-5 latihan di katalog UI: hip 4 (squat sumo/plie,
   glute bridge, donkey kick), thigh 3 (squat standard, lunge, wall sit),
-  calf 3 (calf raise, calf raise pulse, calf raise hold).
-  - `calf_raise_single_leg` (awalnya single-leg) **dipengganti pulse**
-    (2026-12-01): video single-leg gagal (separasi 7.4°, 0 rep tervalidasi)
-    dan video pengganti sulit dicari; pulse mempertahankan otot target yang
-    sama persis (betis, gastrocnemius).
+   calf 3 (calf raise, single-leg calf raise, calf raise hold).
+   - Riwayat: video single-leg pertama gagal (separasi 7.4°, 0 rep tervalidasi,
+     video terlalu pendek) → sempat diganti `calf_raise_pulse`. Video
+     "dynamic single-leg calf raise standing" kemudian tersedia & valid
+     (11/11 rep) → nama dikembalikan ke `calf_raise_single_leg`; rencana
+     config `calf_raise_pulse` murni ditunda (butuh video pulse di puncak).
 - `exact_match` (4) — semua **n=1, h5/s5 wajib**:
   - `glute_bridge` (L3/R3, margin 15.45°), `donkey_kick` (R2, margin 5.07°),
     `lunge` (L3/R3, margin 16.4° — paling robust), `calf_raise`
     (R2, margin 10.27°; foot index rawan noise).
 - `provisional` (3):
-  - `calf_raise_pulse` — **n=1**: L11/11 valid, margin ~1.0°, stabil **hanya
-    di smooth 3** (s5=2, s7=0) — pola `arm_circle`; h5/s3 wajib. Video
-    kalibrasi ternyata berisi angkat penuh cepat (~1,07 dtk/rep), bukan
-    pulse murni di puncak; foot index rawan noise.
+   - `calf_raise_single_leg` — **n=1** (video "dynamic single-leg calf
+     raise standing"): L11/11 valid, margin ~1.0°, stabil **hanya di smooth
+     3** (s5=2, s7=0) — pola `arm_circle`; h5/s3 wajib. Tempo cepat
+     (~1,07 dtk/rep); foot index rawan noise.
   - `calf_raise_hold` — hold terukur 26.7 dtk vs target 30 dtk (n=1);
     band sudut deskriptif (statis dinilai durasi + stabilitas).
   - `wall_sit` — video kalibrasi **belum direkam** (fase 2; direncanakan
@@ -433,7 +434,7 @@ Ditampilkan sebagai panduan di UI (halaman Flask `index.html` & app.py legacy):
 | 2026-11-09 | Implementasi 12 gerakan arketipe dan Decision Tree Auto-Detect | Sistem 100% otomatis tanpa dropdown; 12 config di `src/movements/` + klasifikasi postur (horizontal, asimetri kiri-kanan, torso, ROM sendi) di `src/auto_detect.py` |
 | 2026-11-19 | Back Up: threshold 160°, `rom_reference` 42°, movement control diagnostik, output `joint_angle.*` | Kalibrasi provisional dari 1 video (5 repetisi, sudut 149–180°); movement control tidak masuk skor dan bukan validasi klinis. Perlu minimal 3 video berlabel. |
 | 2026-11-26 | Kalibrasi Fase A: +14 config baru (registry 26), field `hysteresis`/`smooth_window`/`calibration_status`/`calibration_note`, 4 push-up lama dibekukan | Threshold side-view tidak diterapkan ke config front (sudut 2D tidak invariant terhadap perspektif); `reverse_plank` ditunda (video 7.8 dtk < target 30 dtk); 7 config non-exact hanya untuk riset. |
-| 2026-12-01 | Kalibrasi Fase B: +7 config bagian bawah tubuh (registry 33); 8 grup otot kini 3-5 latihan | Semua n=1 (provisional); `calf_raise_single_leg` diganti `calf_raise_pulse` (video single-leg gagal kalibrasi + video pengganti sulit; pulse = otot sama persis) — pulse provisional: 11 rep hanya stabil di smooth 3 (margin ~1°, pola arm_circle); `wall_sit` video belum direkam (fase 2, 2-3 video, sudut 60-90°); sudut 2D tidak invariant terhadap perspektif. |
+| 2026-12-01 | Kalibrasi Fase B: +7 config bagian bawah tubuh (registry 33); 8 grup otot kini 3-5 latihan | Semua n=1 (provisional); `calf_raise_single_leg` sempat diganti pulse (video pertama gagal: separasi 7.4 deg, 0 rep) lalu dikembalikan - video "dynamic single-leg calf raise standing" valid (11 rep, 120/100 h5/s3, hanya stabil smooth 3); `wall_sit` video belum direkam (fase 2, 2-3 video, sudut 60-90 deg); sudut 2D tidak invariant terhadap perspektif. |
 
 ---
 

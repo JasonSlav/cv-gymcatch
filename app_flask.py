@@ -858,7 +858,7 @@ _MOVEMENT_LABELS = {
     "lunge": "Lunge",
     "wall_sit": "Wall Sit",
     "calf_raise": "Calf Raise",
-    "calf_raise_pulse": "Calf Raise Pulse",
+    "calf_raise_single_leg": "Calf Raise Satu Kaki",
     "calf_raise_hold": "Calf Raise Tahan",
 }
 
@@ -894,7 +894,7 @@ _MOVEMENT_LABELS_EN = {
     "lunge": "Lunge",
     "wall_sit": "Wall Sit",
     "calf_raise": "Calf Raise",
-    "calf_raise_pulse": "Calf Raise Pulse",
+    "calf_raise_single_leg": "Single-Leg Calf Raise",
     "calf_raise_hold": "Calf Raise Hold",
 }
 
@@ -930,7 +930,7 @@ _MOVEMENT_GROUP_OF = {
     "lunge": "thigh",
     "wall_sit": "thigh",
     "calf_raise": "calf",
-    "calf_raise_pulse": "calf",
+    "calf_raise_single_leg": "calf",
     "calf_raise_hold": "calf",
 }
 

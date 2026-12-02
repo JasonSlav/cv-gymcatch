@@ -30,5 +30,5 @@ donkey-kick.mp4,donkey_kick,hip,hip,11,23,25,12,24,26,side,side,dynamic,calibrat
 lunge.mp4,lunge,thigh,knee,23,25,27,24,26,28,side,side,dynamic,calibrate,,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi, side view.
 wall-sit.mp4,wall_sit,thigh,knee,23,25,27,24,26,28,side,side,static,calibrate_static,,Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk, side view.
 calf-raise.mp4,calf_raise,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL; foot index rawan noise. Target 3-5 rep per sisi, side view.
-calf-pulses.mp4,calf_raise_pulse,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse, side view, telapak kaki jelas.
+calf-pulses.mp4,calf_raise_single_leg,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Video "dynamic single-leg calf raise standing" (11 angkat cepat). Kalibrasi: 120/100 h5/s3, 11/11 valid, stabil hanya smooth 3, margin ~1 derajar. Side view.
 calf-raise-hold.mp4,calf_raise_hold,calf,ankle,25,27,31,26,28,32,side,side,static,calibrate_static,,Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk, side view.

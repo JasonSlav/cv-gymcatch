@@ -380,7 +380,7 @@ def test_all_registry_slugs_valid_and_counted():
     # Grup calf kini berisi 3 varian calf raise.
     calf = next(g for g in groups if g["id"] == "calf")
     assert {ex["slug"] for ex in calf["exercises"]} == {
-        "calf_raise", "calf_raise_pulse", "calf_raise_hold",
+        "calf_raise", "calf_raise_single_leg", "calf_raise_hold",
     }
 
 
