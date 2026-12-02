@@ -44,6 +44,8 @@ FEEDBACK_EN: dict[str, str] = {
         "Bird dog movement is inconsistent. Keep a steady lift-lower tempo and stable torso.",
     "Gerakan calf raise kurang konsisten. Jaga tempo naik-turun tumit.":
         "Calf raise movement is inconsistent. Keep a steady heel up-down tempo.",
+    "Gerakan calf raise step kurang konsisten. Jaga tempo naik-turun tumit.":
+        "Calf raise step movement is inconsistent. Keep a steady heel up-down tempo.",
     "Gerakan crunch kurang konsisten. Jaga tempo angkat & turun terkontrol.":
         "Crunch movement is inconsistent. Keep the lift and lower tempo controlled.",
     "Gerakan curl kurang konsisten. Jaga tempo tekul-embangkan tetap terkontrol.":
@@ -72,8 +74,6 @@ FEEDBACK_EN: dict[str, str] = {
         "Pike push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan plank up-down kurang konsisten. Jaga tempo turun-naik antara siku dan telapak.":
         "Plank up-down movement is inconsistent. Keep a steady tempo between elbows and palms.",
-    "Gerakan pulse kurang konsisten. Jaga tempo beat tetap ritmis.":
-        "Pulse movement is inconsistent. Keep a steady rhythmic beat tempo.",
     "Gerakan push-up close grip kurang konsisten. Jaga tempo turun-naik.":
         "Close-grip push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan push-up diamond kurang konsisten. Jaga tempo turun-naik.":
@@ -170,6 +170,10 @@ FEEDBACK_EN: dict[str, str] = {
         "Calf raise height is insufficient. Rise onto your toes as high as possible.",
     "Ketinggian calf raise sudah sangat baik.":
         "Calf raise height is excellent.",
+    "Ketinggian calf raise step kurang. Turunkan tumit di bawah bibir step & naikkan jinjit setinggi mungkin.":
+        "Calf raise step height is insufficient. Lower your heel below the step edge and rise onto your toes as high as possible.",
+    "Ketinggian calf raise step sudah sangat baik.":
+        "Calf raise step height is excellent.",
     "Ketinggian donkey kick kurang. Angkat kaki lebih tinggi ke arah langit-langit.":
         "Donkey kick height is insufficient. Raise your leg higher toward the ceiling.",
     "Ketinggian donkey kick sudah sangat baik.":
@@ -182,10 +186,6 @@ FEEDBACK_EN: dict[str, str] = {
         "Leg raise height is insufficient. Lift your legs higher.",
     "Ketinggian leg raise sudah sangat baik.":
         "Leg raise height is excellent.",
-    "Ketinggian pulse kurang. Jaga beat tetap di puncak jinjit.":
-        "Pulse height is insufficient. Keep the beat at the top of the raise.",
-    "Ketinggian pulse sudah sangat baik.":
-        "Pulse height is excellent.",
     "Ketinggian seated calf raise kurang. Naikkan tumit setinggi mungkin.":
         "Seated calf raise height is insufficient. Rise onto your toes as high as possible.",
     "Ketinggian seated calf raise sudah sangat baik.":

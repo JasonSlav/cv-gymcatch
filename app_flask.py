@@ -865,7 +865,7 @@ _MOVEMENT_LABELS = {
     "reverse_lunge": "Reverse Lunge",
     "jump_squat": "Jump Squat",
     "seated_calf_raise": "Seated Calf Raise",
-    "calf_raise_pulse": "Calf Raise Pulse",
+    "calf_raise_step": "Calf Raise Step",
 }
 
 _MOVEMENT_LABELS_EN = {
@@ -907,7 +907,7 @@ _MOVEMENT_LABELS_EN = {
     "reverse_lunge": "Reverse Lunge",
     "jump_squat": "Jump Squat",
     "seated_calf_raise": "Seated Calf Raise",
-    "calf_raise_pulse": "Calf Raise Pulse",
+    "calf_raise_step": "Calf Raise Step",
 }
 
 _MOVEMENT_GROUP_OF = {
@@ -949,7 +949,7 @@ _MOVEMENT_GROUP_OF = {
     "calf_raise_single_leg": "calf",
     "calf_raise_hold": "calf",
     "seated_calf_raise": "calf",
-    "calf_raise_pulse": "calf",
+    "calf_raise_step": "calf",
 }
 
 # Nama & deskripsi grup: verbatim dari referensi overhaul (Lovable).
