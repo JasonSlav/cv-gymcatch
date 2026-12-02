@@ -1,4 +1,4 @@
-file,movement_id,group,joint_name,parent,joint,child,right_parent,right_joint,right_child,camera_angle_target,camera_angle_current,exercise_type,status,expected_reps,notes
+﻿file,movement_id,group,joint_name,parent,joint,child,right_parent,right_joint,right_child,camera_angle_target,camera_angle_current,exercise_type,status,expected_reps,notes
 arm-circles.mp4,arm_circle,shoulder,shoulder,23,11,13,24,12,14,front,front,dynamic,calibrate,,Updated video; shoulder-angle may still need trajectory metric
 Bird-Dog-SnapYT.App.mp4,bird_dog,back,hip,11,23,25,12,24,26,side,side,dynamic,perlu_tuning,,Slow rep; verify candidate count from plot
 Close-Grip-Push-SnapYT.App.mp4,pushup_close_grip,arms,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,
@@ -25,3 +25,10 @@ Reverse-Plank2.mp4,reverse_plank,back,hip,11,23,25,12,24,26,side,side,static,cal
 Bird-Dog2.mp4,bird_dog,back,hip,11,23,25,12,24,26,side,side,dynamic,calibrate,,New recording; same movement as v1; camera side; slow-hold pattern differs (unconfirmed)
 Prone-Y-T-W2.mp4,prone_ytw,back,shoulder,23,11,13,24,12,14,front,side,dynamic,perlu_tuning,,New recording; same movement as v1; camera side (v1 front) - not comparable
 Wall-Walk2.mp4,wall_walk_hold,shoulder,shoulder,23,11,13,24,12,14,side,side,dynamic,calibrate,,New recording; inverted/oblique; STATIC mode; multi-cycle
+glute-bridge.mp4,glute_bridge,hip,hip,11,23,25,12,24,26,side,side,dynamic,calibrate,,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi, side view.
+donkey-kick.mp4,donkey_kick,hip,hip,11,23,25,12,24,26,side,side,dynamic,calibrate,,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi, side view.
+lunge.mp4,lunge,thigh,knee,23,25,27,24,26,28,side,side,dynamic,calibrate,,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi, side view.
+wall-sit.mp4,wall_sit,thigh,knee,23,25,27,24,26,28,side,side,static,calibrate_static,,Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk, side view.
+calf-raise.mp4,calf_raise,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL; foot index rawan noise. Target 3-5 rep per sisi, side view.
+calf-pulses.mp4,calf_raise_pulse,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse, side view, telapak kaki jelas.
+calf-raise-hold.mp4,calf_raise_hold,calf,ankle,25,27,31,26,28,32,side,side,static,calibrate_static,,Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk, side view.

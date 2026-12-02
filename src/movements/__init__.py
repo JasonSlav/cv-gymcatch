@@ -19,9 +19,15 @@ from src.movements.base import (
 )
 from src.movements.bicep_curl_self_resisted import BICEP_CURL_SELF_RESISTED_CONFIG
 from src.movements.bird_dog import BIRD_DOG_CONFIG
+from src.movements.calf_raise import CALF_RAISE_CONFIG
+from src.movements.calf_raise_hold import CALF_RAISE_HOLD_CONFIG
+from src.movements.calf_raise_pulse import CALF_RAISE_PULSE_CONFIG
 from src.movements.crunch_bicycle import CRUNCH_BICYCLE_CONFIG
 from src.movements.crunch_standard import CRUNCH_STANDARD_CONFIG
 from src.movements.crunch_swimming import CRUNCH_SWIMMING_CONFIG
+from src.movements.donkey_kick import DONKEY_KICK_CONFIG
+from src.movements.glute_bridge import GLUTE_BRIDGE_CONFIG
+from src.movements.lunge import LUNGE_CONFIG
 from src.movements.plank_downward_dog import PLANK_DOWNWARD_DOG_CONFIG
 from src.movements.plank_up_down import PLANK_UP_DOWN_CONFIG
 from src.movements.prone_ytw import PRONE_YTW_CONFIG
@@ -40,6 +46,7 @@ from src.movements.squat_standard import SQUAT_STANDARD_CONFIG
 from src.movements.squat_sumo import SQUAT_SUMO_CONFIG
 from src.movements.superman import SUPERMAN_CONFIG
 from src.movements.vsit_hold import VSIT_HOLD_CONFIG
+from src.movements.wall_sit import WALL_SIT_CONFIG
 from src.movements.wall_walk_hold import WALL_WALK_HOLD_CONFIG
 
 _MOVEMENTS = {
@@ -72,6 +79,15 @@ _MOVEMENTS = {
     "superman": SUPERMAN_CONFIG,
     "pushup_triceps": PUSHUP_TRICEPS_CONFIG,
     "wall_walk_hold": WALL_WALK_HOLD_CONFIG,
+
+    # --- Config baru bagian bawah tubuh (PROVISIONAL pra-kalibrasi) ---
+    "glute_bridge": GLUTE_BRIDGE_CONFIG,
+    "donkey_kick": DONKEY_KICK_CONFIG,
+    "lunge": LUNGE_CONFIG,
+    "wall_sit": WALL_SIT_CONFIG,
+    "calf_raise": CALF_RAISE_CONFIG,
+    "calf_raise_pulse": CALF_RAISE_PULSE_CONFIG,
+    "calf_raise_hold": CALF_RAISE_HOLD_CONFIG,
 }
 
 
@@ -123,4 +139,11 @@ __all__ = [
     "SUPERMAN_CONFIG",
     "PUSHUP_TRICEPS_CONFIG",
     "WALL_WALK_HOLD_CONFIG",
+    "GLUTE_BRIDGE_CONFIG",
+    "DONKEY_KICK_CONFIG",
+    "LUNGE_CONFIG",
+    "WALL_SIT_CONFIG",
+    "CALF_RAISE_CONFIG",
+    "CALF_RAISE_PULSE_CONFIG",
+    "CALF_RAISE_HOLD_CONFIG",
 ]

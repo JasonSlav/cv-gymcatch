@@ -853,6 +853,13 @@ _MOVEMENT_LABELS = {
     "superman": "Superman",
     "pushup_triceps": "Push-up Triceps",
     "wall_walk_hold": "Wall Walk Hold",
+    "glute_bridge": "Glute Bridge",
+    "donkey_kick": "Donkey Kick",
+    "lunge": "Lunge",
+    "wall_sit": "Wall Sit",
+    "calf_raise": "Calf Raise",
+    "calf_raise_pulse": "Calf Raise Pulse",
+    "calf_raise_hold": "Calf Raise Tahan",
 }
 
 _MOVEMENT_LABELS_EN = {
@@ -882,6 +889,13 @@ _MOVEMENT_LABELS_EN = {
     "superman": "Superman",
     "pushup_triceps": "Triceps Push-up",
     "wall_walk_hold": "Wall Walk Hold",
+    "glute_bridge": "Glute Bridge",
+    "donkey_kick": "Donkey Kick",
+    "lunge": "Lunge",
+    "wall_sit": "Wall Sit",
+    "calf_raise": "Calf Raise",
+    "calf_raise_pulse": "Calf Raise Pulse",
+    "calf_raise_hold": "Calf Raise Hold",
 }
 
 _MOVEMENT_GROUP_OF = {
@@ -911,6 +925,13 @@ _MOVEMENT_GROUP_OF = {
     "squat_sumo": "hip",
     "squat_plie": "hip",
     "squat_standard": "thigh",
+    "glute_bridge": "hip",
+    "donkey_kick": "hip",
+    "lunge": "thigh",
+    "wall_sit": "thigh",
+    "calf_raise": "calf",
+    "calf_raise_pulse": "calf",
+    "calf_raise_hold": "calf",
 }
 
 # Nama & deskripsi grup: verbatim dari referensi overhaul (Lovable).

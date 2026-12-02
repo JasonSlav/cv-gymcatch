@@ -268,6 +268,35 @@ Landmark MediaPipe: 23 (L hip), 25 (L knee), 27 (L ankle)
 - Status: metrik baru **provisional**, belum tervalidasi independen;
   `calibration_status` tidak diubah oleh perubahan ini.
 
+### 6.10 Kalibrasi Fase B — Gerakan Bagian Bawah Tubuh (2026-12-01)
+- +7 config bagian bawah tubuh (total registry 33 = 26 + 7) agar 8 grup otot
+  masing-masing memuat 3-5 latihan di katalog UI: hip 4 (squat sumo/plie,
+  glute bridge, donkey kick), thigh 3 (squat standard, lunge, wall sit),
+  calf 3 (calf raise, calf raise pulse, calf raise hold).
+  - `calf_raise_single_leg` (awalnya single-leg) **dipengganti pulse**
+    (2026-12-01): video single-leg gagal (separasi 7.4°, 0 rep tervalidasi)
+    dan video pengganti sulit dicari; pulse mempertahankan otot target yang
+    sama persis (betis, gastrocnemius).
+- `exact_match` (4) — semua **n=1, h5/s5 wajib**:
+  - `glute_bridge` (L3/R3, margin 15.45°), `donkey_kick` (R2, margin 5.07°),
+    `lunge` (L3/R3, margin 16.4° — paling robust), `calf_raise`
+    (R2, margin 10.27°; foot index rawan noise).
+- `provisional` (3):
+  - `calf_raise_pulse` — **n=1**: L11/11 valid, margin ~1.0°, stabil **hanya
+    di smooth 3** (s5=2, s7=0) — pola `arm_circle`; h5/s3 wajib. Video
+    kalibrasi ternyata berisi angkat penuh cepat (~1,07 dtk/rep), bukan
+    pulse murni di puncak; foot index rawan noise.
+  - `calf_raise_hold` — hold terukur 26.7 dtk vs target 30 dtk (n=1);
+    band sudut deskriptif (statis dinilai durasi + stabilitas).
+  - `wall_sit` — video kalibrasi **belum direkam** (fase 2; direncanakan
+    2-3 video, sudut 60°-90° boleh, slow-down video statis aman).
+- Sudut yang dilacak: hip angle (bahu→pinggul→lutut) untuk glute bridge &
+  donkey kick; knee angle (pinggul→lutut→pergelangan) untuk lunge & wall sit;
+  ankle angle (lutut→pergelangan→foot index) untuk 3 calf raise.
+- Risiko tersisa: semua n=1 (provisional secara klinis); margin `donkey_kick`
+  5.07° kecil; sisi non-movement di video (0 rep) tidak memengaruhi pipeline
+  karena skor memakai sisi dengan rep terbanyak.
+
 ---
 
 ## 7. Parameter yang Dihasilkan
@@ -404,6 +433,7 @@ Ditampilkan sebagai panduan di UI (halaman Flask `index.html` & app.py legacy):
 | 2026-11-09 | Implementasi 12 gerakan arketipe dan Decision Tree Auto-Detect | Sistem 100% otomatis tanpa dropdown; 12 config di `src/movements/` + klasifikasi postur (horizontal, asimetri kiri-kanan, torso, ROM sendi) di `src/auto_detect.py` |
 | 2026-11-19 | Back Up: threshold 160°, `rom_reference` 42°, movement control diagnostik, output `joint_angle.*` | Kalibrasi provisional dari 1 video (5 repetisi, sudut 149–180°); movement control tidak masuk skor dan bukan validasi klinis. Perlu minimal 3 video berlabel. |
 | 2026-11-26 | Kalibrasi Fase A: +14 config baru (registry 26), field `hysteresis`/`smooth_window`/`calibration_status`/`calibration_note`, 4 push-up lama dibekukan | Threshold side-view tidak diterapkan ke config front (sudut 2D tidak invariant terhadap perspektif); `reverse_plank` ditunda (video 7.8 dtk < target 30 dtk); 7 config non-exact hanya untuk riset. |
+| 2026-12-01 | Kalibrasi Fase B: +7 config bagian bawah tubuh (registry 33); 8 grup otot kini 3-5 latihan | Semua n=1 (provisional); `calf_raise_single_leg` diganti `calf_raise_pulse` (video single-leg gagal kalibrasi + video pengganti sulit; pulse = otot sama persis) — pulse provisional: 11 rep hanya stabil di smooth 3 (margin ~1°, pola arm_circle); `wall_sit` video belum direkam (fase 2, 2-3 video, sudut 60-90°); sudut 2D tidak invariant terhadap perspektif. |
 
 ---
 
@@ -413,7 +443,7 @@ Arsitektur `src/movements/` memungkinkan penambahan gerakan baru tanpa
 menyentuh pipeline utama.
 
 - State machine, konsistensi & skor tetap di `src/metrics.py` (generic).
-- Ambang sudut, indeks landmark & pesan feedback **per gerakan** di `src/movements/<nama>.py` (26 config: 12 legacy + 14 hasil kalibrasi Fase A + `template.py` untuk gerakan baru).
+- Ambang sudut, indeks landmark & pesan feedback **per gerakan** di `src/movements/<nama>.py` (33 config: 12 legacy + 14 hasil kalibrasi Fase A + 7 hasil Fase B + `template.py` untuk gerakan baru).
 - Config hasil kalibrasi membawa `calibration_status` (`exact_match` /
   `provisional` / `unstable` / `needs_revalidation` /
   `needs_trajectory_metric`); yang non-exact hanya untuk riset, tidak

@@ -40,7 +40,7 @@ def test_home_groups_match_reference_and_registry():
 
     exercises = [ex for g in groups for ex in g["exercises"]]
     slugs = [ex["slug"] for ex in exercises]
-    assert len(slugs) == 26
+    assert len(slugs) == 33
     assert set(slugs) == set(_MOVEMENTS)
 
     for ex in exercises:
@@ -48,7 +48,10 @@ def test_home_groups_match_reference_and_registry():
         assert isinstance(ex["horizontal"], bool)
 
     calf = next(g for g in groups if g["id"] == "calf")
-    assert calf["exercises"] == []
+    calf_slugs = {ex["slug"] for ex in calf["exercises"]}
+    assert calf_slugs == {
+        "calf_raise", "calf_raise_pulse", "calf_raise_hold",
+    }
 
 
 def test_home_renders_reference_layout():

@@ -42,24 +42,34 @@ FEEDBACK_EN: dict[str, str] = {
         "Bicycle movement is inconsistent. Keep a steady pedaling and torso rotation tempo.",
     "Gerakan bird dog kurang konsisten. Jaga tempo angkat-turun dan posisi torso.":
         "Bird dog movement is inconsistent. Keep a steady lift-lower tempo and stable torso.",
+    "Gerakan calf raise kurang konsisten. Jaga tempo naik-turun tumit.":
+        "Calf raise movement is inconsistent. Keep a steady heel up-down tempo.",
     "Gerakan crunch kurang konsisten. Jaga tempo angkat & turun terkontrol.":
         "Crunch movement is inconsistent. Keep the lift and lower tempo controlled.",
     "Gerakan curl kurang konsisten. Jaga tempo tekul-embangkan tetap terkontrol.":
         "Curl movement is inconsistent. Keep a controlled bend-and-extend tempo.",
     "Gerakan decline push-up kurang konsisten. Jaga tempo turun-naik.":
         "Decline push-up movement is inconsistent. Keep a steady down-up tempo.",
+    "Gerakan donkey kick kurang konsisten. Jaga tempo angkat-turun kaki.":
+        "Donkey kick movement is inconsistent. Keep a steady leg lift-and-lower tempo.",
+    "Gerakan glute bridge kurang konsisten. Jaga tempo naik-turun pinggul.":
+        "Glute bridge movement is inconsistent. Keep a steady hip up-down tempo.",
     "Gerakan incline push-up kurang konsisten. Jaga tempo turun-naik.":
         "Incline push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan kurang konsisten. Jaga lengan tetap dekat lantai sepanjang lintasan.":
         "Movement is inconsistent. Keep your arms close to the floor throughout.",
     "Gerakan kurang konsisten. Perhatikan tempo naik-turun.":
         "Movement is inconsistent. Watch your up-down tempo.",
+    "Gerakan lunge kurang konsisten. Jaga tempo & jarak langkah.":
+        "Lunge movement is inconsistent. Keep a steady tempo and step length.",
     "Gerakan memakai momentum leher. Pegang posisi & gunakan otot perut.":
         "You are using neck momentum. Hold the position and engage your abdominal muscles.",
     "Gerakan pike push-up kurang konsisten. Jaga tempo turun-naik.":
         "Pike push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan plank up-down kurang konsisten. Jaga tempo turun-naik antara siku dan telapak.":
         "Plank up-down movement is inconsistent. Keep a steady tempo between elbows and palms.",
+    "Gerakan pulse kurang konsisten. Jaga tempo beat tetap ritmis.":
+        "Pulse movement is inconsistent. Keep a steady rhythmic beat tempo.",
     "Gerakan push-up close grip kurang konsisten. Jaga tempo turun-naik.":
         "Close-grip push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan push-up diamond kurang konsisten. Jaga tempo turun-naik.":
@@ -96,6 +106,10 @@ FEEDBACK_EN: dict[str, str] = {
         "Incline push-up depth is insufficient. Lower your chest further.",
     "Kedalaman incline push-up sudah sangat baik.":
         "Incline push-up depth is excellent.",
+    "Kedalaman lunge kurang. Turunkan lutut belakang lebih dalam.":
+        "Lunge depth is insufficient. Lower your back knee further.",
+    "Kedalaman lunge sudah sangat baik.":
+        "Lunge depth is excellent.",
     "Kedalaman pike push-up kurang. Turunkan kepala ke arah lantai.":
         "Pike push-up depth is insufficient. Lower your head toward the floor.",
     "Kedalaman pike push-up sudah sangat baik.":
@@ -132,6 +146,22 @@ FEEDBACK_EN: dict[str, str] = {
         "Triceps push-up depth is insufficient. Lower your chest further.",
     "Kedalaman triceps push-up sudah sangat baik.":
         "Triceps push-up depth is excellent.",
+    "Ketinggian calf raise kurang. Naikkan tumit setinggi mungkin.":
+        "Calf raise height is insufficient. Rise onto your toes as high as possible.",
+    "Ketinggian calf raise sudah sangat baik.":
+        "Calf raise height is excellent.",
+    "Ketinggian donkey kick kurang. Angkat kaki lebih tinggi ke arah langit-langit.":
+        "Donkey kick height is insufficient. Raise your leg higher toward the ceiling.",
+    "Ketinggian donkey kick sudah sangat baik.":
+        "Donkey kick height is excellent.",
+    "Ketinggian glute bridge kurang. Angkat pinggul lebih tinggi.":
+        "Glute bridge height is insufficient. Lift your hips higher.",
+    "Ketinggian glute bridge sudah sangat baik.":
+        "Glute bridge height is excellent.",
+    "Ketinggian pulse kurang. Naikkan tumit lebih tinggi di tiap beat.":
+        "Pulse height is insufficient. Rise onto your toes higher on each beat.",
+    "Ketinggian pulse sudah sangat baik.":
+        "Pulse height is excellent.",
     "Kontrol gerakan back extension rendah. Jaga fase angkat dan turun tetap mulus dan terkendali.":
         "Back extension movement control is low. Keep the lift and lower phases smooth and controlled.",
     "Leher menegang memakai momentum. Fokus putaran torso, bukan kecepatan.":
@@ -146,6 +176,8 @@ FEEDBACK_EN: dict[str, str] = {
         "Your hips sway too much. Keep your torso parallel to the floor.",
     "Pinggul terlalu banyak bergoyang. Jaga torso tetap sejajar sepanjang gerakan.":
         "Your hips sway too much. Keep your torso parallel throughout the movement.",
+    "Pinggul terlalu banyak bergoyang. Jaga torso tetap stabil saat naik.":
+        "Your hips sway too much. Keep your torso stable while lifting.",
     "Pinggul terlalu banyak bergoyang. Kencangkan core agar torso tetap sejajar.":
         "Your hips sway too much. Brace your core so your torso stays parallel.",
     "Pinggul terlalu banyak bergoyang. Kencangkan core agar torso tetap stabil.":
@@ -164,8 +196,16 @@ FEEDBACK_EN: dict[str, str] = {
         "Your V-Sit hold position is deep, keep it up!",
     "Posisi tahan V-Sit sudah sangat baik.":
         "V-Sit hold position is excellent.",
+    "Posisi tahan calf raise sudah sangat baik.":
+        "Calf raise hold position is excellent.",
+    "Posisi tahan calf raise sudah tinggi, pertahankan!":
+        "Your calf raise hold position is high, keep it up!",
     "Posisi tahan sudah stabil. Pertahankan!":
         "Your hold position is stable. Keep it up!",
+    "Posisi tahan wall sit sudah dalam, pertahankan!":
+        "Your wall sit hold position is deep, keep it up!",
+    "Posisi tahan wall sit sudah sangat baik.":
+        "Wall sit hold position is excellent.",
     "Posisi terlalu banyak bergoyang. Jaga lengan dan punggung tetap lurus.":
         "Position sways too much. Keep your arms and back straight.",
     "ROM back extension sudah sangat baik.":
@@ -186,6 +226,8 @@ FEEDBACK_EN: dict[str, str] = {
         "Torso sways too much. Keep your chest against the floor.",
     "Torso terlalu banyak bergoyang. Jaga posisi tubuh tetap stabil.":
         "Torso sways too much. Keep your body position stable.",
+    "Torso terlalu banyak bergoyang. Jaga punggung tetap datar.":
+        "Torso sways too much. Keep your back flat.",
     "Torso terlalu banyak bergoyang. Jaga siku tetap menempel badan.":
         "Torso sways too much. Keep your elbows against your body.",
     "Torso terlalu banyak bergoyang. Kencangkan core saat berjalan di dinding.":
@@ -202,8 +244,16 @@ FEEDBACK_EN: dict[str, str] = {
         "Plank → downward dog transition is too shallow.",
     "Transisi plank → downward dog sudah sangat baik.":
         "Plank → downward dog transition is excellent.",
+    "Tubuh bergoyang. Fokus pada satu titik & tegakkan torso.":
+        "Your body sways. Focus on one point and keep your torso upright.",
+    "Tubuh bergoyang. Jaga punggung tetap menempel dinding.":
+        "Your body sways. Keep your back against the wall.",
+    "Tubuh bergoyang. Jaga torso tegak & tumit tetap tinggi.":
+        "Your body sways. Keep your torso upright and heels high.",
     "Tubuh bergoyang. Kencangkan otot perut dan punggung.":
         "Your body sways. Brace your abdominal and back muscles.",
+    "Tubuh bergoyang. Pegang penyangga & jaga torso tegak.":
+        "Your body sways. Hold a support and keep your torso upright.",
     "Tubuh terlalu banyak bergoyang. Fokuskan berat badan di tengah kaki.":
         "Your body sways too much. Center your weight over your feet.",
     "Tubuh terlalu banyak bergoyang. Jaga berat badan seimbang di kedua kaki.":
