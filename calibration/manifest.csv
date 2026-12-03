@@ -41,3 +41,6 @@ calf-raise-on-step.mp4,calf_raise_step,calf,ankle,25,27,31,26,28,32,side,side,dy
 wallsit-1.mp4,wall_sit,thigh,knee,23,25,27,24,26,28,side,side,static,calibrate_static,,Video kalibrasi wall sit 1/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk, sudut 60-90 derajat boleh.
 wallsit-2.mp4,wall_sit,thigh,knee,23,25,27,24,26,28,side,side,static,calibrate_static,,Video kalibrasi wall sit 2/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk, sudut 60-90 derajat boleh.
 single-leg-glute-bridge-2.mp4,single_leg_glute_bridge,hip,hip,11,23,25,12,24,26,side,side,dynamic,calibrate,,Video kalibrasi ulang (percobaan 2). Target 3-5 rep bridge penuh (pinggul naik sampai bahu-pinggul-lutut lurus), side view.
+calf-raise-2.mp4,calf_raise,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Video 2 (download, verifikasi sudut 106-134 deg, 6 rep). Konfirmasi n=2 utk calf_raise.
+calf-raise-single-leg-2.mp4,calf_raise_single_leg,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Video 2 (download; kaki angkat diam 126-140, kaki kerja 94-123). Harap naik kelas dari s3-only.
+calf-raise-step-2.mp4,calf_raise_step,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Video 2 (download; ROM 76-152, terlebar = profil step). Harap naik kelas dari unstable.

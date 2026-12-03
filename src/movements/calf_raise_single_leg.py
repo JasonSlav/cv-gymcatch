@@ -5,8 +5,8 @@ Sudut yang dianalisis: sudut ankle (knee → ankle → foot index). Kamera: samp
 Video kalibrasi: "dynamic single-leg calf raise standing" (heel raise, satu
 kaki, dekat dinding). Sisi yang terhitung = ankle kaki penumpu (ROM penuh).
 
-Threshold PROVISIONAL Fase B (n=1): 11/11 rep stabil HANYA di smooth 3
-(h5/s3); margin ~1.0° — rapuh, s5=2 dan s7=0. Tempo video cepat (~1,07 dtk/rep).
+Threshold EXACT MATCH Fase B2 n=2: band 120/100 tetap; smoothing naik ke
+s5 (video-2 R4 exact di s3/s5/s7; video-1 s3-only 11 rep).
 """
 
 from __future__ import annotations
@@ -28,15 +28,15 @@ CALF_RAISE_SINGLE_LEG_CONFIG = MovementConfig(
     right_joint_idx=28,
     right_child_idx=32,
 
-    # Hasil kalibrasi Fase B (grid halus, h5/s3): puncak ~120°, dasar ~100°.
-    # WAJIB smooth_window=3: s5=2 rep, s7=0 rep; margin ~1.0°.
+    # Hasil kalibrasi Fase B2 n=2: band 120/100 dipertahankan; smoothing
+    # naik dari 3 ke 5 — video-2 exact R4 di smooth 3/5/7.
     up_threshold=120.0,
     down_threshold=100.0,
     hysteresis=5.0,
-    smooth_window=3,
+    smooth_window=5,
 
-    # Selaras rom_p75 hasil kalibrasi (angkat cepat, ROM ~28°).
-    rom_reference=27.6,
+    # Selaras rom_p75 video-2.
+    rom_reference=34.17,
 
     feedback_rules=FeedbackRules(
         deep_rom_deg=15.0,
@@ -56,11 +56,11 @@ CALF_RAISE_SINGLE_LEG_CONFIG = MovementConfig(
         ),
     ),
 
-    calibration_status="provisional",
+    calibration_status="exact_match",
     calibration_note=(
-        "Fase B (n=1, video 'dynamic single-leg calf raise standing'): "
-        "L11/11 valid, margin ~1.0°, stabil HANYA di smooth 3 (s5=2, s7=0) "
-        "— pola arm_circle; s3 wajib dipertahankan. Tempo cepat "
-        "(~1,07 dtk/rep); foot index rawan noise."
+        "Fase B2 n=2: video-2 ('dynamic single-leg calf raise standing', "
+        "tempo lambat) exact R4 di smooth 3/5/7 — smoothing config naik "
+        "dari s3 ke s5. Video-1 (tempo cepat, 11 rep) hanya stabil di s3; "
+        "band 120/100 tetap untuk keduanya. Foot index rawan noise."
     ),
 )
