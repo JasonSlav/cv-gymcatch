@@ -4,7 +4,7 @@ Cakupan:
 - Registry total 26 (12 legacy + 14 baru); reverse_plank ditunda (tidak ada).
 - Threshold/hysteresis/smooth_window/rom_reference 14 config baru persis
   laporan kalibrasi (calibration/report/calibration_report.csv).
-- Status kalibrasi per config (exact 7; non-exact 7; prone_ytw provisional).
+- Status kalibrasi per config (exact 9 termasuk Batch B2; non-exact 5).
 - 12 config lama (termasuk 4 push-up) TIDAK berubah: threshold lama,
   hysteresis default 10°, tanpa calibration_status.
 - Alur MovementConfig → analyze_side → count_reps meneruskan
@@ -44,8 +44,8 @@ CALIBRATED_CONFIGS = {
     # New non-exact (7)
     "arm_circle": (65.0, 60.0, 5.0, 5, 70.84, "front", "provisional"),
     "bird_dog": (150.0, 120.0, 5.0, 5, 68.64, "side", "needs_revalidation"),
-    "pushup_close_grip": (150.0, 75.0, 5.0, 5, 97.34, "side", "unstable"),
-    "pushup_decline": (145.0, 100.0, 5.0, 5, 76.82, "side", "unstable"),
+    "pushup_close_grip": (155.0, 105.0, 5.0, 5, 86.2, "side", "exact_match"),
+    "pushup_decline": (135.0, 90.0, 5.0, 5, 79.32, "side", "exact_match"),
     "shoulder_taps": (43.0, 36.0, 5.0, 5, 22.62, "front", "needs_trajectory_metric"),
     "reverse_snow_angel": (135.0, 125.0, 5.0, 5, 42.66, "front", "unstable"),
     "prone_ytw": (160.0, 75.0, 5.0, 5, 152.92, "front", "provisional"),
@@ -74,6 +74,9 @@ NEW_EXACT = [
     "superman",
     "pushup_triceps",
     "wall_walk_hold",
+    # Batch B2 (n=2): naik kelas dari unstable -> exact_match.
+    "pushup_close_grip",
+    "pushup_decline",
 ]
 
 DEFERRED = {"reverse_plank"}
@@ -81,8 +84,8 @@ DEFERRED = {"reverse_plank"}
 
 # --- registry & scope ---
 
-def test_registry_total_39_and_no_deferred():
-    assert len(_MOVEMENTS) == 39
+def test_registry_total_38_and_no_deferred():
+    assert len(_MOVEMENTS) == 38
     for name in DEFERRED:
         assert name not in _MOVEMENTS
 
@@ -97,8 +100,9 @@ def test_fase_b_scope_counts():
         "pushup_standard", "pushup_wide", "pushup_diamond", "pushup_pike",
     }
     assert len(fase_b_scope) == 18          # 14 baru + 4 legacy push-up
-    assert len(NEW_EXACT) == 7
-    assert len(CALIBRATED_CONFIGS) - len(NEW_EXACT) == 7
+    # 7 exact Fase A + 2 exact Batch B2 (close_grip, decline).
+    assert len(NEW_EXACT) == 9
+    assert len(CALIBRATED_CONFIGS) - len(NEW_EXACT) == 5
 
 
 # --- threshold & status config baru ---
