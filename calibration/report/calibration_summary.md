@@ -25,8 +25,6 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 ## Hasil
 | Movement | Validation | Target L/R | Actual L/R | Stable | Margin | Down/Up | Hyst | Reps used | ROM p75 | Confidence | Notes |
 |---|---|---|---|---|---:|---:|---:|---:|---:|---|---|
-| calf_raise_single_leg | fallback | -/- | 2/0 | - | - | 135.0/140.1 | - | 0 | - | C-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; Separasi 7.4 derajat, 0 rep tervalidasi, video terlalu pendek/ROM dangkal. Rekam ulang: video lebih panjang (>=3 rep), ROM penuh, telapak kaki jelas. |
-| calf_raise_pulse | fallback | -/- | 1/0 | - | - | 158.9/174.1 | - | 1 | 21.9 | C-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (zona puncak). Target 5-10 PULSE MURNI di puncak (bukan angkat penuh); Sudut ankle 140-180 derajat - BUKAN zona jinjit (95-130); video kemungkinan gerakan lain/bukan pulse. Rekam ulang: naik ke jinjit penuh dulu, lalu 5-10 beat kecil 2-4 cm TANPA tumit menyentuh lantai. |
 | arm_circle | provisional | -/3 | -/3 | no | 4.7 | 60.0/65.0 | 5.0 | 3 | 70.8 | C-provisional | Updated video; shoulder-angle may still need trajectory metric; Video 2.6 dtk; threshold rendah (up=65/down=60); 3 rep hanya stabil di smooth 3; smooth 7 = 0. PROVISIONAL; status=provisional; s3=L?/R3 s5=L?/R3 s7=L?/R0 |
 | bird_dog | needs_revalidation | 1/2 | 1/2 | yes | 7.0 | 120.0/150.0 | 5.0 | 2 | 68.6 | C-provisional | Slow rep; verify candidate count from plot; Target ideal 2/2. Rep ke-2 kiri tidak selesai: video berakhir sebelum kembali ke posisi awal. Perlu rekaman ulang; status=needs_revalidation; s3=L1/R2 s5=L1/R2 s7=L1/R2 |
 | pushup_close_grip | unstable | 3/- | 3/- | no | 5.9 | 75.0/150.0 | 5.0 | 3 | 97.3 | C-provisional | Catatan: verifikasi margin threshold dari kurva; status=unstable; s3=L3/R? s5=L3/R? s7=L2/R? |
@@ -46,38 +44,34 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 | pushup_pike | exact_match | -/3 | -/3 | yes | 11.5 | 105.0/140.0 | 5.0 | 3 | 73.7 | C-provisional | Weak screening separation; verify plot; status=exact_match; s3=L?/R3 s5=L?/R3 s7=L?/R3 |
 | pushup_standard | exact_match | -/3 | -/3 | yes | 17.0 | 100.0/140.0 | 5.0 | 3 | 81.5 | B-provisional | status=exact_match; s3=L?/R3 s5=L?/R3 s7=L?/R3 |
 | pushup_wide | exact_match | -/3 | -/3 | yes | 14.5 | 100.0/140.0 | 5.0 | 3 | 76.5 | B-provisional | status=exact_match; s3=L?/R3 s5=L?/R3 s7=L?/R3 |
-| reverse_snow_angel | fallback | -/- | 9/- | - | - | 40.2/140.8 | - | 9 | 137.2 | C-provisional | New recording; camera side (v1 front/overhead) - not comparable to v1 threshold; Target reps left blank until human reviews plot/video; camera side (v1 front) |
+| reverse_snow_angel | fallback | -/- | 9/0 | - | - | 40.2/140.8 | - | 9 | 137.2 | C-provisional | New recording; camera side (v1 front/overhead) - not comparable to v1 threshold; Target reps left blank until human reviews plot/video; camera side (v1 front) |
 | arm_circle | provisional | 4/4 | 2/3 | no | 66.1 | 80.0/85.0 | 5.0 | 3 | 158.3 | C-provisional | New recording; front view same angle as v1; direction variant only; Candidate reps provisional (observed 4/4); NOT confirmed; front view same angle as v1; status=provisional; s3=L2/R3 s5=L2/R3 s7=L2/R3 |
 | arm_circle | provisional | 3/2 | 2/2 | no | 22.1 | 40.0/45.0 | 5.0 | 2 | 122.9 | C-provisional | New recording; front view same angle as v1; short clip 7.4s; direction variant only; Candidate reps provisional (observed L3/R2); NOT confirmed; short clip 7.4s; front view; status=provisional; s3=L2/R2 s5=L2/R2 s7=L2/R2 |
 | reverse_plank | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | New recording; observed hold ~17s (observation; not a standard target); Observed hold ~17s; observation only - NOT a standard target or ground truth |
 | bird_dog | fallback | -/- | 1/1 | - | - | 101.3/153.1 | - | 1 | 79.2 | C-provisional | New recording; same movement as v1; camera side; slow-hold pattern differs (unconfirmed); No rep target; slow-hold pattern differs from v1; needs human review |
-| prone_ytw | fallback | 2/- | -/- | - | - | 70.0/140.0 | 5.0 |  | - | C-provisional | New recording; same movement as v1; camera side (v1 front) - not comparable; Candidate L2/R provisional from observation; NOT confirmed; camera side (v1 front); tidak ada repetisi valid |
-| wall_walk_hold | fallback | -/- | -/- | - | - | 25.0/115.0 | - | 0 | - | C-provisional | New recording; inverted/oblique; STATIC mode; multi-cycle; No rep target; multi-cycle inverted pose; needs human review |
+| prone_ytw | fallback | 2/- | 0/- | - | - | 70.0/140.0 | 5.0 |  | - | C-provisional | New recording; same movement as v1; camera side (v1 front) - not comparable; Candidate L2/R provisional from observation; NOT confirmed; camera side (v1 front); tidak ada repetisi valid |
+| wall_walk_hold | fallback | -/- | 0/0 | - | - | 25.0/115.0 | - | 0 | - | C-provisional | New recording; inverted/oblique; STATIC mode; multi-cycle; No rep target; multi-cycle inverted pose; needs human review |
 | glute_bridge | exact_match | 3/3 | 3/3 | yes | 15.4 | 155.0/160.0 | 5.0 | 3 | 57.2 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; status=exact_match; s3=L3/R3 s5=L3/R3 s7=L3/R3 |
 | donkey_kick | exact_match | -/2 | -/2 | yes | 5.1 | 90.0/165.0 | 5.0 | 2 | 122.3 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; status=exact_match; s3=L?/R2 s5=L?/R2 s7=L?/R2 |
 | lunge | exact_match | 3/3 | 3/3 | yes | 16.4 | 90.0/150.0 | 5.0 | 3 | 104.2 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; status=exact_match; s3=L3/R3 s5=L3/R3 s7=L3/R3 |
-| wall_sit |  | -/- | -/- | - | - | -/- | - |  | - |  | File tidak ditemukan |
 | calf_raise | exact_match | -/2 | -/2 | yes | 10.3 | 105.0/110.0 | 5.0 | 2 | 31.1 | B-provisional | Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL; foot index rawan noise. Target 3-5 rep per sisi; status=exact_match; s3=L?/R2 s5=L?/R2 s7=L?/R2 |
-| calf_raise_single_leg | fallback | 11/- | 7/- | no | 0.0 | 100.0/120.0 | 5.0 | 7 | 24.2 | C-provisional | Video "dynamic single-leg calf raise standing" (11 angkat cepat). Kalibrasi: 120/100 h5/s3; Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse; status=fallback; s3=L13/R? s5=L7/R? s7=L0/R? |
-| calf_raise_hold | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk |
 | leg_raise | exact_match | 2/- | 2/- | yes | 17.3 | 100.0/160.0 | 5.0 | 2 | 97.4 | B-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (estimasi geometri). Target 3-5 rep; status=exact_match; s3=L2/R? s5=L2/R? s7=L2/R? |
-| single_leg_glute_bridge | fallback | -/- | -/1 | - | - | 81.0/84.7 | - | 0 | - | C-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin glute_bridge). Target 3-5 rep; Pinggul tidak pernah terangkat (sudut 75-87 derajat, puncak hanya 175 sesaat); video 5.2 dtk. Rekam ulang: bridge penuh 3-5 rep, pinggul naik sampai bahu-pinggul-lutut lurus, side view. |
+| single_leg_glute_bridge | fallback | -/- | 0/1 | - | - | 81.0/84.7 | - | 0 | - | C-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin glute_bridge). Target 3-5 rep; Pinggul tidak pernah terangkat (sudut 75-87 derajat, puncak hanya 175 sesaat); video 5.2 dtk. Rekam ulang: bridge penuh 3-5 rep, pinggul naik sampai bahu-pinggul-lutut lurus, side view. |
 | reverse_lunge | exact_match | -/1 | -/1 | yes | 19.7 | 90.0/155.0 | 5.0 | 1 | 104.4 | B-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin lunge). Target 3-5 rep; status=exact_match; s3=L?/R1 s5=L?/R1 s7=L?/R1 |
 | jump_squat | exact_match | 9/9 | 9/9 | yes | 17.3 | 141.0/153.0 | 5.0 | 9 | 83.2 | B-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin squat_standard). Target 3-5 rep; status=exact_match; s3=L9/R9 s5=L9/R9 s7=L9/R9 |
 | seated_calf_raise | exact_match | 3/- | 3/- | yes | 18.4 | 115.0/125.0 | 5.0 | 3 | 48.9 | B-provisional | Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin calf_raise). Target 3-5 rep; status=exact_match; s3=L3/R? s5=L3/R? s7=L3/R? |
 | calf_raise_step | fallback | 4/- | 2/- | no | 10.6 | 100.0/105.0 | 15.0 | 2 | 37.4 | C-provisional | Pengganti calf_raise_pulse. Target 3-5 rep PENUH: turun sampai tumit di bawah bibir step; status=fallback; s3=L0/R? s5=L2/R? s7=L0/R? |
-| wall_sit | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | Video kalibrasi wall sit 1/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk |
-| wall_sit | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | Video kalibrasi wall sit 2/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk |
-| single_leg_glute_bridge | exact_match | -/2 | -/2 | yes | 12.4 | 145.0/155.0 | 5.0 | 2 | 42.5 | B-provisional | Video kalibrasi ulang (percobaan 2). Target 3-5 rep bridge penuh (pinggul naik sampai bahu-pinggul-lutut lurus); status=exact_match; s3=L?/R2 s5=L?/R2 s7=L?/R2 |
+| single_leg_glute_bridge | exact_match | -/2 | -/2 | yes | 11.7 | 145.0/155.0 | 5.0 | 2 | 42.7 | B-provisional | Video kalibrasi ulang (percobaan 2). Target 3-5 rep bridge penuh (pinggul naik sampai bahu-pinggul-lutut lurus); status=exact_match; s3=L?/R2 s5=L?/R2 s7=L?/R2 |
 | calf_raise | exact_match | 5/5 | 5/5 | yes | 7.1 | 115.0/120.0 | 5.0 | 5 | 26.6 | B-provisional | Video 2 (download; status=exact_match; s3=L5/R5 s5=L5/R5 s7=L5/R5 |
 | calf_raise_single_leg | exact_match | -/4 | -/4 | yes | 2.9 | 100.0/120.0 | 5.0 | 4 | 34.1 | B-provisional | Video 2 (download; kaki angkat diam 126-140; status=exact_match; s3=L?/R4 s5=L?/R4 s7=L?/R4 |
 | calf_raise_step | exact_match | 6/6 | 6/6 | yes | 5.7 | 105.0/125.0 | 5.0 | 6 | 61.0 | C-provisional | Video 2 (download; ROM 76-152; status=exact_match; s3=L6/R6 s5=L6/R6 s7=L6/R6 |
-| bird_dog | fallback | -/- | -/- | - | - | 104.8/160.4 | - | 0 | - | C-provisional | Video 2 (download |
-| arm_circle | fallback | -/- | 2/2 | - | - | 38.5/140.5 | - | 2 | 147.1 | C-provisional | Video 3 (download |
-| prone_ytw | fallback | -/- | -/- | - | - | 34.3/106.2 | - | 0 | - | C-provisional | Video 3 (download |
-| pushup_close_grip | fallback | -/- | 3/- | - | - | 100.7/159.5 | - | 3 | 85.2 | C-provisional | Video 2 (download |
-| pushup_decline | fallback | -/- | -/3 | - | - | 83.5/140.9 | - | 3 | 79.3 | C-provisional | Video 3 (download |
-| reverse_snow_angel | fallback | -/- | 2/4 | - | - | 29.7/141.3 | - | 4 | 164.2 | C-provisional | Video 3 (download; bimodal bahu ~10-20 <-> ~161-177; tracking L intermiten). Harap naik dari unstable. |
+| bird_dog | fallback | -/- | 0/0 | - | - | 104.8/160.4 | - | 0 | - | C-provisional | Video 2 (download; Video baru hanya 1 siklus dan tidak kembali ke posisi awal (netral 100 -> ekstensi 172 -> turun -> video berakhir). State machine butuh siklus penuh. Rekam 2-3 siklus PENUH: naik, tahan, turun kembali ke netral, naik lagi. |
+| arm_circle | provisional | 2/2 | 2/2 | yes | 61.8 | 85.0/90.0 | 5.0 | 2 | 147.1 | C-provisional | Video 3 (download; status=provisional; s3=L2/R2 s5=L2/R2 s7=L2/R2 |
+| prone_ytw | fallback | -/- | 0/0 | - | - | 34.3/106.2 | - | 0 | - | C-provisional | Video 3 (download; Video baru berisi transisi posisi Y-T-W lambat (165->90->50->88), bukan siklus naik-turun utuh. Rekam 2-3 siklus jelas: Y naik-turun, T naik-turun, W naik-turun, tempo terpisah. |
+| pushup_close_grip | exact_match | 3/- | 3/- | yes | 12.3 | 105.0/155.0 | 5.0 | 3 | 85.2 | B-provisional | Video 2 (download; status=exact_match; s3=L3/R? s5=L3/R? s7=L3/R? |
+| pushup_decline | exact_match | -/3 | -/3 | yes | 11.7 | 90.0/135.0 | 5.0 | 3 | 79.3 | B-provisional | Video 3 (download; status=exact_match; s3=L?/R3 s5=L?/R3 s7=L?/R3 |
+| reverse_snow_angel | unstable | 2/4 | 1/4 | no | 11.4 | 145.0/150.0 | 5.0 | 4 | 163.8 | C-provisional | Video 3 (download; bimodal bahu ~10-20 <-> ~161-177; tracking L intermiten). Harap naik dari unstable.; status=unstable; s3=L1/R4 s5=L1/R4 s7=L1/R4 |
+| calf_raise_pulse | fallback | 30/- | 15/- | no | 1.0 | 138.0/145.0 | 5.0 | 15 | 24.2 | C-provisional | Video "Calf-Raise-Pulses" (download; status=fallback; s3=L15/R? s5=L2/R? s7=L1/R? |
 
 ## Kasus belum tervalidasi penuh
 ### Needs revalidation (video belum lengkap)
@@ -90,35 +84,28 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 - `pushup_close_grip` - Catatan: verifikasi margin threshold dari kurva; status=unstable; s3=L3/R? s5=L3/R? s7=L2/R?
 - `pushup_decline` - Rep ke-5 di tepi akhir video; terdeteksi pada smooth 3/5 tapi hilang di smooth 7. Wajib verifikasi visual; status=unstable; s3=L5/R? s5=L5/R? s7=L4/R?
 - `reverse_snow_angel` - Updated front/overhead view; Validitas frame rendah; verifikasi visual wajib; status=unstable; s3=L4/R? s5=L4/R? s7=L3/R?
+- `reverse_snow_angel` - Video 3 (download; bimodal bahu ~10-20 <-> ~161-177; tracking L intermiten). Harap naik dari unstable.; status=unstable; s3=L1/R4 s5=L1/R4 s7=L1/R4
 
 ### Fallback (target tidak terpenuhi persis)
-- `calf_raise_single_leg` - Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; Separasi 7.4 derajat, 0 rep tervalidasi, video terlalu pendek/ROM dangkal. Rekam ulang: video lebih panjang (>=3 rep), ROM penuh, telapak kaki jelas.
-- `calf_raise_pulse` - Kelengkapan 5 per grup; threshold PROVISIONAL (zona puncak). Target 5-10 PULSE MURNI di puncak (bukan angkat penuh); Sudut ankle 140-180 derajat - BUKAN zona jinjit (95-130); video kemungkinan gerakan lain/bukan pulse. Rekam ulang: naik ke jinjit penuh dulu, lalu 5-10 beat kecil 2-4 cm TANPA tumit menyentuh lantai.
 - `reverse_snow_angel` - New recording; camera side (v1 front/overhead) - not comparable to v1 threshold; Target reps left blank until human reviews plot/video; camera side (v1 front)
 - `bird_dog` - New recording; same movement as v1; camera side; slow-hold pattern differs (unconfirmed); No rep target; slow-hold pattern differs from v1; needs human review
 - `prone_ytw` - New recording; same movement as v1; camera side (v1 front) - not comparable; Candidate L2/R provisional from observation; NOT confirmed; camera side (v1 front); tidak ada repetisi valid
 - `wall_walk_hold` - New recording; inverted/oblique; STATIC mode; multi-cycle; No rep target; multi-cycle inverted pose; needs human review
-- `calf_raise_single_leg` - Video "dynamic single-leg calf raise standing" (11 angkat cepat). Kalibrasi: 120/100 h5/s3; Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse; status=fallback; s3=L13/R? s5=L7/R? s7=L0/R?
 - `single_leg_glute_bridge` - Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin glute_bridge). Target 3-5 rep; Pinggul tidak pernah terangkat (sudut 75-87 derajat, puncak hanya 175 sesaat); video 5.2 dtk. Rekam ulang: bridge penuh 3-5 rep, pinggul naik sampai bahu-pinggul-lutut lurus, side view.
 - `calf_raise_step` - Pengganti calf_raise_pulse. Target 3-5 rep PENUH: turun sampai tumit di bawah bibir step; status=fallback; s3=L0/R? s5=L2/R? s7=L0/R?
-- `bird_dog` - Video 2 (download
-- `arm_circle` - Video 3 (download
-- `prone_ytw` - Video 3 (download
-- `pushup_close_grip` - Video 2 (download
-- `pushup_decline` - Video 3 (download
-- `reverse_snow_angel` - Video 3 (download; bimodal bahu ~10-20 <-> ~161-177; tracking L intermiten). Harap naik dari unstable.
+- `bird_dog` - Video 2 (download; Video baru hanya 1 siklus dan tidak kembali ke posisi awal (netral 100 -> ekstensi 172 -> turun -> video berakhir). State machine butuh siklus penuh. Rekam 2-3 siklus PENUH: naik, tahan, turun kembali ke netral, naik lagi.
+- `prone_ytw` - Video 3 (download; Video baru berisi transisi posisi Y-T-W lambat (165->90->50->88), bukan siklus naik-turun utuh. Rekam 2-3 siklus jelas: Y naik-turun, T naik-turun, W naik-turun, tempo terpisah.
+- `calf_raise_pulse` - Video "Calf-Raise-Pulses" (download; status=fallback; s3=L15/R? s5=L2/R? s7=L1/R?
 
 ### Provisional (video pendek / threshold rendah)
 - `arm_circle` - Updated video; shoulder-angle may still need trajectory metric; Video 2.6 dtk; threshold rendah (up=65/down=60); 3 rep hanya stabil di smooth 3; smooth 7 = 0. PROVISIONAL; status=provisional; s3=L?/R3 s5=L?/R3 s7=L?/R0
 - `arm_circle` - New recording; front view same angle as v1; direction variant only; Candidate reps provisional (observed 4/4); NOT confirmed; front view same angle as v1; status=provisional; s3=L2/R3 s5=L2/R3 s7=L2/R3
 - `arm_circle` - New recording; front view same angle as v1; short clip 7.4s; direction variant only; Candidate reps provisional (observed L3/R2); NOT confirmed; short clip 7.4s; front view; status=provisional; s3=L2/R2 s5=L2/R2 s7=L2/R2
+- `arm_circle` - Video 3 (download; status=provisional; s3=L2/R2 s5=L2/R2 s7=L2/R2
 
 ### Static duration (target durasi, bukan hasil)
 - `reverse_plank` - Video shorter than 30s target duration; Target 30 dtk adalah target durasi bukan hasil aktual. Video hold hanya 7.8 dtk
 - `reverse_plank` - New recording; observed hold ~17s (observation; not a standard target); Observed hold ~17s; observation only - NOT a standard target or ground truth
-- `calf_raise_hold` - Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk
-- `wall_sit` - Video kalibrasi wall sit 1/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk
-- `wall_sit` - Video kalibrasi wall sit 2/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk
 
 
 ## Langkah berikutnya

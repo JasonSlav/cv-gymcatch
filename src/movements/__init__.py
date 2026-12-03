@@ -20,9 +20,9 @@ from src.movements.base import (
 from src.movements.bicep_curl_self_resisted import BICEP_CURL_SELF_RESISTED_CONFIG
 from src.movements.bird_dog import BIRD_DOG_CONFIG
 from src.movements.calf_raise import CALF_RAISE_CONFIG
-from src.movements.calf_raise_hold import CALF_RAISE_HOLD_CONFIG
-from src.movements.calf_raise_step import CALF_RAISE_STEP_CONFIG
+from src.movements.calf_raise_pulse import CALF_RAISE_PULSE_CONFIG
 from src.movements.calf_raise_single_leg import CALF_RAISE_SINGLE_LEG_CONFIG
+from src.movements.calf_raise_step import CALF_RAISE_STEP_CONFIG
 from src.movements.crunch_bicycle import CRUNCH_BICYCLE_CONFIG
 from src.movements.crunch_standard import CRUNCH_STANDARD_CONFIG
 from src.movements.crunch_swimming import CRUNCH_SWIMMING_CONFIG
@@ -52,7 +52,6 @@ from src.movements.squat_standard import SQUAT_STANDARD_CONFIG
 from src.movements.squat_sumo import SQUAT_SUMO_CONFIG
 from src.movements.superman import SUPERMAN_CONFIG
 from src.movements.vsit_hold import VSIT_HOLD_CONFIG
-from src.movements.wall_sit import WALL_SIT_CONFIG
 from src.movements.wall_walk_hold import WALL_WALK_HOLD_CONFIG
 
 _MOVEMENTS = {
@@ -90,10 +89,9 @@ _MOVEMENTS = {
     "glute_bridge": GLUTE_BRIDGE_CONFIG,
     "donkey_kick": DONKEY_KICK_CONFIG,
     "lunge": LUNGE_CONFIG,
-    "wall_sit": WALL_SIT_CONFIG,
     "calf_raise": CALF_RAISE_CONFIG,
     "calf_raise_single_leg": CALF_RAISE_SINGLE_LEG_CONFIG,
-    "calf_raise_hold": CALF_RAISE_HOLD_CONFIG,
+    "calf_raise_pulse": CALF_RAISE_PULSE_CONFIG,
 
     # --- Config kelengkapan 5 per grup (PROVISIONAL pra-kalibrasi) ---
     "leg_raise": LEG_RAISE_CONFIG,
@@ -156,10 +154,9 @@ __all__ = [
     "GLUTE_BRIDGE_CONFIG",
     "DONKEY_KICK_CONFIG",
     "LUNGE_CONFIG",
-    "WALL_SIT_CONFIG",
     "CALF_RAISE_CONFIG",
     "CALF_RAISE_SINGLE_LEG_CONFIG",
-    "CALF_RAISE_HOLD_CONFIG",
+    "CALF_RAISE_PULSE_CONFIG",
     "LEG_RAISE_CONFIG",
     "SINGLE_LEG_GLUTE_BRIDGE_CONFIG",
     "REVERSE_LUNGE_CONFIG",

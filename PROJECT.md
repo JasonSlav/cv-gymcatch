@@ -323,6 +323,34 @@ Landmark MediaPipe: 23 (L hip), 25 (L knee), 27 (L ankle)
   bangku), single-leg RDL (tidak dipilih), reverse plank (ditunda, back
   sudah 5), bent-knee = diwakili `seated_calf_raise` (soleus).
 
+### 6.12 Konsolidasi 38 Config — Hapus Wall Sit/Hold, Pulse Kembali (2026-12-03)
+- **Keputusan final:** `wall_sit` dan `calf_raise_hold` dihapus karena video
+  kalibrasi tidak memadai (hold terukur 26.7 dtk < target 30; wall sit
+  4.0/8.7 dtk dan terlalu tegak). `calf_raise_pulse` dikembalikan
+  menggantikan hold. Registry **38 config**; UI **39 kartu** karena
+  `pushup_diamond` tampil di 2 grup; thigh 4 kartu, calf tetap 5.
+- **Batch A (n=2, 3 video calf download):** `calf_raise` 120/115,
+  `calf_raise_single_leg` 120/100, `calf_raise_step` 130/100 — semuanya
+  `exact_match`; single-leg naik dari pola s3-only ke smooth 5.
+- **Batch B (6 video download):** `pushup_close_grip` 155/105 dan
+  `pushup_decline` 135/90 naik ke `exact_match`. `bird_dog` &
+  `prone_ytw` gagal (0 rep; video tidak memuat siklus utuh) →
+  `needs_revalidation`; `arm_circle` tetap `provisional`;
+  `reverse_snow_angel` tetap `unstable`. Tidak dipaksakan.
+- **`calf_raise_pulse` (n=1):** video "Calf-Raise-Pulses" (13.07 dtk,
+  download) target visual 30 beat; detektor 2D @15 fps h5/s3 mendeteksi
+  15 beat → `fallback`, **bukan** `exact_match`. Band 145/138°,
+  `rom_reference` 24.17°, sisi kanan tidak tervalidasi. Butuh sampling
+  lebih tinggi/metrik trajektori untuk pulse cepat.
+- **Provenance:** semua video baru berasal dari download (bukan rekaman
+  sendiri), diverifikasi lewat sudut 2D + review frame; sisi yang gagal
+  track diterima selama sisi utama valid (preseden donkey kick R2).
+- **Calibrator:** full run kini otoritatif (tidak merge baris report lama);
+  `--only` tetap merge. `calf_raise_pulse` memakai override smooth 3 /
+  hysteresis 5 karena default smooth 5 meredam beat sempit.
+- Baris report/labels usang (`wall_sit`, `calf_raise_hold`, `calf-pulses`
+  yang filenya tidak ada) dibersihkan.
+
 ---
 
 ## 7. Parameter yang Dihasilkan
@@ -461,6 +489,9 @@ Ditampilkan sebagai panduan di UI (halaman Flask `index.html` & app.py legacy):
 | 2026-11-26 | Kalibrasi Fase A: +14 config baru (registry 26), field `hysteresis`/`smooth_window`/`calibration_status`/`calibration_note`, 4 push-up lama dibekukan | Threshold side-view tidak diterapkan ke config front (sudut 2D tidak invariant terhadap perspektif); `reverse_plank` ditunda (video 7.8 dtk < target 30 dtk); 7 config non-exact hanya untuk riset. |
 | 2026-12-01 | Kalibrasi Fase B: +7 config bagian bawah tubuh (registry 33); 8 grup otot kini 3-5 latihan | Semua n=1 (provisional); `calf_raise_single_leg` sempat diganti pulse (video pertama gagal: separasi 7.4 deg, 0 rep) lalu dikembalikan - video "dynamic single-leg calf raise standing" valid (11 rep, 120/100 h5/s3, hanya stabil smooth 3); `wall_sit` video belum direkam (fase 2, 2-3 video, sudut 60-90 deg); sudut 2D tidak invariant terhadap perspektif. |
 | 2026-12-02 | Kalibrasi batch 2-3: 6 exact_match baru (leg_raise L2, reverse_lunge R1, jump_squat L9/R9 via FAST_MOVEMENTS, seated_calf_raise L3, single_leg_glute_bridge percobaan-2 R2, semua margin 12-20 deg) + calf_raise_step UNSTABLE (L4/4, 130/100, margin 5.7 deg) menggantikan calf_raise_pulse; registry tetap 39 | calf_raise_pulse dihapus (2 video pulse gagal: sudut 140-180 deg - bukan zona jinjit); wall_sit masih butuh rekaman ulang (hold 4.0/8.7 dtk vs 30); 11 exact_match + 1 unstable + 2 provisional. |
+| 2026-12-03 | Batch A (n=2, 3 video calf download): calf_raise 120/115, single_leg 120/100 s5, step 130/100 — semua exact_match | Video download diverifikasi via sudut; single-leg naik dari s3-only; step naik dari unstable. |
+| 2026-12-03 | Batch B (6 video download): close_grip 155/105 & decline 135/90 exact_match; 4 lainnya tetap non-exact | bird_dog & prone_ytw 0 rep (siklus tidak utuh) → needs_revalidation; arm_circle provisional; reverse_snow_angel unstable. Jujur, tidak dipaksakan. |
+| 2026-12-03 | Batch C: hapus wall_sit & calf_raise_hold, pulse kembali; registry 39→38, kartu 40→39, thigh 4 | Video hold/wall sit gagal target durasi; pulse n=1 target visual 30 beat, detektor 15 beat (fallback, bukan exact) — band 145/138 s3/h5. Calibrator full run otoritatif; report/labels usang dibersihkan. |
 
 ---
 
@@ -470,7 +501,7 @@ Arsitektur `src/movements/` memungkinkan penambahan gerakan baru tanpa
 menyentuh pipeline utama.
 
 - State machine, konsistensi & skor tetap di `src/metrics.py` (generic).
-- Ambang sudut, indeks landmark & pesan feedback **per gerakan** di `src/movements/<nama>.py` (33 config: 12 legacy + 14 hasil kalibrasi Fase A + 7 hasil Fase B + `template.py` untuk gerakan baru).
+- Ambang sudut, indeks landmark & pesan feedback **per gerakan** di `src/movements/<nama>.py` (38 config: 12 legacy + 14 Fase A + 7 Fase B + 5 kelengkapan/batch akhir; `template.py` hanya template).
 - Config hasil kalibrasi membawa `calibration_status` (`exact_match` /
   `provisional` / `unstable` / `needs_revalidation` /
   `needs_trajectory_metric`); yang non-exact hanya untuk riset, tidak
@@ -482,6 +513,4 @@ menyentuh pipeline utama.
 
 ---
 
-*Terakhir diperbarui: 2026-11-26*
-
-| 2026-12-02 | Kalibrasi batch 2: 5 exact_match baru (leg_raise L2 17.3 deg, reverse_lunge R1 19.7 deg, jump_squat L9/R9 19.2 deg via FAST_MOVEMENTS, seated_calf_raise L3 18.4 deg, single_leg_glute_bridge percobaan-2 R2 12.4 deg); registry: 11 exact_match + 3 provisional | 2 video GAGAL (butuh_rekaman_ulang): calf_raise_pulse (sudut 140-180 deg, bukan zona jinjit), wall_sit (hold 4.0/8.7 dtk vs 30; wallsit-2 juga terlalu tegak 105-112 deg) - threshold config menyalin analog terkalibrasi, status provisional. |
+*Terakhir diperbarui: 2026-12-03*

@@ -70,6 +70,11 @@ REVIEW_FRACTIONS = (0.10, 0.35, 0.60, 0.85)
 # --- Grid search + validasi kualitas repetisi (Fase A) ---
 GRID_SMOOTH_WINDOWS = (3, 5, 7)
 GRID_HYSTERESIS = (5.0, 10.0, 15.0)
+# Override per gerakan cepat: smoothing 5 meredam pulse/beat sempit dan
+# membuat grid memilih jumlah rep jauh di bawah target. Gerakan lain tetap
+# memakai default.
+SMOOTH_WINDOW_OVERRIDES: dict[str, int] = {"calf_raise_pulse": 3}
+HYSTERESIS_OVERRIDES: dict[str, float] = {"calf_raise_pulse": 5.0}
 GRID_SPAN_DEG = 15.0
 GRID_STEP_DEG = 5.0
 FINE_GRID_SPAN_DEG = 25.0
@@ -83,9 +88,12 @@ LOCAL_MIN_WINDOW = 2
 # Gerakan cepat / ROM kecil butuh ambang kualitas lebih longgar.
 FAST_MOVEMENTS = {
     "arm_circle", "shoulder_taps", "calf_raise_single_leg",
-    "jump_squat",
+    "calf_raise_pulse", "jump_squat",
 }
-SMALL_ROM_MOVEMENTS = {"shoulder_taps", "superman", "calf_raise_single_leg"}
+SMALL_ROM_MOVEMENTS = {
+    "shoulder_taps", "superman", "calf_raise_single_leg",
+    "calf_raise_pulse",
+}
 
 # Status yang ditetapkan manual (tidak boleh diklaim exact-match).
 FORCED_STATUS: dict[str, str] = {
@@ -114,6 +122,11 @@ STATIC_MODE_FILES: set[str] = {"Wall-walk-SnapYT.App.mp4", "Wall-Walk2.mp4"}
 THRESHOLD_OVERRIDES: dict[str, dict[str, float]] = {
     "wall_walk_hold": {"up": 115.0, "down": 25.0},
     "calf_raise_single_leg": {"up": 120.0, "down": 100.0},
+    # calf_raise_pulse: sinyal pulse sempit di zona atas (~130-160°).
+    # Grid mentah memilih 150/126 (0 rep); sweep manual h5/s3 di band
+    # 145/138 memberi 15 rep valid di sisi kiri (target visual 30,
+    # detektor 2D + sampling 15 fps undercount - status jujur fallback).
+    "calf_raise_pulse": {"up": 145.0, "down": 138.0},
 }
 
 ACTIVE_STATUSES = {"calibrate", "calibrate_static", "perlu_tuning"}
@@ -694,12 +707,21 @@ def grid_search_movement(
     if not downs or not ups:
         return None
 
+    smooth_window = SMOOTH_WINDOW_OVERRIDES.get(
+        row.movement_id, SMOOTH_WINDOW
+    )
+    hysteresis_values = (
+        [HYSTERESIS_OVERRIDES[row.movement_id]]
+        if row.movement_id in HYSTERESIS_OVERRIDES
+        else list(GRID_HYSTERESIS)
+    )
+
     candidates: list[dict] = []
     for down in downs:
         for up in ups:
             if up - down < MIN_GAP_DEG:
                 continue
-            for hysteresis in GRID_HYSTERESIS:
+            for hysteresis in hysteresis_values:
                 per_side: dict[str, dict] = {}
                 matches = 0
                 diffs = 0
@@ -711,7 +733,7 @@ def grid_search_movement(
                         up,
                         down,
                         hysteresis,
-                        SMOOTH_WINDOW,
+                        smooth_window,
                         series.sample_fps,
                         min_dur,
                         min_rom,
@@ -760,7 +782,7 @@ def grid_search_movement(
     for item in top:
         stable = True
         smooth_counts: dict[int, dict[str, int]] = {}
-        for smooth_window in GRID_SMOOTH_WINDOWS:
+        for sw in GRID_SMOOTH_WINDOWS:
             counts: dict[str, int] = {}
             ok = True
             for side, target in validated:
@@ -770,7 +792,7 @@ def grid_search_movement(
                     item["up"],
                     item["down"],
                     item["hysteresis"],
-                    smooth_window,
+                    sw,
                     series.sample_fps,
                     min_dur,
                     min_rom,
@@ -778,7 +800,7 @@ def grid_search_movement(
                 counts[side] = len(ev["kept"])
                 if not ev["clean"] or len(ev["kept"]) != target:
                     ok = False
-            smooth_counts[smooth_window] = counts
+            smooth_counts[sw] = counts
             if not ok:
                 stable = False
         item["stable"] = stable
@@ -840,7 +862,7 @@ def grid_search_movement(
         "up": best["up"],
         "down": best["down"],
         "hysteresis": best["hysteresis"],
-        "smooth_window": SMOOTH_WINDOW,
+        "smooth_window": smooth_window,
         "analyses": analyses,
         "match": match,
         "targets": targets,
@@ -1547,9 +1569,11 @@ def main() -> int:
             print(f"movement_id tidak ditemukan di manifest: {args.only}")
             return 1
 
-    # Baca report/labels lama supaya --only bisa merge, bukan overwrite.
+    # Baca report lama hanya untuk mode --only (merge subset). Full run
+    # harus otoritatif: baris movement yang sudah dihapus dari manifest
+    # tidak boleh muncul lagi dari report lama.
     existing_metrics: dict[str, dict] = {}
-    if REPORT_PATH.exists():
+    if args.only and REPORT_PATH.exists():
         with REPORT_PATH.open("r", encoding="utf-8-sig", newline="") as f:
             for raw in csv.DictReader(f):
                 existing_metrics[raw.get("file", "")] = raw

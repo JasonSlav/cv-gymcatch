@@ -40,25 +40,26 @@ def test_home_groups_match_reference_and_registry():
 
     exercises = [ex for g in groups for ex in g["exercises"]]
     slugs = [ex["slug"] for ex in exercises]
-    # 39 config unik; 40 kartu karena diamond push-up tampil di 2 grup
+    # 38 config unik; 39 kartu karena diamond push-up tampil di 2 grup
     # (chest & arms — sesuai daftar referensi klien).
-    assert len(slugs) == 40
-    assert len(set(slugs)) == 39
+    assert len(slugs) == 39
+    assert len(set(slugs)) == 38
     assert set(slugs) == set(_MOVEMENTS)
 
     for ex in exercises:
         assert ex["name_id"] and ex["name_en"]
         assert isinstance(ex["horizontal"], bool)
 
-    # Setiap grup 5 kartu (tujuan kelengkapan 5 per otot).
+    # Setiap grup 5 kartu, kecuali thigh (4 — wall sit dihapus).
     for group in groups:
-        assert len(group["exercises"]) == 5, group["id"]
+        expected = 4 if group["id"] == "thigh" else 5
+        assert len(group["exercises"]) == expected, group["id"]
 
     calf = next(g for g in groups if g["id"] == "calf")
     calf_slugs = {ex["slug"] for ex in calf["exercises"]}
     assert calf_slugs == {
-        "calf_raise", "calf_raise_single_leg", "calf_raise_hold",
-        "seated_calf_raise", "calf_raise_step",
+        "calf_raise", "calf_raise_single_leg", "seated_calf_raise",
+        "calf_raise_step", "calf_raise_pulse",
     }
 
 

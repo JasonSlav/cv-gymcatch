@@ -74,6 +74,8 @@ FEEDBACK_EN: dict[str, str] = {
         "Pike push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan plank up-down kurang konsisten. Jaga tempo turun-naik antara siku dan telapak.":
         "Plank up-down movement is inconsistent. Keep a steady tempo between elbows and palms.",
+    "Gerakan pulse kurang konsisten. Jaga tempo beat tetap ritmis.":
+        "Pulse movement is inconsistent. Keep a steady rhythmic beat tempo.",
     "Gerakan push-up close grip kurang konsisten. Jaga tempo turun-naik.":
         "Close-grip push-up movement is inconsistent. Keep a steady down-up tempo.",
     "Gerakan push-up diamond kurang konsisten. Jaga tempo turun-naik.":
@@ -168,12 +170,12 @@ FEEDBACK_EN: dict[str, str] = {
         "Triceps push-up depth is excellent.",
     "Ketinggian calf raise kurang. Naikkan tumit setinggi mungkin.":
         "Calf raise height is insufficient. Rise onto your toes as high as possible.",
-    "Ketinggian calf raise sudah sangat baik.":
-        "Calf raise height is excellent.",
     "Ketinggian calf raise step kurang. Turunkan tumit di bawah bibir step & naikkan jinjit setinggi mungkin.":
         "Calf raise step height is insufficient. Lower your heel below the step edge and rise onto your toes as high as possible.",
     "Ketinggian calf raise step sudah sangat baik.":
         "Calf raise step height is excellent.",
+    "Ketinggian calf raise sudah sangat baik.":
+        "Calf raise height is excellent.",
     "Ketinggian donkey kick kurang. Angkat kaki lebih tinggi ke arah langit-langit.":
         "Donkey kick height is insufficient. Raise your leg higher toward the ceiling.",
     "Ketinggian donkey kick sudah sangat baik.":
@@ -186,6 +188,10 @@ FEEDBACK_EN: dict[str, str] = {
         "Leg raise height is insufficient. Lift your legs higher.",
     "Ketinggian leg raise sudah sangat baik.":
         "Leg raise height is excellent.",
+    "Ketinggian pulse kurang. Jaga beat tetap di puncak jinjit.":
+        "Pulse height is insufficient. Keep the beat at the top of the raise.",
+    "Ketinggian pulse sudah sangat baik.":
+        "Pulse height is excellent.",
     "Ketinggian seated calf raise kurang. Naikkan tumit setinggi mungkin.":
         "Seated calf raise height is insufficient. Rise onto your toes as high as possible.",
     "Ketinggian seated calf raise sudah sangat baik.":
@@ -234,16 +240,8 @@ FEEDBACK_EN: dict[str, str] = {
         "Your V-Sit hold position is deep, keep it up!",
     "Posisi tahan V-Sit sudah sangat baik.":
         "V-Sit hold position is excellent.",
-    "Posisi tahan calf raise sudah sangat baik.":
-        "Calf raise hold position is excellent.",
-    "Posisi tahan calf raise sudah tinggi, pertahankan!":
-        "Your calf raise hold position is high, keep it up!",
     "Posisi tahan sudah stabil. Pertahankan!":
         "Your hold position is stable. Keep it up!",
-    "Posisi tahan wall sit sudah dalam, pertahankan!":
-        "Your wall sit hold position is deep, keep it up!",
-    "Posisi tahan wall sit sudah sangat baik.":
-        "Wall sit hold position is excellent.",
     "Posisi terlalu banyak bergoyang. Jaga lengan dan punggung tetap lurus.":
         "Position sways too much. Keep your arms and back straight.",
     "ROM back extension sudah sangat baik.":
@@ -284,10 +282,6 @@ FEEDBACK_EN: dict[str, str] = {
         "Plank → downward dog transition is excellent.",
     "Tubuh bergoyang. Fokus pada satu titik & tegakkan torso.":
         "Your body sways. Focus on one point and keep your torso upright.",
-    "Tubuh bergoyang. Jaga punggung tetap menempel dinding.":
-        "Your body sways. Keep your back against the wall.",
-    "Tubuh bergoyang. Jaga torso tegak & tumit tetap tinggi.":
-        "Your body sways. Keep your torso upright and heels high.",
     "Tubuh bergoyang. Kencangkan otot perut dan punggung.":
         "Your body sways. Brace your abdominal and back muscles.",
     "Tubuh bergoyang. Pegang penyangga & jaga keseimbangan.":
