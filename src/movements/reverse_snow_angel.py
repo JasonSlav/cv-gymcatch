@@ -3,8 +3,9 @@ Konfigurasi gerakan REVERSE SNOW ANGEL (hasil kalibrasi Fase A).
 
 Sudut yang dianalisis: sudut bahu (hip → shoulder → elbow). Kamera: depan.
 
-Status UNSTABLE: validitas frame rendah (valid_ratio 0.46) dan margin
-threshold tipis. Belum siap produksi; terdaftar untuk riset.
+Status UNSTABLE: validitas frame video-1 rendah (0.46), margin tipis.
+Fase B2 n=2: video-3 konfirmasi band sama (R4/4); L masih undercount
+karena tracking intermiten. Belum siap produksi; terdaftar untuk riset.
 """
 
 from __future__ import annotations
@@ -52,6 +53,9 @@ REVERSE_SNOW_ANGEL_CONFIG = MovementConfig(
     calibration_status="unstable",
     calibration_note=(
         "Fase A: L4/R? (s3=L4 s5=L4 s7=L3); valid_ratio 0.46, margin tipis. "
-        "UNSTABLE, bukan produksi."
+        "UNSTABLE, bukan produksi. "
+        "Fase B2 n=2: video-3 (front, download) konfirmasi band sama — "
+        "R4/4 match (konsistensi 0.90), L1 (tracking intermiten); band "
+        "135/125 tetap dipertahankan."
     ),
 )

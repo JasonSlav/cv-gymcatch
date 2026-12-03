@@ -1,10 +1,10 @@
 """
-Konfigurasi gerakan PUSH-UP DECLINE (hasil kalibrasi Fase A).
+Konfigurasi gerakan PUSH-UP DECLINE (hasil kalibrasi Fase A + B2).
 
 Sudut yang dianalisis: sudut siku (shoulder → elbow → wrist). Kamera: samping.
 
-Status UNSTABLE: rep ke-5 berada di tepi akhir video; terdeteksi di smooth
-3/5 tetapi hilang di smooth 7. Wajib verifikasi visual; bukan produksi.
+Status EXACT MATCH Fase B2 (n=2): video-3 R3/3 exact di smooth 3/5/7
+(135/90, margin 11.68°, konsistensi 0.97); video-1 L5 unstable di Fase A.
 """
 
 from __future__ import annotations
@@ -26,13 +26,15 @@ PUSHUP_DECLINE_CONFIG = MovementConfig(
     right_joint_idx=14,
     right_child_idx=16,
 
-    # Hasil kalibrasi Fase A (grid search h5/s5)
-    up_threshold=145.0,
-    down_threshold=100.0,
+    # Hasil kalibrasi Fase B2 video-3 (grid search h5/s5): turun ~90°,
+    # naik ~135°.
+    up_threshold=135.0,
+    down_threshold=90.0,
     hysteresis=5.0,
     smooth_window=5,
 
-    rom_reference=76.82,
+    # Selaras rom_p75 video-3.
+    rom_reference=79.32,
 
     feedback_rules=FeedbackRules(
         deep_rom_deg=50.0,
@@ -49,9 +51,10 @@ PUSHUP_DECLINE_CONFIG = MovementConfig(
         ),
     ),
 
-    calibration_status="unstable",
+    calibration_status="exact_match",
     calibration_note=(
-        "Fase A: L5/R? (s3=L5 s5=L5 s7=L4); rep ke-5 di tepi akhir video dan "
-        "hilang di smooth 7. UNSTABLE, bukan produksi."
+        "Fase B2 n=2: video-3 R3/3 exact di smooth 3/5/7 (135/90, margin "
+        "11.68°, konsistensi 0.97); video-1 L5 unstable di band lama "
+        "145/100 (Fase A). Sisi kiri video-3 gagal track (download)."
     ),
 )

@@ -1,17 +1,13 @@
 file,movement_id,candidate_reps_left,candidate_reps_right,expected_reps_left,expected_reps_right,target_duration_sec,confirmed,status,notes
 calf-raise-single-leg.mp4,calf_raise_single_leg,2,0,,,,no,fallback,"Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi; Separasi 7.4 derajat, 0 rep tervalidasi, video terlalu pendek/ROM dangkal. Rekam ulang: video lebih panjang (>=3 rep), ROM penuh, telapak kaki jelas."
 calf-pulse.mp4,calf_raise_pulse,1,0,,,,no,fallback,"Sudut ankle 140-180 derajat - BUKAN zona jinjit (95-130); video kemungkinan gerakan lain/bukan pulse. Rekam ulang: naik ke jinjit penuh dulu, lalu 5-10 beat kecil 2-4 cm TANPA tumit menyentuh lantai."
-arm-circles.mp4,arm_circle,,3,,3,,yes,provisional,Video 2.6 dtk; threshold rendah (up=65/down=60); 3 rep hanya stabil di smooth 3; smooth 7 = 0. PROVISIONAL
 Bird-Dog-SnapYT.App.mp4,bird_dog,1,2,1,2,,yes,needs_revalidation,Target ideal 2/2. Rep ke-2 kiri tidak selesai: video berakhir sebelum kembali ke posisi awal. Perlu rekaman ulang
-Close-Grip-Push-SnapYT.App.mp4,pushup_close_grip,3,,3,,,yes,unstable,Catatan: verifikasi margin threshold dari kurva
-Decline-Push-Ups-SnapYT.App.mp4,pushup_decline,5,,5,,,yes,unstable,Rep ke-5 di tepi akhir video; terdeteksi pada smooth 3/5 tapi hilang di smooth 7. Wajib verifikasi visual
 Downward-dog-to-SnapYT.App.mp4,plank_downward_dog,,3,,3,,yes,exact_match,
 Incline-push-ups-SnapYT.App.mp4,pushup_incline,3,,3,,,yes,exact_match,
 Shoulder-Taps-SnapYT.App.mp4,shoulder_taps,5,6,5,6,,yes,needs_trajectory_metric,Diagnostik sudut: 5/6 hanya pada smooth 5 dengan margin <1 derajat; tidak stabil (smooth 3 = 7/7; smooth 7 = 4/5). Target 5/6 BELUM tervalidasi; perlu wrist-trajectory. Threshold TIDAK diklaim memenuhi target
 Plank-Up-Down-SnapYT.App.mp4,plank_up_down,5,,5,,,yes,exact_match,Sisi kanan undercount (4); target divalidasi pada sisi kiri
 Prone-YTW-SnapYT.App.mp4,prone_ytw,1,,1,,,yes,exact_match,Verify shoulder-angle candidate count
 Reverse-Plank-SnapYT.App.mp4,reverse_plank,,,,,30,yes,static_duration,Target 30 dtk adalah target durasi bukan hasil aktual. Video hold hanya 7.8 dtk
-Reverse-Snow-Angel-SnapYT.App.mp4,reverse_snow_angel,4,,4,,,yes,unstable,Validitas frame rendah; verifikasi visual wajib
 Self-resisted-bicep-curl-SnapYT.App.mp4,bicep_curl_self_resisted,,4,,4,,yes,exact_match,Verify elbow-angle candidate count
 Superman-exercise-SnapYT.App.mp4,superman,5,5,5,5,,yes,exact_match,ROM kecil (~17 derajat); gap threshold 5 derajat; exact_match stabil di smooth 3/5/7
 Triceps-Extension-Push-ups-SnapYT.App.mp4,pushup_triceps,4,4,4,4,,yes,exact_match,
@@ -20,9 +16,6 @@ coach_diamondpushup_samping.mp4,pushup_diamond,,3,,3,,yes,exact_match,Shared che
 coach_pikepushup_samping.mp4,pushup_pike,,3,,3,,yes,exact_match,Weak screening separation; verify plot
 coach_pushupnormal_samping.mp4,pushup_standard,,3,,3,,yes,exact_match,
 coach_widepushup_samping.mp4,pushup_wide,,3,,3,,yes,exact_match,
-reverse-snow-angel2.mp4,reverse_snow_angel,9,0,,,,no,fallback,Target reps left blank until human reviews plot/video; camera side (v1 front)
-arm-circles2.mp4,arm_circle,2,3,4,4,,no,provisional,Candidate reps provisional (observed 4/4); NOT confirmed; front view same angle as v1
-arm-circles2_forward.mp4,arm_circle,2,2,3,2,,no,provisional,Candidate reps provisional (observed L3/R2); NOT confirmed; short clip 7.4s; front view
 Reverse-Plank2.mp4,reverse_plank,,,,,17,no,static_duration,Observed hold ~17s; observation only - NOT a standard target or ground truth
 Bird-Dog2.mp4,bird_dog,1,1,,,,no,fallback,No rep target; slow-hold pattern differs from v1; needs human review
 Prone-Y-T-W2.mp4,prone_ytw,0,,2,,,no,fallback,Candidate L2/R provisional from observation; NOT confirmed; camera side (v1 front)
@@ -30,18 +23,31 @@ Wall-Walk2.mp4,wall_walk_hold,0,0,,,,no,fallback,No rep target; multi-cycle inve
 glute-bridge.mp4,glute_bridge,3,3,3,3,,yes,exact_match,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi
 donkey-kick.mp4,donkey_kick,,2,,2,,yes,exact_match,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi
 lunge.mp4,lunge,3,3,3,3,,yes,exact_match,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL. Target 3-5 rep per sisi
+calf-raise.mp4,calf_raise,,2,,2,,yes,exact_match,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL; foot index rawan noise. Target 3-5 rep per sisi
+calf-pulses.mp4,calf_raise_single_leg,7,,11,,,yes,fallback,Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse
 calf-raise-hold.mp4,calf_raise_hold,,,,,30,yes,static_duration,Gerakan baru bagian bawah tubuh; band config PROVISIONAL. Target tahan 30 dtk
 leg-raise.mp4,leg_raise,2,,2,,,yes,exact_match,Kelengkapan 5 per grup; threshold PROVISIONAL (estimasi geometri). Target 3-5 rep
 single-leg-glute-bridge.mp4,single_leg_glute_bridge,0,1,,,,no,fallback,"Pinggul tidak pernah terangkat (sudut 75-87 derajat, puncak hanya 175 sesaat); video 5.2 dtk. Rekam ulang: bridge penuh 3-5 rep, pinggul naik sampai bahu-pinggul-lutut lurus, side view."
 reverse-lunge.mp4,reverse_lunge,,1,,1,,yes,exact_match,Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin lunge). Target 3-5 rep
 jump-squat.mp4,jump_squat,9,9,9,9,,yes,exact_match,Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin squat_standard). Target 3-5 rep
 seated-calf-raise.mp4,seated_calf_raise,3,,3,,,yes,exact_match,Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin calf_raise). Target 3-5 rep
+calf-raise-on-step.mp4,calf_raise_step,2,,4,,,yes,fallback,Pengganti calf_raise_pulse. Target 3-5 rep PENUH: turun sampai tumit di bawah bibir step
 wallsit-1.mp4,wall_sit,,,,,30,yes,static_duration,"Video kalibrasi wall sit 1/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk HOLD TERUKUR TERLALU PENDEK: wallsit-1 4.0 dtk, wallsit-2 8.7 dtk (target 30). Rekam ulang minimal 30 dtk; wallsit-2 juga terlalu tegak (lutut 105-112 derajat, ideal ~90)."
 wallsit-2.mp4,wall_sit,,,,,30,yes,static_duration,"Video kalibrasi wall sit 2/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk HOLD TERUKUR TERLALU PENDEK: wallsit-1 4.0 dtk, wallsit-2 8.7 dtk (target 30). Rekam ulang minimal 30 dtk; wallsit-2 juga terlalu tegak (lutut 105-112 derajat, ideal ~90)."
 single-leg-glute-bridge-2.mp4,single_leg_glute_bridge,,2,,2,,yes,exact_match,Video kalibrasi ulang (percobaan 2). Target 3-5 rep bridge penuh (pinggul naik sampai bahu-pinggul-lutut lurus)
-calf-raise.mp4,calf_raise,,2,,2,,yes,exact_match,Gerakan baru bagian bawah tubuh; threshold config PROVISIONAL; foot index rawan noise. Target 3-5 rep per sisi
 calf-raise-2.mp4,calf_raise,5,5,5,5,,yes,exact_match,Video 2 (download
-calf-pulses.mp4,calf_raise_single_leg,2,,11,,,yes,fallback,Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse
 calf-raise-single-leg-2.mp4,calf_raise_single_leg,,4,,4,,yes,exact_match,Video 2 (download; kaki angkat diam 126-140
-calf-raise-on-step.mp4,calf_raise_step,4,,4,,,yes,unstable,Pengganti calf_raise_pulse. Target 3-5 rep PENUH: turun sampai tumit di bawah bibir step
 calf-raise-step-2.mp4,calf_raise_step,6,6,6,6,,yes,exact_match,Video 2 (download; ROM 76-152
+bird-dog.mp4,bird_dog,0,0,,,,no,fallback,"Video baru hanya 1 siklus dan tidak kembali ke posisi awal (netral 100 -> ekstensi 172 -> turun -> video berakhir). State machine butuh siklus penuh. Rekam 2-3 siklus PENUH: naik, tahan, turun kembali ke netral, naik lagi."
+prone-ytw.mp4,prone_ytw,0,0,,,,no,fallback,"Video baru berisi transisi posisi Y-T-W lambat (165->90->50->88), bukan siklus naik-turun utuh. Rekam 2-3 siklus jelas: Y naik-turun, T naik-turun, W naik-turun, tempo terpisah."
+Close-Grip-Push-SnapYT.App.mp4,pushup_close_grip,3,,3,,,yes,unstable,Catatan: verifikasi margin threshold dari kurva
+close-grip-pushup.mp4,pushup_close_grip,3,,3,,,yes,exact_match,Video 2 (download
+Decline-Push-Ups-SnapYT.App.mp4,pushup_decline,5,,5,,,yes,exact_match,Rep ke-5 di tepi akhir video; terdeteksi pada smooth 3/5 tapi hilang di smooth 7. Wajib verifikasi visual
+decline-pushup.mp4,pushup_decline,,3,,3,,yes,exact_match,Video 3 (download
+Reverse-Snow-Angel-SnapYT.App.mp4,reverse_snow_angel,4,,4,,,yes,unstable,Validitas frame rendah; verifikasi visual wajib
+reverse-snow-angel2.mp4,reverse_snow_angel,10,,,,,no,fallback,Target reps left blank until human reviews plot/video; camera side (v1 front)
+Reverse-Snow-Angels.mp4,reverse_snow_angel,1,4,2,4,,yes,unstable,Video 3 (download; bimodal bahu ~10-20 <-> ~161-177; tracking L intermiten). Harap naik dari unstable.
+arm-circles.mp4,arm_circle,,3,,3,,yes,provisional,Video 2.6 dtk; threshold rendah (up=65/down=60); 3 rep hanya stabil di smooth 3; smooth 7 = 0. PROVISIONAL
+arm-circles2.mp4,arm_circle,2,3,4,4,,no,provisional,Candidate reps provisional (observed 4/4); NOT confirmed; front view same angle as v1
+arm-circles2_forward.mp4,arm_circle,2,2,3,2,,no,provisional,Candidate reps provisional (observed L3/R2); NOT confirmed; short clip 7.4s; front view
+arm-circles3.mp4,arm_circle,2,2,2,2,,yes,provisional,Video 3 (download

@@ -69,9 +69,15 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 | wall_sit | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | Video kalibrasi wall sit 1/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk |
 | wall_sit | static_duration | -/- | -/- | - | - | -/- | - |  | - | provisional-static | Video kalibrasi wall sit 2/2 (fase 2); band config PROVISIONAL. Target tahan 30 dtk |
 | single_leg_glute_bridge | exact_match | -/2 | -/2 | yes | 12.4 | 145.0/155.0 | 5.0 | 2 | 42.5 | B-provisional | Video kalibrasi ulang (percobaan 2). Target 3-5 rep bridge penuh (pinggul naik sampai bahu-pinggul-lutut lurus); status=exact_match; s3=L?/R2 s5=L?/R2 s7=L?/R2 |
-| calf_raise | fallback | -/- | 5/5 | - | - | 108.9/128.6 | - | 5 | 31.9 | C-provisional | Video 2 (download |
-| calf_raise_single_leg | fallback | -/- | -/4 | - | - | 100.0/120.0 | - | 4 | 34.1 | C-provisional | Video 2 (download; kaki angkat diam 126-140 |
-| calf_raise_step | fallback | -/- | 6/6 | - | - | 86.3/126.9 | - | 6 | 59.2 | C-provisional | Video 2 (download; ROM 76-152 |
+| calf_raise | exact_match | 5/5 | 5/5 | yes | 7.1 | 115.0/120.0 | 5.0 | 5 | 26.6 | B-provisional | Video 2 (download; status=exact_match; s3=L5/R5 s5=L5/R5 s7=L5/R5 |
+| calf_raise_single_leg | exact_match | -/4 | -/4 | yes | 2.9 | 100.0/120.0 | 5.0 | 4 | 34.1 | B-provisional | Video 2 (download; kaki angkat diam 126-140; status=exact_match; s3=L?/R4 s5=L?/R4 s7=L?/R4 |
+| calf_raise_step | exact_match | 6/6 | 6/6 | yes | 5.7 | 105.0/125.0 | 5.0 | 6 | 61.0 | C-provisional | Video 2 (download; ROM 76-152; status=exact_match; s3=L6/R6 s5=L6/R6 s7=L6/R6 |
+| bird_dog | fallback | -/- | -/- | - | - | 104.8/160.4 | - | 0 | - | C-provisional | Video 2 (download |
+| arm_circle | fallback | -/- | 2/2 | - | - | 38.5/140.5 | - | 2 | 147.1 | C-provisional | Video 3 (download |
+| prone_ytw | fallback | -/- | -/- | - | - | 34.3/106.2 | - | 0 | - | C-provisional | Video 3 (download |
+| pushup_close_grip | fallback | -/- | 3/- | - | - | 100.7/159.5 | - | 3 | 85.2 | C-provisional | Video 2 (download |
+| pushup_decline | fallback | -/- | -/3 | - | - | 83.5/140.9 | - | 3 | 79.3 | C-provisional | Video 3 (download |
+| reverse_snow_angel | fallback | -/- | 2/4 | - | - | 29.7/141.3 | - | 4 | 164.2 | C-provisional | Video 3 (download; bimodal bahu ~10-20 <-> ~161-177; tracking L intermiten). Harap naik dari unstable. |
 
 ## Kasus belum tervalidasi penuh
 ### Needs revalidation (video belum lengkap)
@@ -95,9 +101,12 @@ Dibuat otomatis oleh `calibrate_movements.py`.
 - `calf_raise_single_leg` - Video "dynamic single-leg calf raise standing" (11 angkat cepat). Kalibrasi: 120/100 h5/s3; Gerakan baru bagian bawah tubuh; pulse di puncak jinjit; threshold config PROVISIONAL (estimasi dari calf_raise). Target 3-5 pulse; status=fallback; s3=L13/R? s5=L7/R? s7=L0/R?
 - `single_leg_glute_bridge` - Kelengkapan 5 per grup; threshold PROVISIONAL (menyalin glute_bridge). Target 3-5 rep; Pinggul tidak pernah terangkat (sudut 75-87 derajat, puncak hanya 175 sesaat); video 5.2 dtk. Rekam ulang: bridge penuh 3-5 rep, pinggul naik sampai bahu-pinggul-lutut lurus, side view.
 - `calf_raise_step` - Pengganti calf_raise_pulse. Target 3-5 rep PENUH: turun sampai tumit di bawah bibir step; status=fallback; s3=L0/R? s5=L2/R? s7=L0/R?
-- `calf_raise` - Video 2 (download
-- `calf_raise_single_leg` - Video 2 (download; kaki angkat diam 126-140
-- `calf_raise_step` - Video 2 (download; ROM 76-152
+- `bird_dog` - Video 2 (download
+- `arm_circle` - Video 3 (download
+- `prone_ytw` - Video 3 (download
+- `pushup_close_grip` - Video 2 (download
+- `pushup_decline` - Video 3 (download
+- `reverse_snow_angel` - Video 3 (download; bimodal bahu ~10-20 <-> ~161-177; tracking L intermiten). Harap naik dari unstable.
 
 ### Provisional (video pendek / threshold rendah)
 - `arm_circle` - Updated video; shoulder-angle may still need trajectory metric; Video 2.6 dtk; threshold rendah (up=65/down=60); 3 rep hanya stabil di smooth 3; smooth 7 = 0. PROVISIONAL; status=provisional; s3=L?/R3 s5=L?/R3 s7=L?/R0

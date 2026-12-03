@@ -44,3 +44,9 @@ single-leg-glute-bridge-2.mp4,single_leg_glute_bridge,hip,hip,11,23,25,12,24,26,
 calf-raise-2.mp4,calf_raise,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Video 2 (download, verifikasi sudut 106-134 deg, 6 rep). Konfirmasi n=2 utk calf_raise.
 calf-raise-single-leg-2.mp4,calf_raise_single_leg,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Video 2 (download; kaki angkat diam 126-140, kaki kerja 94-123). Harap naik kelas dari s3-only.
 calf-raise-step-2.mp4,calf_raise_step,calf,ankle,25,27,31,26,28,32,side,side,dynamic,calibrate,,Video 2 (download; ROM 76-152, terlebar = profil step). Harap naik kelas dari unstable.
+bird-dog.mp4,bird_dog,back,hip,11,23,25,12,24,26,side,side,dynamic,calibrate,,Video 2 (download, verifikasi sudut: netral ~100 deg <-> ekstensi 161-175 deg). Harap keluar dari needs_revalidation.
+arm-circles3.mp4,arm_circle,shoulder,shoulder,23,11,13,24,12,14,front,front,dynamic,calibrate,,Video 3 (download, front view, putaran penuh 0-178 deg). Konfirmasi n=2.
+prone-ytw.mp4,prone_ytw,back,shoulder,23,11,13,24,12,14,front,front,dynamic,calibrate,,Video 3 (download, front view, siklus Y-T-W terbaca L 17-138 R 45-173). Konfirmasi n=2.
+close-grip-pushup.mp4,pushup_close_grip,arms,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,Video 2 (download, side view; sisi L valid 82-167, R gagal track). Harap naik dari unstable.
+decline-pushup.mp4,pushup_decline,chest,elbow,11,13,15,12,14,16,side,side,dynamic,calibrate,,Video 3 (download, side view 4.9s; sisi R valid 65-164, L gagal). Harap naik dari unstable.
+Reverse-Snow-Angels.mp4,reverse_snow_angel,back,shoulder,23,11,13,24,12,14,front,front,dynamic,calibrate,,Video 3 (download; bimodal bahu ~10-20 <-> ~161-177; tracking L intermiten). Harap naik dari unstable.

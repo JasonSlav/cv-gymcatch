@@ -6,6 +6,8 @@ Sudut yang dianalisis: sudut bahu (hip → shoulder → elbow). Kamera: depan.
 Status PROVISIONAL: video 2.6 detik (3 rep, sisi kanan); 3 rep hanya stabil
 di smooth 3 (smooth 7 = 0) dan threshold rendah (up=65/down=60). Belum siap
 produksi; terdaftar untuk riset.
+Fase B2 n=2: video-3 (5.1s, front, download) konfirmasi band sama — L2/R2
+match di smooth 5 (65/60), margin lebar 61.8°. Band tetap dipertahankan.
 """
 
 from __future__ import annotations
@@ -52,6 +54,8 @@ ARM_CIRCLE_CONFIG = MovementConfig(
     calibration_status="provisional",
     calibration_note=(
         "Fase A: exact 3 rep hanya di smooth 3 (smooth 7 = 0); video 2.6 dtk; "
-        "threshold rendah (up=65/down=60). PROVISIONAL, bukan produksi."
+        "threshold rendah (up=65/down=60). PROVISIONAL, bukan produksi. "
+        "Fase B2 n=2: video-3 konfirmasi band sama — L2/R2 exact di smooth "
+        "3/5/7 (65/60, margin 61.8°); video masih pendek (5.1s, ~2 putaran)."
     ),
 )
