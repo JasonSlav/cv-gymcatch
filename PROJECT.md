@@ -333,9 +333,10 @@ Landmark MediaPipe: 23 (L hip), 25 (L knee), 27 (L ankle)
   `calf_raise_single_leg` 120/100, `calf_raise_step` 130/100 — semuanya
   `exact_match`; single-leg naik dari pola s3-only ke smooth 5.
 - **Batch B (6 video download):** `pushup_close_grip` 155/105 dan
-  `pushup_decline` 135/90 naik ke `exact_match`. `bird_dog` &
-  `prone_ytw` gagal (0 rep; video tidak memuat siklus utuh) →
-  `needs_revalidation`; `arm_circle` tetap `provisional`;
+  `pushup_decline` 135/90 naik ke `exact_match`. `bird_dog` video baru
+  0 rep → tetap `needs_revalidation`; `prone_ytw` video baru 0 rep →
+  tetap `provisional` (video lama SnapYT `exact_match` 1/1, belum
+  dikonfirmasi ulang); `arm_circle` tetap `provisional`;
   `reverse_snow_angel` tetap `unstable`. Tidak dipaksakan.
 - **`calf_raise_pulse` (n=1):** video "Calf-Raise-Pulses" (13.07 dtk,
   download) target visual 30 beat; detektor 2D @15 fps h5/s3 mendeteksi
@@ -490,7 +491,7 @@ Ditampilkan sebagai panduan di UI (halaman Flask `index.html` & app.py legacy):
 | 2026-12-01 | Kalibrasi Fase B: +7 config bagian bawah tubuh (registry 33); 8 grup otot kini 3-5 latihan | Semua n=1 (provisional); `calf_raise_single_leg` sempat diganti pulse (video pertama gagal: separasi 7.4 deg, 0 rep) lalu dikembalikan - video "dynamic single-leg calf raise standing" valid (11 rep, 120/100 h5/s3, hanya stabil smooth 3); `wall_sit` video belum direkam (fase 2, 2-3 video, sudut 60-90 deg); sudut 2D tidak invariant terhadap perspektif. |
 | 2026-12-02 | Kalibrasi batch 2-3: 6 exact_match baru (leg_raise L2, reverse_lunge R1, jump_squat L9/R9 via FAST_MOVEMENTS, seated_calf_raise L3, single_leg_glute_bridge percobaan-2 R2, semua margin 12-20 deg) + calf_raise_step UNSTABLE (L4/4, 130/100, margin 5.7 deg) menggantikan calf_raise_pulse; registry tetap 39 | calf_raise_pulse dihapus (2 video pulse gagal: sudut 140-180 deg - bukan zona jinjit); wall_sit masih butuh rekaman ulang (hold 4.0/8.7 dtk vs 30); 11 exact_match + 1 unstable + 2 provisional. |
 | 2026-12-03 | Batch A (n=2, 3 video calf download): calf_raise 120/115, single_leg 120/100 s5, step 130/100 — semua exact_match | Video download diverifikasi via sudut; single-leg naik dari s3-only; step naik dari unstable. |
-| 2026-12-03 | Batch B (6 video download): close_grip 155/105 & decline 135/90 exact_match; 4 lainnya tetap non-exact | bird_dog & prone_ytw 0 rep (siklus tidak utuh) → needs_revalidation; arm_circle provisional; reverse_snow_angel unstable. Jujur, tidak dipaksakan. |
+| 2026-12-03 | Batch B (6 video download): close_grip 155/105 & decline 135/90 exact_match; 4 lainnya tetap non-exact | bird_dog 0 rep → needs_revalidation; prone_ytw 0 rep → tetap provisional (video lama SnapYT exact 1/1); arm_circle provisional; reverse_snow_angel unstable. Jujur, tidak dipaksakan. |
 | 2026-12-03 | Batch C: hapus wall_sit & calf_raise_hold, pulse kembali; registry 39→38, kartu 40→39, thigh 4 | Video hold/wall sit gagal target durasi; pulse n=1 target visual 30 beat, detektor 15 beat (fallback, bukan exact) — band 145/138 s3/h5. Calibrator full run otoritatif; report/labels usang dibersihkan. |
 
 ---
