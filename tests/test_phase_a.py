@@ -62,7 +62,7 @@ def _meta_token(client):
 # ---------------------------------------------------------------- 1. Chart.js
 def test_charts_use_hex_primary_not_oklch():
     src = STATIC_CHARTS.read_text(encoding="utf-8")
-    assert "#befd0e" in src
+    assert "#c0f827" in src
     assert "getComputedStyle" not in src
 
 

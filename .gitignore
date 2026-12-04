@@ -37,3 +37,10 @@ history.db
 
 # Environment (rahasia)
 .env
+
+# Referensi desain / backup (bukan bagian aplikasi)
+latest/
+old-design/
+
+# Cache test
+.pytest_cache/

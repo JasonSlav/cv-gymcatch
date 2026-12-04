@@ -24,28 +24,50 @@
 <body>
 <div class="page-shell" id="home">
     {% block header %}
-<header class="site-header container">
-        <a class="brand" href="{{ url_for('index') }}" aria-label="Koribantes home">
-            <span class="brand-symbol">
-                <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
-            </span>
-            <span class="brand-name">
-                Koribantes<span class="brand-subtitle">FITNESS MOTION SENSOR</span>
-            </span>
-        </a>
-        <nav class="desktop-nav" aria-label="Main navigation">
-            <a class="nav-link {{ 'active' if request.endpoint == 'index' }}" href="{{ url_for('index') }}" data-id="Home" data-en="Home">Home</a>
-            <a class="nav-link {{ 'active' if request.endpoint in ('history', 'result_detail') }}" href="{{ url_for('history') }}" data-id="Activity" data-en="Activity">Activity</a>
-            {% if current_user.is_authenticated %}
-            <a class="nav-link {{ 'active' if request.endpoint == 'profile' }}" href="{{ url_for('profile') }}" data-id="Profil" data-en="Profile">Profil</a>
-            {% else %}
-            <a class="nav-link {{ 'active' if request.endpoint in ('login', 'register', 'forgot_password', 'reset_password') }}" href="{{ url_for('login') }}" data-id="Masuk" data-en="Log In">Masuk</a>
-            {% endif %}
-            <div class="lang-wrap">
-                <button type="button" class="nav-link lang-btn active" data-lang="id" aria-pressed="true">ID</button>
-                <button type="button" class="nav-link lang-btn" data-lang="en" aria-pressed="false">EN</button>
-            </div>
-        </nav>
+<header class="site-header">
+        <div class="header-inner">
+            <a class="brand brand-logo" href="{{ url_for('index') }}" aria-label="Koribantes home">
+                <img src="{{ url_for('static', filename='logo-koribantes.svg') }}" alt="Koribantes">
+            </a>
+            <nav class="desktop-nav" aria-label="Main navigation">
+                <div class="nav-links">
+                    <a class="nav-link {{ 'active' if request.endpoint == 'index' }}" href="{{ url_for('index') }}" data-id="Home" data-en="Home">Home</a>
+                    <a class="nav-link {{ 'active' if request.endpoint in ('history', 'result_detail') }}" href="{{ url_for('history') }}" data-id="History" data-en="History">History</a>
+                    {% if current_user.is_authenticated %}
+                    <a class="nav-link {{ 'active' if request.endpoint == 'profile' }}" href="{{ url_for('profile') }}" data-id="Profil" data-en="Profile">Profil</a>
+                    {% endif %}
+                </div>
+                <div class="nav-account">
+                    {% if current_user.is_authenticated %}
+                    <div class="account-wrap" data-account>
+                        <button type="button" class="account-trigger" data-account-trigger
+                                aria-haspopup="true" aria-expanded="false" aria-controls="account-menu">
+                            <span class="account-name">{{ current_user.username }}</span>
+                            <span class="nav-avatar" aria-hidden="true">
+                                <svg viewBox="0 0 47 47" fill="none" aria-hidden="true"><path d="M11.46 33.49a22.6 22.6 0 0 1 5.58-3.01 18.8 18.8 0 0 1 6.46-1.1c2.25 0 4.4.36 6.46 1.1a22.6 22.6 0 0 1 5.58 3.01 15.8 15.8 0 0 0 2.67-4.55 15.4 15.4 0 0 0 .96-5.44c0-4.34-1.53-8.04-4.58-11.09-3.05-3.05-6.75-4.58-11.09-4.58-4.34 0-8.04 1.53-11.09 4.58-3.05 3.05-4.58 6.75-4.58 11.09 0 1.93.32 3.74.96 5.44a15.8 15.8 0 0 0 2.67 4.55Z" fill="currentColor"/></svg>
+                            </span>
+                        </button>
+                        <div class="account-menu" id="account-menu" data-account-menu hidden>
+                            <form method="post" action="{{ url_for('logout') }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="account-menu-item"
+                                        data-id="Keluar" data-en="Logout">Keluar</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <a class="nav-link {{ 'active' if request.endpoint in ('login', 'register', 'forgot_password', 'reset_password') }}" href="{{ url_for('login') }}" data-id="Masuk" data-en="Log In">Masuk</a>
+                    <a class="nav-avatar" href="{{ url_for('login') }}" aria-label="Masuk">
+                        <svg viewBox="0 0 47 47" fill="none" aria-hidden="true"><path d="M11.46 33.49a22.6 22.6 0 0 1 5.58-3.01 18.8 18.8 0 0 1 6.46-1.1c2.25 0 4.4.36 6.46 1.1a22.6 22.6 0 0 1 5.58 3.01 15.8 15.8 0 0 0 2.67-4.55 15.4 15.4 0 0 0 .96-5.44c0-4.34-1.53-8.04-4.58-11.09-3.05-3.05-6.75-4.58-11.09-4.58-4.34 0-8.04 1.53-11.09 4.58-3.05 3.05-4.58 6.75-4.58 11.09 0 1.93.32 3.74.96 5.44a15.8 15.8 0 0 0 2.67 4.55Z" fill="currentColor"/></svg>
+                    </a>
+                    {% endif %}
+                    <div class="lang-wrap">
+                        <button type="button" class="nav-link lang-btn active" data-lang="id" aria-pressed="true">ID</button>
+                        <button type="button" class="nav-link lang-btn" data-lang="en" aria-pressed="false">EN</button>
+                    </div>
+                </div>
+            </nav>
+        </div>
     </header>
 {% endblock header %}
 
@@ -66,16 +88,11 @@
     <footer class="site-footer">
         <div class="footer-main container">
             <div class="footer-brand">
-                <a class="brand" href="{{ url_for('index') }}" aria-label="Koribantes home">
-                    <span class="brand-symbol">
-                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg>
-                    </span>
-                    <span class="brand-name">
-                        Koribantes<span class="brand-subtitle">FITNESS MOTION SENSOR</span>
-                    </span>
+                <a class="brand brand-logo" href="{{ url_for('index') }}" aria-label="Koribantes home">
+                    <img src="{{ url_for('static', filename='logo-koribantes.svg') }}" alt="Koribantes">
                 </a>
                 <p data-id="Dikembangkan oleh Dr. Surya Adi Saputra, S.Pd., M.Pd., AIFO. Pendekatan inovatif untuk memahami dan meningkatkan gerakan tubuh melalui teknologi kamera."
-                   data-en="Developed by Dr. Surya Adi Saputra, S.Pd., M.Pd., AIFO. An innovative approach to understanding and improving body movement through camera-based technology.">Dikembangkan oleh Dr. Surya Adi Saputra, S.Pd., M.Pd., AIFO. Pendekatan inovatif untuk memahami dan meningkatkan gerakan tubuh melalui teknologi kamera.</p>
+                   data-en="Developed by Dr. Surya Adi Saputra, S.Pd., M.Pd., AIFO. To support movement evaluation and performance improvement through innovative technology.">Dikembangkan oleh Dr. Surya Adi Saputra, S.Pd., M.Pd., AIFO. Pendekatan inovatif untuk memahami dan meningkatkan gerakan tubuh melalui teknologi kamera.</p>
             </div>
             <div class="footer-resources">
                 <h3 data-id="Sumber Daya" data-en="Resources">Sumber Daya</h3>
@@ -127,7 +144,6 @@
                 dropInvalid: "Format file tidak didukung (hanya .mp4/.mov)",
                 noMovement: "Pilih gerakan terlebih dahulu.",
                 noJobId: "ID hasil tidak ditemukan di respons server.",
-                readyPreview: " Siap dipratinjau",
                 deleteTitle: "Hapus aktivitas?",
                 deleteBody: 'Hapus "{name}"? Tindakan ini tidak bisa dibatalkan.',
                 deleteOk: "Hapus",
@@ -135,12 +151,10 @@
                 renameSave: "Simpan",
                 selected: "Terpilih",
                 select: "Pilih",
-                seeFiles: "Lihat File",
-                changeVideo: "Ganti video",
-                analyzingCta: "Analisis Pose",
+                seeFiles: "Pilih file",
                 noExercises: "Belum ada gerakan tersedia.",
                 variationsSub: "Pilih variasi gerakanmu.",
-                confirm: "Konfirmasi pilihan",
+                confirm: "Konfirmasi Pilihan",
                 cancel: "Batal",
                 selectedEmpty: "\u00a0",
                 err_no_video: "Tidak ada video yang diunggah.",
@@ -156,7 +170,6 @@
                 dropInvalid: "Unsupported file type (.mp4/.mov only)",
                 noMovement: "Choose a movement first.",
                 noJobId: "Result ID not found in server response.",
-                readyPreview: " · Ready to preview",
                 deleteTitle: "Delete activity?",
                 deleteBody: 'Delete "{name}"? This cannot be undone.',
                 deleteOk: "Delete",
@@ -164,12 +177,10 @@
                 renameSave: "Save",
                 selected: "Selected",
                 select: "Select",
-                seeFiles: "See Files",
-                changeVideo: "Change video",
-                analyzingCta: "Analyze Pose",
+                seeFiles: "Select files",
                 noExercises: "No movements available yet.",
                 variationsSub: "Choose your movement variations.",
-                confirm: "Confirm selection",
+                confirm: "Confirm Selection",
                 cancel: "Cancel",
                 selectedEmpty: "\u00a0",
                 err_no_video: "No video was uploaded.",

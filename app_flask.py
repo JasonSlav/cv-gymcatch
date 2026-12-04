@@ -955,49 +955,49 @@ _MOVEMENT_GROUPS_UI = [
         "id": "chest",
         "image": "anatomy-chest.png",
         "name": "Chest Muscles",
-        "description": "Build upper-body strength and control.",
+        "description": "Optimize your chest muscles",
     },
     {
         "id": "back",
         "image": "anatomy-back.png",
         "name": "Back Muscles",
-        "description": "Improve posture and spinal stability.",
+        "description": "Optimize your back muscles",
     },
     {
         "id": "shoulders",
         "image": "anatomy-shoulders.png",
         "name": "Shoulders Muscles",
-        "description": "Strengthen your shoulder mobility.",
+        "description": "Optimize your shoulders muscles",
     },
     {
         "id": "arms",
         "image": "anatomy-arms.png",
         "name": "Arm Muscles",
-        "description": "Develop strength in every lift.",
+        "description": "Optimize your arm muscles",
     },
     {
         "id": "abdominal",
         "image": "anatomy-abdominal.png",
         "name": "Abdominal Muscles",
-        "description": "Find balance with a stronger core.",
+        "description": "Optimize your abdominal muscles",
     },
     {
         "id": "hip",
         "image": "anatomy-hip.png",
         "name": "Hip Muscles",
-        "description": "Build a stable and powerful foundation.",
+        "description": "Optimize your hips muscles",
     },
     {
         "id": "thigh",
         "image": "anatomy-thigh.png",
         "name": "Thigh Muscles",
-        "description": "Power your movement from the ground up.",
+        "description": "Optimize your thigh muscles",
     },
     {
         "id": "calf",
         "image": "anatomy-calf.png",
         "name": "Calf Muscles",
-        "description": "Improve lower-leg strength and balance.",
+        "description": "Optimize your calves muscles",
     },
 ]
 
@@ -1112,7 +1112,7 @@ def history():
         angle_csv = find_angle_csv(folder)
         csv_file = angle_csv.name if angle_csv else None
         movement_label = _movement_label(r["movement_type"])
-        angle_map[r["job_id"]] = _mini_angle_series(folder)
+        angle_map[r["job_id"]] = _chart_angle_series(folder)
 
         # Format timestamp: ISO → datetime → strftime (ID & EN).
         try:
@@ -1172,6 +1172,7 @@ def _read_angle_series(folder: Path):
 
 
 _MINI_CHART_MAX_POINTS = 40
+_CHART_MAX_POINTS = 120
 
 
 def _downsample(values: list, max_points: int = _MINI_CHART_MAX_POINTS) -> list:
@@ -1204,6 +1205,20 @@ def _mini_angle_series(folder: Path):
     if not series:
         return None
     return _downsample([round(float(v), 1) for v in series])
+
+
+def _chart_angle_series(folder: Path):
+    """Seri dua sisi (kiri/kanan) untuk chart kartu history."""
+    data = _read_angle_series(folder)
+    if data is None:
+        return None
+    left = _downsample(data["left"], _CHART_MAX_POINTS)
+    right = _downsample(data["right"], _CHART_MAX_POINTS)
+    return {
+        "mode": data["mode"],
+        "left": [round(float(v), 1) if v is not None else None for v in left],
+        "right": [round(float(v), 1) if v is not None else None for v in right],
+    }
 
 
 @app.route("/result/<job_id>")

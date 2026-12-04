@@ -11,13 +11,20 @@
     <p style="font-size: 12px; color: #666;"><span data-id="Dicetak pada:" data-en="Printed on:">Dicetak pada:</span> <span id="print-date"></span></p>
 </div>
 
-<div class="page-wrap">
-    <div class="activity-head">
-        <h1><span data-id="Detail" data-en="Analysis">Detail</span> <span data-id="Analisis" data-en="Detail">Analisis</span></h1>
+<header class="activity-hero">
+    <div class="container">
+        <h1 class="activity-title"
+            data-id="Detail Analisis"
+            data-en="Analysis Detail">Detail Analisis</h1>
+        <p class="activity-sub"
+           data-id="Optimalkan setiap gerakan dengan panduan yang tepat untuk memperbaiki bentuk tubuhmu, meningkatkan efektivitas latihan, dan meraih hasil terbaik."
+           data-en="Optimize every movement with proper guidance to improve your form, maximize workout effectiveness, and achieve the best results.">Optimalkan setiap gerakan dengan panduan yang tepat untuk memperbaiki bentuk tubuhmu, meningkatkan efektivitas latihan, dan meraih hasil terbaik.</p>
     </div>
+</header>
 
+<div class="page-wrap detail-page">
     <div class="detail-grid">
-        <div class="gc-card">
+        <div class="gc-card video-card">
             <span class="panel-pill" data-id="Video Dianalisis" data-en="Analyzed Video">Video Dianalisis</span>
             {% if files.get('video') %}
                 <video controls src="/output/{{ row.job_id }}/{{ files['video'] }}" class="detail-video"></video>
@@ -27,28 +34,34 @@
             {% else %}
                 <p class="chart-empty" data-id="Video tidak tersedia" data-en="Video not available">Video tidak tersedia</p>
             {% endif %}
-            <p class="video-name">{{ row.video_name }}</p>
-            <div class="video-meta-row">
-                <span class="activity-mtype m-movement-badge" data-mtype="{{ row.movement_type or '' }}">{{ movement_label }}</span>
-                <span class="video-date" data-id="{{ timestamp_label }}" data-en="{{ timestamp_label_en }}">{{ timestamp_label }}</span>
+            <div class="video-meta">
+                <p class="video-name">{{ row.video_name }}</p>
+                <div class="video-meta-row">
+                    <span class="activity-mtype m-movement-badge" data-mtype="{{ row.movement_type or '' }}">{{ movement_label }}</span>
+                    <span class="video-date" data-id="{{ timestamp_label }}" data-en="{{ timestamp_label_en }}">{{ timestamp_label }}</span>
+                </div>
             </div>
         </div>
 
         <div class="detail-right">
             {% if unscored %}
-            <div class="gc-card">
-                <span class="panel-pill" data-id="Penilaian" data-en="Assessment">Penilaian</span>
-                <div class="video-meta-row">
-                    <span class="score-tag" data-id="Tidak dinilai" data-en="Not scored">Tidak dinilai</span>
+            <div class="gc-card score-panel">
+                <div class="score-panel-head">
+                    <span class="panel-pill" data-id="Penilaian" data-en="Assessment">Penilaian</span>
+                    <div class="score-main">
+                        <span class="score-tag" data-id="Tidak dinilai" data-en="Not scored">Tidak dinilai</span>
+                    </div>
                 </div>
                 <p class="score-note" data-id="Metrik ini dilaporkan tanpa skor numerik." data-en="This metric is reported without a numeric score.">Metrik ini dilaporkan tanpa skor numerik.</p>
             </div>
             {% else %}
-            <div class="gc-card">
-                <span class="panel-pill" data-id="Skor Kualitas" data-en="Quality Score">Skor Kualitas</span>
-                <div class="video-meta-row" style="align-items: flex-start;">
-                    <span class="score-tag score-tag-{{ cls }}" data-id="{{ row.score_label or '' }}" data-en="{{ score_label_en }}">{{ row.score_label or '' }}</span>
-                    <span class="score-big score-{{ cls }}">{{ '%.1f'|format(score_val) }}%{% if cls == 'bad' %} <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 16-9 5-9-5"/><path d="m3 8 9-5 9 5"/><path d="M12 22V3"/></svg>{% endif %}</span>
+            <div class="gc-card score-panel">
+                <div class="score-panel-head">
+                    <span class="panel-pill" data-id="Skor Kualitas" data-en="Quality Score">Skor Kualitas</span>
+                    <div class="score-main">
+                        <span class="score-big score-{{ cls }}">{{ '%.1f'|format(score_val) }}%{% if cls == 'bad' %} <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 16-9 5-9-5"/><path d="m3 8 9-5 9 5"/><path d="M12 22V3"/></svg>{% endif %}</span>
+                        <span class="score-tag score-tag-{{ cls }}" data-id="{{ row.score_label or '' }}" data-en="{{ score_label_en }}">{{ row.score_label or '' }}</span>
+                    </div>
                 </div>
                 <div class="score-bar">
                     <span class="score-bar-fill fill-{{ cls }}" style="width: {{ '%.1f'|format(score_val if score_val <= 100 else 100) }}%;"></span>
@@ -136,7 +149,7 @@
         </div>
     </div>
 
-    <div class="gc-card" style="max-width: 900px; margin: 14px auto 0;">
+    <div class="gc-card detail-block">
         <span class="panel-pill" data-id="Feedback" data-en="Feedback">Feedback</span>
         <ul class="feedback-box">
             {% for f in feedbacks %}
@@ -153,14 +166,14 @@
     </div>
 
     {% if angle_data %}
-    <div class="gc-card" style="max-width: 900px; margin: 14px auto 0;">
+    <div class="gc-card detail-block">
         <span class="panel-pill" data-id="Grafik Sudut" data-en="Angle Graph">Grafik Sudut</span>
-        <div class="chart-wrap"><canvas id="angleChart"></canvas></div>
+        <div class="chart-wrap detail-chart"><canvas id="angleChart"></canvas></div>
     </div>
     {% elif files.get('plot') %}
-    <div class="gc-card" style="max-width: 900px; margin: 14px auto 0;">
+    <div class="gc-card detail-block">
         <span class="panel-pill" data-id="Grafik Sudut" data-en="Angle Graph">Grafik Sudut</span>
-        <img class="detail-video" src="/output/{{ row.job_id }}/{{ files['plot'] }}" alt="Plot sudut sendi">
+        <img class="plot-img" src="/output/{{ row.job_id }}/{{ files['plot'] }}" alt="Plot sudut sendi">
     </div>
     {% endif %}
 
@@ -176,9 +189,9 @@
         <button type="button" id="btn-print" class="btn btn-fitness btn-sm" onclick="window.print()" data-id="Cetak / Simpan PDF" data-en="Print / Save PDF">Cetak / Simpan PDF</button>
     </div>
 
-    <div class="detail-actions">
+    <div class="back-row">
         <a class="btn btn-selected btn-sm" href="/" data-id="Analisis Video Baru" data-en="New Analysis">Analisis Video Baru</a>
-        <a class="btn btn-fitness btn-sm" href="{{ url_for('history') }}" data-id="Kembali ke Riwayat" data-en="Back to Activity">Kembali ke Riwayat</a>
+        <a class="btn btn-fitness btn-sm" href="{{ url_for('history') }}" data-id="Kembali ke History" data-en="Back to History">Kembali ke History</a>
     </div>
 </div>
 

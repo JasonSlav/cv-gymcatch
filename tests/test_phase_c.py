@@ -164,11 +164,12 @@ def test_activity_card_not_focusable_name_is_link(tmp_path, monkeypatch):
     assert '<a class="activity-name" href="/result/req_000000000001">' in body
 
 
-def test_no_card_keydown_handlers_in_sitejs():
+def test_no_card_click_or_keydown_handlers_in_sitejs():
     js = _read(STATIC / "js" / "site.js")
     assert "movement-card" in js
-    # Handler keydown kartu dihapus; navigasi keyboard via tombol/tautan.
-    assert ".movement-card').forEach(card" in js
+    # Klik kartu otot dihapus; hanya tombol Pilih yang membuka modal.
+    assert "document.querySelectorAll('.movement-card')" not in js
+    assert ".movement-card').forEach(card" not in js
     assert "activity-card[data-href]" in js
     assert "card.addEventListener('keydown'" not in js
 
@@ -199,8 +200,6 @@ def test_sitejs_clears_pending_flag():
 def test_aria_labels_translatable():
     base = _read(TEMPLATES / "base.html")
     assert 'data-aria-id="Tutup"' in base
-    home = _read(TEMPLATES / "home.html")
-    assert 'data-aria-id="Hapus video"' in home
     activity = _read(TEMPLATES / "activity.html")
     assert 'data-aria-id="Ganti nama"' in activity
     assert 'data-aria-id="Hapus"' in activity

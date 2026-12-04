@@ -92,7 +92,10 @@ def test_home_renders_reference_layout():
     slugs = {ex["slug"] for g in rendered for ex in g["exercises"]}
     assert slugs == set(_MOVEMENTS)
 
-    assert "/static/hero-portrait.png" in body
+    assert "/static/hero-section-photo.png" in body
+    assert "/static/about-section-photo.png" in body
+    assert "/static/our-team-photo.png" in body
+    assert "/static/logo-koribantes.svg" in body
     assert "FITNESS" in body and "EDUCATION EXPERT" in body
     assert "about-photo" in body
     assert "team-grid" in body

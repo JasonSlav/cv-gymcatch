@@ -93,9 +93,45 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  /* ===== Account menu ===== */
+  const accountWrap = document.querySelector('[data-account]');
+  const accountTrigger = accountWrap
+    ? accountWrap.querySelector('[data-account-trigger]') : null;
+  const accountMenu = accountWrap
+    ? accountWrap.querySelector('[data-account-menu]') : null;
+
+  function setAccountMenu(open) {
+    if (!accountWrap || !accountTrigger || !accountMenu) return;
+    accountMenu.hidden = !open;
+    accountTrigger.setAttribute('aria-expanded', String(open));
+    accountWrap.classList.toggle('is-open', open);
+  }
+
+  if (accountWrap && accountTrigger && accountMenu) {
+    accountTrigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setAccountMenu(accountMenu.hidden);
+    });
+    document.addEventListener('click', (e) => {
+      if (!accountMenu.hidden && !accountWrap.contains(e.target)) {
+        setAccountMenu(false);
+      }
+    });
+    document.addEventListener('focusin', (e) => {
+      if (!accountMenu.hidden && !accountWrap.contains(e.target)) {
+        setAccountMenu(false);
+      }
+    });
+  }
+
   /* Escape menutup modal aktif; Tab/Shift+Tab dipagari di dalam modal. */
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
+      if (accountMenu && !accountMenu.hidden) {
+        setAccountMenu(false);
+        if (accountTrigger) accountTrigger.focus();
+        return;
+      }
       if (activeModal) {
         e.preventDefault();
         closeModal(activeModal);
@@ -177,9 +213,12 @@ document.addEventListener('DOMContentLoaded', () => {
   if (viewport && typeof EmblaCarousel !== 'undefined') {
     emblaApi = EmblaCarousel(viewport, {
       align: 'start',
-      slidesToScroll: 3,
+      slidesToScroll: 4,
       containScroll: 'trimSnaps',
-      breakpoints: { '(max-width: 700px)': { slidesToScroll: 1 } }
+      breakpoints: {
+        '(max-width: 1050px)': { slidesToScroll: 3 },
+        '(max-width: 700px)': { slidesToScroll: 1 }
+      }
     });
     const pagination = document.querySelector('[data-carousel-pagination]');
     if (pagination) {
@@ -215,15 +254,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const exerciseList = document.querySelector('[data-exercise-list]');
   const confirmBtn = document.querySelector('[data-variation-confirm]');
   let activeGroup = null;
-  let draft = [];
-
-  function exerciseIllustrationSvg(horizontal, label) {
-    const ground = '<path d="M5 58h90" stroke="var(--muted-foreground)" stroke-width="1"/>';
-    const body = horizontal
-      ? '<circle cx="22" cy="22" r="6"/><path d="m29 27 32 12 23 13M34 29l-6 26m30-17-8 16"/>'
-      : '<circle cx="51" cy="11" r="6"/><path d="M51 18v21m0-14-18 9-8-14m26 5 18 9 8-14M51 39 38 57m13-18 13 18"/><path d="M20 16h10m42 0h10"/>';
-    return `<svg viewBox="0 0 100 65" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="${label} illustration">${ground}${body}</svg>`;
-  }
+  let draft = '';
 
   function renderExerciseList() {
     if (!exerciseList || !activeGroup) return;
@@ -237,29 +268,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     activeGroup.exercises.forEach(ex => {
       const label = currentLang === 'en' ? ex.name_en : ex.name_id;
-      const chosen = draft.includes(ex.slug);
+      const chosen = draft === ex.slug;
       const item = document.createElement('div');
-      item.className = 'exercise-item' + (chosen ? ' chosen' : '');
+      item.className = 'exercise-item';
       item.innerHTML = `
-        <div class="exercise-thumbnail">${exerciseIllustrationSvg(ex.horizontal, label)}</div>
-        <h3></h3>
-        <button type="button" class="btn ${chosen ? 'btn-selected' : 'btn-fitness'} btn-sm" aria-pressed="${chosen}"></button>`;
-      item.querySelector('h3').textContent = label;
+        <p class="exercise-name"></p>
+        <button type="button" class="exercise-select" aria-pressed="${chosen}"></button>`;
+      item.querySelector('.exercise-name').textContent = label;
       const btn = item.querySelector('button');
-      btn.innerHTML = (chosen
-        ? '<svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg> '
-        : '') + (chosen ? T[currentLang].selected : T[currentLang].select);
-      const toggle = () => {
-        draft = draft.includes(ex.slug)
-          ? draft.filter(s => s !== ex.slug)
-          : [...draft, ex.slug];
+      btn.textContent = chosen ? T[currentLang].selected : T[currentLang].select;
+      btn.classList.toggle('is-selected', chosen);
+      const select = () => {
+        draft = ex.slug;
         renderExerciseList();
       };
-      // Baris bisa diklik dengan mouse; elemen interaktif hanya tombol
-      // (menghindari nested interactive element untuk keyboard/a11y).
       btn.setAttribute('aria-label', label);
-      btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
-      item.addEventListener('click', toggle);
+      btn.addEventListener('click', (e) => { e.stopPropagation(); select(); });
+      item.addEventListener('click', select);
       exerciseList.appendChild(item);
     });
   }
@@ -267,45 +292,27 @@ document.addEventListener('DOMContentLoaded', () => {
   function openVariation(groupId) {
     activeGroup = groups.find(g => g.id === groupId);
     if (!activeGroup) return;
-    draft = [...(selections[activeGroup.id] || [])];
+    draft = (selections[activeGroup.id] || [])[0] || '';
     variationTitle.textContent = activeGroup.name;
     variationSub.textContent = T[currentLang].variationsSub;
     const confirmLabel = document.querySelector('[data-confirm-label]');
     if (confirmLabel) confirmLabel.textContent = T[currentLang].confirm;
-    const cancelBtn = document.querySelector('[data-variation-close].btn');
+    const cancelBtn = document.querySelector('#variation-dialog .variation-cancel');
     if (cancelBtn) cancelBtn.textContent = T[currentLang].cancel;
     renderExerciseList();
     openModal(variationModal);
   }
 
   document.querySelectorAll('[data-select-group]').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openVariation(btn.dataset.selectGroup);
-    });
-  });
-
-  // Seluruh kartu dapat diklik (mouse); jalur keyboard adalah tombol
-  // "Pilih" di dalam kartu — menghindari elemen interaktif bersarang.
-  document.querySelectorAll('.movement-card').forEach(card => {
-    let downX = null;
-    let downY = null;
-    card.addEventListener('pointerdown', (e) => {
-      downX = e.clientX;
-      downY = e.clientY;
-    });
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('[data-select-group]')) return;
-      if (downX !== null && Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
-      openVariation(card.dataset.group);
-    });
+    btn.addEventListener('click', () => openVariation(btn.dataset.selectGroup));
   });
   document.querySelectorAll('[data-variation-close]').forEach(el => {
     el.addEventListener('click', () => closeModal(variationModal));
   });
   if (confirmBtn) {
     confirmBtn.addEventListener('click', () => {
-      if (activeGroup) selections[activeGroup.id] = [...draft];
+      if (!activeGroup || !draft) return;
+      selections[activeGroup.id] = [draft];
       closeModal(variationModal);
       refreshDynamicText();
     });
@@ -316,11 +323,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const dropZone = document.getElementById('dropZone');
   const fileNameEl = document.querySelector('[data-file-name]');
   const fileMetaEl = document.querySelector('[data-file-meta]');
-  const uploadIcon = document.querySelector('[data-upload-icon]');
   const uploadPreview = document.querySelector('[data-upload-preview]');
+  const previewContainer = document.getElementById('preview-container');
+  const recordingLayout = document.querySelector('.recording-layout');
   const uploadError = document.getElementById('upload-error');
   const btnSelect = document.getElementById('btnSelect');
-  const btnRemoveVideo = document.getElementById('btnRemoveVideo');
+  const btnConfirmAnalyze = document.getElementById('btn-confirm-analyze');
+  const btnCancelPreview = document.getElementById('btn-cancel-preview');
   const progressWrapper = document.getElementById('progress-wrapper');
   const progressText = document.getElementById('progress-text');
   const progressFill = document.getElementById('progress-fill');
@@ -330,18 +339,13 @@ document.addEventListener('DOMContentLoaded', () => {
   let previewUrl = null;
 
   function refreshUploadTexts() {
-    if (!fileNameEl) return;
-    if (selectedFile) {
-      fileNameEl.textContent = selectedFile.name;
-      fileMetaEl.textContent = (selectedFile.size / 1024 / 1024).toFixed(1) + ' MB' + T[currentLang].readyPreview;
-      btnSelect.textContent = T[currentLang].changeVideo;
-    } else {
+    if (fileNameEl) {
       fileNameEl.textContent = fileNameEl.getAttribute('data-' + currentLang) || fileNameEl.getAttribute('data-id');
-      fileMetaEl.textContent = fileMetaEl.getAttribute('data-' + currentLang) || fileMetaEl.getAttribute('data-id');
-      btnSelect.textContent = T[currentLang].seeFiles;
     }
-    const analyzeBtn = document.getElementById('btn-analyze-dropzone');
-    if (analyzeBtn) analyzeBtn.textContent = T[currentLang].analyzingCta;
+    if (fileMetaEl) {
+      fileMetaEl.textContent = fileMetaEl.getAttribute('data-' + currentLang) || fileMetaEl.getAttribute('data-id');
+    }
+    if (btnSelect) btnSelect.textContent = T[currentLang].seeFiles;
   }
 
   function showUploadError(msg) {
@@ -362,18 +366,20 @@ document.addEventListener('DOMContentLoaded', () => {
     selectedFile = next;
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = URL.createObjectURL(next);
-    if (uploadPreview) { uploadPreview.src = previewUrl; uploadPreview.hidden = false; }
-    if (uploadIcon) uploadIcon.hidden = true;
-    if (btnRemoveVideo) btnRemoveVideo.hidden = false;
+    if (uploadPreview) uploadPreview.src = previewUrl;
+    if (dropZone) dropZone.hidden = true;
+    if (previewContainer) previewContainer.hidden = false;
+    if (recordingLayout) recordingLayout.classList.add('is-previewing');
     refreshUploadTexts();
   }
 
   function clearFile() {
     if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
     selectedFile = null;
-    if (uploadPreview) { uploadPreview.src = ''; uploadPreview.hidden = true; }
-    if (uploadIcon) uploadIcon.hidden = false;
-    if (btnRemoveVideo) btnRemoveVideo.hidden = true;
+    if (uploadPreview) uploadPreview.src = '';
+    if (dropZone) dropZone.hidden = false;
+    if (previewContainer) previewContainer.hidden = true;
+    if (recordingLayout) recordingLayout.classList.remove('is-previewing');
     if (videoInput) videoInput.value = '';
     showUploadError('');
     refreshUploadTexts();
@@ -455,18 +461,23 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnSelect && videoInput) {
     btnSelect.addEventListener('click', () => videoInput.click());
   }
-  if (btnRemoveVideo) btnRemoveVideo.addEventListener('click', clearFile);
+  if (btnConfirmAnalyze) {
+    btnConfirmAnalyze.addEventListener('click', () => {
+      if (!selectedFile) return;
+      if (!movementInput || !movementInput.value) {
+        showUploadError(T[currentLang].noMovement);
+        return;
+      }
+      const file = selectedFile;
+      clearFile();
+      analyzeFile(file);
+    });
+  }
+  if (btnCancelPreview) btnCancelPreview.addEventListener('click', clearFile);
   if (videoInput) {
     videoInput.addEventListener('change', (e) => {
       chooseFile(e.target.files && e.target.files[0]);
       e.target.value = '';
-    });
-  }
-  const analyzeBtn = document.getElementById('btn-analyze-dropzone');
-  if (analyzeBtn) {
-    analyzeBtn.addEventListener('click', () => {
-      if (selectedFile) analyzeFile(selectedFile);
-      else if (videoInput) videoInput.click();
     });
   }
 

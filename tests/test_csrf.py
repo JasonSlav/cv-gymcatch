@@ -89,7 +89,8 @@ def test_authenticated_forms_include_csrf_token(tmp_path, monkeypatch):
     client = _make_client(tmp_path, monkeypatch)
 
     profile = client.get("/profile").get_data(as_text=True)
-    assert profile.count('name="csrf_token"') == 2
+    assert profile.count('name="csrf_token"') == 3
+    assert profile.count('action="/logout"') >= 1
 
     history = client.get("/history").get_data(as_text=True)
     assert 'name="csrf-token"' in history

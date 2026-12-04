@@ -66,13 +66,28 @@ def test_history_list_has_mini_chart_payload(tmp_path, monkeypatch):
     assert response.status_code == 200
     body = response.get_data(as_text=True)
 
-    assert 'class="rep-chart"' in body
-    assert "data-angles=" in body
-    assert "[170.5, 160.5]" in body
+    assert 'class="activity-hero"' in body
+    assert 'class="activity-title"' in body
+    assert 'class="activity-search"' in body
+    assert 'class="page-wrap activity-page"' in body
+    assert ">History<" in body
+    assert 'class="activity-left"' in body
+    assert 'class="score-block"' in body
+    assert 'class="mini-metrics"' in body
+    assert 'class="activity-card-head"' in body
+    assert 'class="chart-box"' in body
+    assert 'class="activity-chart"' in body
+    assert "data-series=" in body
+    assert '"mode": "both"' in body
+    assert '"left"' in body
+    assert '"right"' in body
+    assert "170.0" in body
+    assert "160.0" in body
+    assert 'class="activity-top"' not in body
+    assert 'class="activity-main"' not in body
 
     # Chart detail (script id="angle-data") hanya ada di halaman detail.
     assert 'id="angle-data"' not in body
-    assert "activity-chart" not in body
 
 
 def test_mini_angle_series_downsamples():
@@ -90,6 +105,25 @@ def test_mini_angle_series_downsamples():
     assert series[-1] == 189.5
 
 
+def test_chart_angle_series_preserves_sides_and_downsamples():
+    folder = Path(tempfile.mkdtemp(prefix="gymcatch-chart-"))
+    csv_path = folder / "joint_angle.csv"
+    csv_path.write_text(
+        "frame,left_knee_angle_deg,right_knee_angle_deg,left_valid,right_valid\n"
+        + "".join(f"{i},{90.0 + i},{91.0 + i},1,1\n" for i in range(200)),
+        encoding="utf-8",
+    )
+    series = app_flask._chart_angle_series(folder)
+    assert series is not None
+    assert series["mode"] == "both"
+    assert len(series["left"]) == app_flask._CHART_MAX_POINTS
+    assert len(series["right"]) == app_flask._CHART_MAX_POINTS
+    assert series["left"][0] == 90.0
+    assert series["right"][0] == 91.0
+    assert series["left"][-1] == 289.0
+    assert series["right"][-1] == 290.0
+
+
 def test_detail_keeps_full_angle_chart(tmp_path, monkeypatch):
     client, output_dir = _prepare(tmp_path, monkeypatch)
     csv_path = output_dir / "req_000000000001" / "joint_angle.csv"
@@ -104,6 +138,13 @@ def test_detail_keeps_full_angle_chart(tmp_path, monkeypatch):
     assert response.status_code == 200
     body = response.get_data(as_text=True)
 
+    assert 'class="activity-hero"' in body
+    assert 'class="activity-title"' in body
+    assert 'class="detail-grid"' in body
+    assert "video-card" in body
+    assert "score-panel" in body
+    assert 'class="detail-metrics"' in body
+    assert 'class="back-row"' in body
     assert 'id="angleChart"' in body
     assert '"left"' in body
     assert '"mode"' in body

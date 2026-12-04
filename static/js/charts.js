@@ -3,48 +3,23 @@ document.addEventListener('DOMContentLoaded', () => {
     ? localStorage.getItem('gc-lang') : 'id';
   // Chart.js 4.4 memakai parser warna internal yang tidak mengenal oklch().
   // Gunakan HEX sRGB dari --primary agar garis grafik selalu valid.
-  const PRIMARY = '#befd0e';
+  const PRIMARY = '#c0f827';
   const PRIMARY_FILL = 'rgba(190, 253, 14, 0.14)';
-  const PRIMARY_FILL_LIGHT = 'rgba(190, 253, 14, 0.12)';
+  const RIGHT = '#FF4081';
+  const RIGHT_FILL = 'rgba(255, 64, 129, 0.14)';
 
-  /* Mini chart per activity card (referensi overhaul) */
-  document.querySelectorAll('.rep-chart').forEach(canvas => {
-    let angles;
-    try { angles = JSON.parse(canvas.dataset.angles || 'null'); } catch (_) { angles = null; }
-    if (!Array.isArray(angles) || !angles.length) return;
-    new Chart(canvas, {
-      type: 'line',
-      data: {
-        labels: angles.map((_, i) => `${i + 1}`),
-        datasets: [{
-          data: angles,
-          borderColor: PRIMARY,
-          backgroundColor: PRIMARY_FILL_LIGHT,
-          borderWidth: 2,
-          pointRadius: 3,
-          fill: true,
-          tension: 0.35
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: { legend: { display: false } },
-        scales: { x: { display: false }, y: { display: false } }
-      }
-    });
-  });
-
-  /* Detail: joint angle chart (left/right series) */
-  function buildDetailChart(canvas, angleData) {
-    if (!angleData || typeof Chart === 'undefined') return;
-    const n = Math.max(angleData.left.length, angleData.right.length);
-    const labels = Array.from({ length: n }, (_, i) => i + 1);
+  function buildAngleChart(canvas, angleData) {
+    if (!canvas || !angleData || typeof Chart === 'undefined') return;
+    const left = Array.isArray(angleData.left) ? angleData.left : [];
+    const right = Array.isArray(angleData.right) ? angleData.right : [];
+    const n = Math.max(left.length, right.length);
+    if (!n) return;
+    const labels = Array.from({ length: n }, (_, i) => `${i + 1}`);
     const datasets = [];
     if (angleData.mode !== 'right') {
       datasets.push({
         label: lang === 'en' ? 'Left Side' : 'Sisi Kiri',
-        data: angleData.left,
+        data: left,
         borderColor: PRIMARY,
         backgroundColor: PRIMARY_FILL,
         fill: true,
@@ -57,9 +32,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (angleData.mode !== 'left') {
       datasets.push({
         label: lang === 'en' ? 'Right Side' : 'Sisi Kanan',
-        data: angleData.right,
-        borderColor: '#FF4081',
-        backgroundColor: 'rgba(255, 64, 129, 0.14)',
+        data: right,
+        borderColor: RIGHT,
+        backgroundColor: RIGHT_FILL,
         fill: true,
         tension: 0.3,
         borderWidth: 2,
@@ -100,6 +75,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  /* Chart dua sisi per kartu activity (gaya history lama). */
+  document.querySelectorAll('.activity-chart').forEach(canvas => {
+    let series;
+    try { series = JSON.parse(canvas.dataset.series || 'null'); } catch (_) { series = null; }
+    if (series) buildAngleChart(canvas, series);
+  });
+
+  /* Detail: joint angle chart (left/right series). */
   const angleData = JSON.parse(document.getElementById('angle-data')?.textContent || 'null');
-  if (angleData) buildDetailChart(document.getElementById('angleChart'), angleData);
+  if (angleData) buildAngleChart(document.getElementById('angleChart'), angleData);
 });

@@ -34,11 +34,21 @@ def test_css_no_duplicate_dialog_actions():
 
 def test_css_exercise_item_keeps_effective_rule():
     css = _read(STATIC / "css" / "site.css")
-    # Blok dasar lama (subset tanpa cursor/transition) sudah dihapus;
-    # rule efektif yang tersisa memuat cursor + transition + hover.
-    assert css.count(".exercise-item {") == 2  # base + media 700px
+    # Satu rule efektif; override media yang mengecilkan row dihapus agar
+    # ukuran mengikuti komponen latest.
+    assert css.count(".exercise-item {") == 1
     assert "cursor: pointer;\n  transition: border-color 0.2s;" in css
     assert ".exercise-item:hover" in css
+
+
+def test_home_analyze_layout_matches_tailwind_sizing():
+    css = _read(STATIC / "css" / "site.css")
+    assert "[hidden] {\n    display: none !important;\n  }" in css
+    assert ".home-page .movement-section,\n.home-page .movement-section *," in css
+    assert "box-sizing: border-box;" in css
+    assert "flex: 0 0 291px;" in css
+    assert "overflow: visible;" in css
+    assert "user-select: none;" in css
 
 
 # ------------------------------------------------------------- 2. Aset mati

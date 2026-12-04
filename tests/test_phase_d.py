@@ -92,6 +92,18 @@ def test_authenticated_sees_profil_not_masuk(tmp_path, monkeypatch):
     assert "Masuk" not in nav
 
 
+def test_authenticated_account_menu_has_logout(tmp_path, monkeypatch):
+    client, _ = _make_client(tmp_path, monkeypatch, authenticated=True)
+    nav = client.get("/history").get_data(as_text=True).split("</nav>")[0]
+
+    assert 'class="account-trigger"' in nav
+    assert 'class="account-name">tester</span>' in nav
+    assert "data-account-menu" in nav
+    assert 'action="/logout"' in nav
+    assert 'name="csrf_token"' in nav
+    assert 'data-id="Keluar" data-en="Logout"' in nav
+
+
 def test_nav_active_state_per_page(tmp_path, monkeypatch):
     client, _ = _make_client(tmp_path, monkeypatch, authenticated=True)
 
@@ -147,9 +159,19 @@ def test_rendered_pages_have_paired_data_attrs(tmp_path, monkeypatch):
 def test_home_dynamic_buttons_have_i18n_pairs():
     src = (TEMPLATES / "home.html").read_text(encoding="utf-8")
     assert 'data-id="Batal" data-en="Cancel"' in src
-    assert 'data-id="Konfirmasi pilihan" data-en="Confirm selection"' in src
-    assert 'data-id="Lihat File" data-en="See Files"' in src
-    assert 'data-id="Analisis Pose" data-en="Analyze Pose"' in src
+    assert 'data-id="Konfirmasi Pilihan" data-en="Confirm Selection"' in src
+    assert 'data-id="Pilih file" data-en="Select files"' in src
+    assert 'data-id="Analisis Video Ini" data-en="Analyze This Video"' in src
+    assert 'id="preview-container"' in src
+    assert 'id="btn-cancel-preview"' in src
+    assert 'data-en="Or browse max 4 MB*"' in src
+    assert 'data-en="Optimal Recording Guide"' in src
+
+
+def test_home_muscle_cards_select_only_via_button():
+    js = (STATIC / "js" / "site.js").read_text(encoding="utf-8")
+    assert "document.querySelectorAll('.movement-card')" not in js
+    assert "btn.addEventListener('click', () => openVariation(btn.dataset.selectGroup))" in js
 
 
 def test_translation_dict_covers_server_error_keys():
