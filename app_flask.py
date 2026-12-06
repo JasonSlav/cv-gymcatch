@@ -259,7 +259,8 @@ def init_db(db_path=None) -> None:
                 exercise_type TEXT DEFAULT 'dynamic',
                 movement_control REAL,
                 metric_kind TEXT,
-                metric_details TEXT
+                metric_details TEXT,
+                angle_data TEXT
             )
             """
         )
@@ -292,6 +293,8 @@ def init_db(db_path=None) -> None:
             conn.execute(
                 "ALTER TABLE analyses ADD COLUMN metric_details TEXT"
             )
+        if "angle_data" not in cols:
+            conn.execute("ALTER TABLE analyses ADD COLUMN angle_data TEXT")
         # Migrasi profil: kolom full_name & email (default string kosong).
         user_cols = {r[1] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
         if "full_name" not in user_cols:
@@ -787,6 +790,11 @@ def analyze():
     # sebagai fallback codec (browser umumnya tidak mendukung).
     video_url = _to_output_url(result.annotated_video_path)
     is_browser_playable = result.annotated_video_path.suffix.lower() == ".webm"
+    angle_payload = {
+        "mode": result.display_mode,
+        "left": list(result.left_angles),
+        "right": list(result.right_angles),
+    }
 
     # Simpan metadata ke history (SQLite). Kegagalan DB tidak boleh
     # membatalkan hasil analisis.
@@ -799,8 +807,8 @@ def analyze():
                     " score_label, reps, rom, stability, consistency, feedbacks,"
                     " folder_path, user_id, movement_type, duration_sec,"
                     " exercise_type, movement_control, metric_kind,"
-                    " metric_details)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    " metric_details, angle_data)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     (
                         job_id,
                         datetime.now().isoformat(timespec="seconds"),
@@ -836,6 +844,7 @@ def analyze():
                             if result.metric_details is not None
                             else None
                         ),
+                        json.dumps(angle_payload, ensure_ascii=False),
                     ),
                 )
                 conn.commit()
@@ -879,11 +888,7 @@ def analyze():
             "is_browser_playable": is_browser_playable,
             # Deret sudut untuk grafik interaktif (Chart.js).
             # None di list otomatis menjadi null oleh jsonify.
-            "angle_data": {
-                "mode": result.display_mode,  # "both" | "left" | "right"
-                "left": list(result.left_angles),
-                "right": list(result.right_angles),
-            },
+            "angle_data": angle_payload,
         }
     )
 
@@ -1154,6 +1159,26 @@ def _parse_metric_details(raw) -> dict | None:
     return value
 
 
+def _parse_angle_data(raw) -> dict | None:
+    """Parse angle_data JSON; None bila tidak valid agar UI fallback ke CSV."""
+    if not raw:
+        return None
+    try:
+        value = json.loads(raw)
+    except (ValueError, TypeError):
+        return None
+    if not isinstance(value, dict):
+        return None
+    mode = value.get("mode")
+    left = value.get("left")
+    right = value.get("right")
+    if mode not in ("both", "left", "right"):
+        return None
+    if not isinstance(left, list) or not isinstance(right, list):
+        return None
+    return {"mode": mode, "left": left, "right": right}
+
+
 @app.route("/history")
 @login_required
 def history():
@@ -1163,7 +1188,8 @@ def history():
         rows = conn.execute(
             "SELECT id, job_id, timestamp, video_name, score, score_label, reps,"
             " rom, consistency, stability, folder_path, movement_type,"
-            " duration_sec, exercise_type, metric_kind, metric_details"
+            " duration_sec, exercise_type, metric_kind, metric_details,"
+            " angle_data"
             " FROM analyses WHERE user_id = ?"
             " ORDER BY timestamp DESC, id DESC LIMIT 50",
             (current_user.get_id(),),
@@ -1185,7 +1211,12 @@ def history():
         angle_csv = find_angle_csv(folder)
         csv_file = angle_csv.name if angle_csv else None
         movement_label = _movement_label(r["movement_type"])
-        angle_map[r["job_id"]] = _chart_angle_series(folder)
+        stored_angles = _parse_angle_data(r["angle_data"])
+        angle_map[r["job_id"]] = (
+            _chart_angle_series_from_data(stored_angles)
+            if stored_angles is not None
+            else _chart_angle_series(folder)
+        )
 
         # Format timestamp: ISO → datetime → strftime (ID & EN).
         try:
@@ -1280,9 +1311,8 @@ def _mini_angle_series(folder: Path):
     return _downsample([round(float(v), 1) for v in series])
 
 
-def _chart_angle_series(folder: Path):
-    """Seri dua sisi (kiri/kanan) untuk chart kartu history."""
-    data = _read_angle_series(folder)
+def _chart_angle_series_from_data(data):
+    """Downsample seri sudut (dari DB atau CSV) untuk chart history."""
     if data is None:
         return None
     left = _downsample(data["left"], _CHART_MAX_POINTS)
@@ -1292,6 +1322,11 @@ def _chart_angle_series(folder: Path):
         "left": [round(float(v), 1) if v is not None else None for v in left],
         "right": [round(float(v), 1) if v is not None else None for v in right],
     }
+
+
+def _chart_angle_series(folder: Path):
+    """Seri dua sisi (kiri/kanan) untuk chart kartu history."""
+    return _chart_angle_series_from_data(_read_angle_series(folder))
 
 
 @app.route("/result/<job_id>")
@@ -1346,7 +1381,7 @@ def result_detail(job_id: str):
         files["csv"] = angle_csv.name
 
     movement_label = _movement_label(row["movement_type"])
-    angle_data = _read_angle_series(folder)
+    angle_data = _parse_angle_data(row["angle_data"]) or _read_angle_series(folder)
     return render_template(
         "result.html",
         row=row,
