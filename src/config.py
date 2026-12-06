@@ -54,6 +54,10 @@ class Settings:
     max_file_size_mb: int
     database_url: str
     storage_backend: str
+    supabase_url: str
+    supabase_service_role_key: str
+    supabase_bucket: str
+    max_videos_per_user: int
     secret_key: str
     app_base_url: str
     host: str
@@ -82,6 +86,16 @@ def load_settings(env: Mapping[str, str] | None = None) -> Settings:
         max_file_size_mb=_env_int(source, "GYMCATCH_MAX_FILE_SIZE_MB", 20),
         database_url=_env_str(source, "DATABASE_URL", default_database_url),
         storage_backend=_env_str(source, "STORAGE_BACKEND", "local"),
+        supabase_url=_env_str(source, "SUPABASE_URL", ""),
+        supabase_service_role_key=_env_str(
+            source, "SUPABASE_SERVICE_ROLE_KEY", ""
+        ),
+        supabase_bucket=_env_str(
+            source, "SUPABASE_BUCKET", "gymcatch-videos"
+        ),
+        max_videos_per_user=_env_int(
+            source, "GYMCATCH_MAX_VIDEOS_PER_USER", 10
+        ),
         secret_key=_env_str(source, "SECRET_KEY", DEFAULT_SECRET_KEY),
         app_base_url=_env_str(source, "APP_BASE_URL", "http://localhost:5000"),
         host=_env_str(source, "HOST", "0.0.0.0"),

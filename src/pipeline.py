@@ -69,6 +69,9 @@ from src.visualize import (
 DEFAULT_MODEL_PATH = Path("models/pose_landmarker_full.task")
 DEFAULT_MIN_VISIBILITY = 0.5
 PROGRESS_EVERY_N_FRAMES = 30
+MAX_OUTPUT_WIDTH = 1280
+OUTPUT_FRAME_STRIDE = 2
+MIN_FPS_FOR_DECIMATION = 2.0
 
 
 class PipelineError(Exception):
@@ -280,6 +283,20 @@ def analyze_video(
     else:
         eff_w, eff_h = meta.width, meta.height
 
+    if eff_w > MAX_OUTPUT_WIDTH:
+        scale = MAX_OUTPUT_WIDTH / eff_w
+        out_w = MAX_OUTPUT_WIDTH
+        out_h = max(2, int(round(eff_h * scale)))
+    else:
+        out_w = eff_w
+        out_h = eff_h
+    out_w -= out_w % 2
+    out_h -= out_h % 2
+    frame_stride = (
+        OUTPUT_FRAME_STRIDE if meta.fps >= MIN_FPS_FOR_DECIMATION else 1
+    )
+    output_fps = meta.fps / frame_stride
+
     # --- Konfigurasi gerakan (config-driven; dipilih user via Card Selection) ---
     try:
         config = get_movement_config(movement_type)
@@ -293,16 +310,16 @@ def analyze_video(
     writer = cv2.VideoWriter(
         str(annotated_path),
         cv2.VideoWriter_fourcc(*DEFAULT_OUTPUT_FOURCC),
-        meta.fps,
-        (eff_w, eff_h),
+        output_fps,
+        (out_w, out_h),
     )
     if not writer.isOpened():
         annotated_path = output_dir / "squat_annotated.mp4"
         writer = cv2.VideoWriter(
             str(annotated_path),
             cv2.VideoWriter_fourcc(*"mp4v"),
-            meta.fps,
-            (eff_w, eff_h),
+            output_fps,
+            (out_w, out_h),
         )
     if not writer.isOpened():
         raise PipelineError(f"Gagal membuat VideoWriter untuk {annotated_path}")
@@ -318,6 +335,7 @@ def analyze_video(
     right_angles: list = []
     timestamps_sec: list = []
     landmarks_history: list = []
+    written_frames = 0
 
     try:
         with estimator:
@@ -335,6 +353,11 @@ def analyze_video(
                 timestamps_sec.append(timestamp_ms / 1000.0)
                 result = estimator.detect(frame, timestamp_ms)
                 landmarks_history.append(result.landmarks)
+
+                if frame.shape[1] != out_w or frame.shape[0] != out_h:
+                    frame = cv2.resize(
+                        frame, (out_w, out_h), interpolation=cv2.INTER_AREA
+                    )
 
                 left_a = right_a = None
                 if result.detected:
@@ -364,7 +387,9 @@ def analyze_video(
 
                 left_angles.append(left_a)
                 right_angles.append(right_a)
-                writer.write(frame)
+                if idx % frame_stride == 0:
+                    writer.write(frame)
+                    written_frames += 1
 
                 if progress_callback is not None and (
                     (idx + 1) % PROGRESS_EVERY_N_FRAMES == 0
@@ -388,8 +413,10 @@ def analyze_video(
         if left_analysis.rep_result.reps
         else meta.frame_count // 2
     )
+    sample_total = max(1, written_frames)
+    sample_idx = min(valley_idx // frame_stride, sample_total - 1)
     sample_frames = extract_sample_frames(
-        annotated_path, valley_idx, meta.frame_count, output_dir
+        annotated_path, sample_idx, sample_total, output_dir
     )
 
     # --- Skor & feedback rule-based (prototype, bukan validasi klinis) ---

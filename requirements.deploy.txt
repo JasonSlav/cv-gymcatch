@@ -22,8 +22,8 @@ sounddevice==0.5.6
 SQLAlchemy==2.0.59
 psycopg[binary]==3.2.13
 
-# --- Tahap 3: storage (Cloudflare R2) ---
-boto3==1.44.19
+# --- Tahap 3: storage (Supabase Storage) ---
+supabase==2.34.1
 
 # --- Tahap 4: server produksi ---
 waitress==3.0.2
