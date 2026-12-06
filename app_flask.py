@@ -62,9 +62,16 @@ from src.feedback_i18n import feedback_en, feedbacks_en
 from src.movements import get_movement_config
 from src.pipeline import DEFAULT_MODEL_PATH, PipelineError, analyze_video
 from src.report import find_angle_csv, find_angle_plot
+from src.storage import (
+    LocalStorage,
+    StorageError,
+    SupabaseStorage,
+    build_storage,
+    job_key,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = BASE_DIR / "output"
+OUTPUT_DIR = settings.output_dir
 DB_PATH = Path(os.environ.get("GYMCATCH_DB_PATH", str(BASE_DIR / "history.db")))
 MAX_FILE_SIZE_MB = settings.max_file_size_mb
 ALLOWED_EXTENSIONS = {".mp4", ".mov"}
@@ -188,6 +195,36 @@ def _to_output_url(path) -> str:
     return "/output/" + Path(path).relative_to(OUTPUT_DIR).as_posix()
 
 
+_storage_instance = None
+_storage_lock = threading.Lock()
+
+
+def _storage():
+    if app.config.get("TESTING"):
+        return LocalStorage(OUTPUT_DIR)
+    global _storage_instance
+    if _storage_instance is None:
+        with _storage_lock:
+            if _storage_instance is None:
+                _storage_instance = build_storage(settings)
+    return _storage_instance
+
+
+def _user_video_count(user_id=None) -> int:
+    if user_id is None:
+        if not current_user.is_authenticated:
+            return 0
+        user_id = current_user.get_id()
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*) FROM analyses WHERE user_id = ?", (user_id,)
+        ).fetchone()
+    finally:
+        conn.close()
+    return int(row[0]) if row else 0
+
+
 def init_db(db_path=None) -> None:
     """Buat/migrasi tabel (idempotent) — users + analyses(user_id)."""
     conn = sqlite3.connect(db_path or DB_PATH)
@@ -298,6 +335,15 @@ init_db()
 @app.context_processor
 def inject_movement_labels_en():
     return {"movement_labels_en": _MOVEMENT_LABELS_EN}
+
+
+@app.context_processor
+def inject_video_quota():
+    used = _user_video_count() if current_user.is_authenticated else 0
+    return {
+        "videos_used": used,
+        "videos_max": settings.max_videos_per_user,
+    }
 
 
 @app.route("/")
@@ -608,6 +654,20 @@ def analyze():
             {"error": "Gerakan tidak dikenal.", "error_key": "bad_movement"}
         ), 400
 
+    videos_max = settings.max_videos_per_user
+    if videos_max > 0:
+        videos_used = _user_video_count()
+        if videos_used >= videos_max:
+            return jsonify(
+                {
+                    "error": (
+                        f"Kuota video tercapai ({videos_used}/{videos_max}). "
+                        "Hapus video lama untuk mengunggah lagi."
+                    ),
+                    "error_key": "quota_exceeded",
+                }
+            ), 429
+
     def on_progress(done: int, total: int) -> None:
         with progress_lock:
             PROGRESS_DICT[job_id] = (done, total)
@@ -679,6 +739,19 @@ def analyze():
             except OSError:
                 pass
 
+    job_dir = result.annotated_video_path.parent
+    job_id = job_dir.name
+    try:
+        _storage().save_job(job_dir, job_id)
+    except (StorageError, OSError) as e:
+        shutil.rmtree(out_dir, ignore_errors=True)
+        return jsonify(
+            {
+                "error": f"Gagal menyimpan hasil analisis: {e}",
+                "error_key": "storage_error",
+            }
+        ), 500
+
     # Pemilihan sisi — kaidah identik dengan app.py (Streamlit).
     left = result.left_analysis
     right = result.right_analysis
@@ -717,7 +790,6 @@ def analyze():
 
     # Simpan metadata ke history (SQLite). Kegagalan DB tidak boleh
     # membatalkan hasil analisis.
-    job_id = result.annotated_video_path.parent.name
     try:
         with ANALYSIS_LOCK:
             conn = sqlite3.connect(DB_PATH)
@@ -1297,6 +1369,18 @@ def download_file(job_id: str, filename: str):
         abort(404)
     if not _owns_job(job_id):
         abort(404)
+    if ".." in filename.split("/"):
+        abort(404)
+    store = _storage()
+    if isinstance(store, SupabaseStorage):
+        try:
+            url = store.get_presigned_url(
+                job_key(job_id, filename),
+                download_name=Path(filename).name,
+            )
+        except StorageError:
+            abort(500)
+        return redirect(url, code=302)
     return send_from_directory(OUTPUT_DIR / job_id, filename, as_attachment=True)
 
 
@@ -1318,6 +1402,12 @@ def delete_analysis(job_id: str):
     """Hapus satu riwayat: hanya milik user yang bersangkutan."""
     if not JOB_ID_RE.match(job_id) or not _owns_job(job_id):
         abort(404)
+
+    store = _storage()
+    try:
+        store.delete_prefix(job_key(job_id))
+    except (StorageError, OSError):
+        abort(500)
 
     conn = sqlite3.connect(DB_PATH)
     try:
@@ -1365,6 +1455,19 @@ def output_file(filename: str):
     parts = filename.split("/")
     if len(parts) > 1 and JOB_ID_RE.match(parts[0]) and not _owns_job(parts[0]):
         abort(404)
+    if ".." in parts:
+        abort(404)
+    store = _storage()
+    if isinstance(store, SupabaseStorage):
+        if len(parts) < 2 or not JOB_ID_RE.match(parts[0]):
+            abort(404)
+        try:
+            url = store.get_presigned_url(
+                job_key(parts[0], "/".join(parts[1:]))
+            )
+        except StorageError:
+            abort(500)
+        return redirect(url, code=302)
     return send_from_directory(OUTPUT_DIR, filename)
 
 

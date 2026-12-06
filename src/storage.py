@@ -50,7 +50,19 @@ def save_job(
 
 
 def _guess_content_type(path: Path) -> str:
-    return mimetypes.guess_type(path.name)[0] or "application/octet-stream"
+    suffix = path.suffix.lower()
+    known = {
+        ".csv": "text/csv",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".mp4": "video/mp4",
+        ".png": "image/png",
+        ".txt": "text/plain",
+        ".webm": "video/webm",
+    }
+    return known.get(suffix) or mimetypes.guess_type(path.name)[0] or (
+        "application/octet-stream"
+    )
 
 
 class StorageBackend:

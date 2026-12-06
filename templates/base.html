@@ -39,6 +39,8 @@
                 </div>
                 <div class="nav-account">
                     {% if current_user.is_authenticated %}
+                    <span class="nav-link nav-quota" title="Video tersimpan"
+                          aria-label="Video tersimpan: {{ videos_used }} dari {{ videos_max }}">📹 {{ videos_used }}/{{ videos_max }}</span>
                     <div class="account-wrap" data-account>
                         <button type="button" class="account-trigger" data-account-trigger
                                 aria-haspopup="true" aria-expanded="false" aria-controls="account-menu">
@@ -163,7 +165,9 @@
                 err_too_large: "Ukuran file melebihi batas maksimal.",
                 err_csrf: "Sesi tidak valid. Muat ulang halaman lalu coba lagi.",
                 err_pipeline_error: "Analisis gagal diproses. Coba video lain.",
-                err_server_error: "Terjadi kesalahan server. Coba lagi nanti."
+                err_server_error: "Terjadi kesalahan server. Coba lagi nanti.",
+                err_quota_exceeded: "Kuota video tercapai. Hapus video lama untuk mengunggah lagi.",
+                err_storage_error: "Gagal menyimpan hasil. Coba lagi nanti."
             },
             en: {
                 errPrefix: "Analysis failed: ",
@@ -189,7 +193,9 @@
                 err_too_large: "File size exceeds the maximum limit.",
                 err_csrf: "Invalid session. Reload the page and try again.",
                 err_pipeline_error: "Analysis failed to process. Try another video.",
-                err_server_error: "A server error occurred. Try again later."
+                err_server_error: "A server error occurred. Try again later.",
+                err_quota_exceeded: "Video quota reached. Delete an old video to upload again.",
+                err_storage_error: "Failed to save the result. Try again later."
             }
         };
         const MOVEMENT_EN = {{ movement_labels_en | tojson }};
