@@ -57,6 +57,7 @@ from flask_wtf.csrf import CSRFError, CSRFProtect
 from werkzeug.security import check_password_hash, generate_password_hash
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
+from src.config import settings
 from src.feedback_i18n import feedback_en, feedbacks_en
 from src.movements import get_movement_config
 from src.pipeline import DEFAULT_MODEL_PATH, PipelineError, analyze_video
@@ -65,7 +66,7 @@ from src.report import find_angle_csv, find_angle_plot
 BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output"
 DB_PATH = Path(os.environ.get("GYMCATCH_DB_PATH", str(BASE_DIR / "history.db")))
-MAX_FILE_SIZE_MB = 50
+MAX_FILE_SIZE_MB = settings.max_file_size_mb
 ALLOWED_EXTENSIONS = {".mp4", ".mov"}
 JOB_ID_RE = re.compile(r"^req_[0-9a-f]{12}$")
 
