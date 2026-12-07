@@ -94,7 +94,9 @@ def test_home_renders_reference_layout():
 
     assert "/static/hero-section-photo.png" in body
     assert "/static/about-section-photo.png" in body
-    assert "/static/our-team-photo.png" in body
+    assert "/static/surya.jpeg" in body
+    assert "/static/fais.jpeg" in body
+    assert "/static/ivan.jpeg" in body
     assert "/static/logo-koribantes.svg" in body
     assert "FITNESS" in body and "EDUCATION EXPERT" in body
     assert "about-photo" in body
