@@ -48,6 +48,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from gradio import Server
+import spaces
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from pydantic import BaseModel
 from werkzeug.security import check_password_hash, generate_password_hash
@@ -234,6 +235,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@spaces.GPU
+def _gpu_placeholder():
+    """Dummy function to satisfy HF ZeroGPU startup requirement. MediaPipe runs on CPU; GPU not used."""
+    return "ok"
 
 
 @app.exception_handler(HTTPException)
@@ -757,6 +764,9 @@ def delete_analysis(job_id: str, user: User = CurrentUser):
 
     shutil.rmtree(OUTPUT_DIR / job_id, ignore_errors=True)
     return Response(status_code=204)
+
+
+demo = app  # Gradio launcher convention (HF reads this)
 
 
 if __name__ == "__main__":
