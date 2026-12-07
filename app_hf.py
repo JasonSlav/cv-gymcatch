@@ -8,9 +8,13 @@ Endpoint:
 - GET  /                            -> health check JSON
 - POST /api/register                -> buat user
 - POST /api/login                   -> signed bearer token
+- POST /api/forgot-password         -> token reset password (mode simulasi)
+- POST /api/reset-password          -> ganti password via token reset
 - GET  /api/me                      -> profil + kuota
+- POST /api/profile                 -> update profil / email / password
 - POST /api/analyze                 -> analisis video + Supabase/local storage
 - GET  /api/history                 -> 50 riwayat terakhir
+- POST /api/rename/<job_id>         -> ubah nama tampilan riwayat
 - GET  /api/result/<job_id>         -> detail satu riwayat
 - GET  /api/download/<job_id>/<file> -> file hasil (local) / redirect signed URL
 - POST /api/delete/<job_id>         -> hapus riwayat + artefak
@@ -42,6 +46,7 @@ from fastapi import (
     File,
     Form,
     HTTPException,
+    Request,
     UploadFile,
 )
 from fastapi.middleware.cors import CORSMiddleware
@@ -88,6 +93,7 @@ OUTPUT_DIR = settings.output_dir
 MAX_FILE_SIZE_MB = settings.max_file_size_mb
 
 API_TOKEN_MAX_AGE = int(os.environ.get("GYMCATCH_API_TOKEN_MAX_AGE", "604800"))
+RESET_TOKEN_MAX_AGE = int(os.environ.get("GYMCATCH_RESET_TOKEN_MAX_AGE", "3600"))
 DEFAULT_ALLOWED_ORIGINS = "https://*.pages.dev,http://localhost:5500"
 PAGES_ORIGIN_REGEX = r"https://.*\.pages\.dev"
 
@@ -115,6 +121,10 @@ def _allowed_origin_regex() -> str:
 token_serializer = URLSafeTimedSerializer(
     settings.secret_key or "gymcatch-dev-secret-prototype",
     salt="gymcatch-api-auth",
+)
+reset_serializer = URLSafeTimedSerializer(
+    settings.secret_key or "gymcatch-dev-secret-prototype",
+    salt="koribantes-password-reset",
 )
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -153,6 +163,28 @@ def _email_exists(email: str) -> bool:
     finally:
         conn.close()
     return row is not None
+
+
+def _profile_payload(user_id: int) -> dict:
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        row = conn.execute(
+            "SELECT username, email, first_name, last_name, job_title, full_name"
+            " FROM users WHERE id = ?",
+            (user_id,),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        return {}
+    return {
+        "username": row[0] or "",
+        "email": row[1] or "",
+        "first_name": row[2] or "",
+        "last_name": row[3] or "",
+        "job_title": row[4] or "",
+        "full_name": row[5] or "",
+    }
 
 
 def _media_url(job_id: str, filename: str, download_name: str | None = None) -> str:
@@ -254,18 +286,36 @@ async def _http_exception_json(request, exc: HTTPException):
     )
 
 
+def _extract_app_token(
+    request: Request,
+    credentials: HTTPAuthorizationCredentials | None,
+) -> str | None:
+    raw = request.headers.get("x-app-token")
+    if raw:
+        token = raw.strip()
+        if token.lower().startswith("bearer "):
+            token = token[7:].strip()
+        return token or None
+    if credentials is not None and credentials.scheme.lower() == "bearer":
+        return credentials.credentials
+    return None
+
+
 def _current_user(
+    request: Request,
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> User:
-    if credentials is None or credentials.scheme.lower() != "bearer":
+    """Auth via X-App-Token (production) or Authorization bearer (backward compat)."""
+    token = _extract_app_token(request, credentials)
+    if not token:
         raise _api_error(
             401,
-            "Authorization bearer token wajib diisi.",
+            "X-App-Token atau Authorization bearer token wajib diisi.",
             "auth_required",
         )
     try:
         payload = token_serializer.loads(
-            credentials.credentials,
+            token,
             max_age=API_TOKEN_MAX_AGE,
         )
     except SignatureExpired:
@@ -331,6 +381,25 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class ProfileUpdateRequest(BaseModel):
+    first_name: str = ""
+    last_name: str = ""
+    job_title: str = ""
+    email: str = ""
+    old_password: str = ""
+    new_password: str = ""
+
+
+class ForgotPasswordRequest(BaseModel):
+    email: str
+
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+    confirm_password: str
+
+
 @app.post("/api/login")
 def login(payload: LoginRequest):
     username = payload.username.strip()
@@ -351,11 +420,160 @@ def login(payload: LoginRequest):
     }
 
 
+@app.post("/api/forgot-password")
+def forgot_password(payload: ForgotPasswordRequest):
+    email = payload.email.strip().lower()
+    if not email:
+        raise _api_error(400, "Email wajib diisi.", "missing_fields")
+
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        row = conn.execute(
+            "SELECT id, username FROM users WHERE LOWER(email) = ?",
+            (email,),
+        ).fetchone()
+    finally:
+        conn.close()
+
+    if row is None:
+        raise _api_error(404, "Email tidak ditemukan.", "email_not_found")
+
+    token = reset_serializer.dumps(
+        {"uid": int(row[0]), "email": email, "username": row[1]}
+    )
+    return {"token": token, "username": row[1], "email": email}
+
+
+@app.post("/api/reset-password")
+def reset_password(payload: ResetPasswordRequest):
+    token = payload.token.strip()
+    try:
+        data = reset_serializer.loads(token, max_age=RESET_TOKEN_MAX_AGE)
+    except SignatureExpired:
+        raise _api_error(
+            400,
+            "Link reset sudah kedaluwarsa. Silakan minta link baru.",
+            "reset_expired",
+        )
+    except BadSignature:
+        raise _api_error(400, "Link reset tidak valid.", "reset_invalid")
+
+    uid = data.get("uid") if isinstance(data, dict) else None
+    if not isinstance(uid, int):
+        raise _api_error(400, "Link reset tidak valid.", "reset_invalid")
+    if len(payload.new_password) < 4:
+        raise _api_error(
+            400,
+            "Password baru minimal 4 karakter.",
+            "password_short",
+        )
+    if payload.new_password != payload.confirm_password:
+        raise _api_error(
+            400,
+            "Konfirmasi password tidak cocok.",
+            "password_mismatch",
+        )
+
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        exists = conn.execute(
+            "SELECT id FROM users WHERE id = ?", (uid,)
+        ).fetchone()
+        if exists is None:
+            raise _api_error(400, "Link reset tidak valid.", "reset_invalid")
+        conn.execute(
+            "UPDATE users SET password_hash = ? WHERE id = ?",
+            (generate_password_hash(payload.new_password), uid),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"status": "ok"}
+
+
 @app.get("/api/me")
 def me(user: User = CurrentUser):
+    profile = _profile_payload(int(user.id))
+    if not profile:
+        raise _api_error(401, "User tidak ditemukan.", "user_not_found")
     return {
         "user_id": int(user.id),
-        "username": user.username,
+        **profile,
+        "videos_used": _user_video_count(int(user.id)),
+        "videos_max": settings.max_videos_per_user,
+    }
+
+
+@app.post("/api/profile")
+def update_profile(
+    payload: ProfileUpdateRequest,
+    user: User = CurrentUser,
+):
+    first_name = payload.first_name.strip()
+    last_name = payload.last_name.strip()
+    job_title = payload.job_title.strip()
+    email = payload.email.strip().lower()
+    old_password = payload.old_password or ""
+    new_password = payload.new_password or ""
+
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        row = conn.execute(
+            "SELECT email, password_hash FROM users WHERE id = ?",
+            (int(user.id),),
+        ).fetchone()
+        if row is None:
+            raise _api_error(401, "User tidak ditemukan.", "user_not_found")
+
+        new_email = email if email else (row[0] or "")
+        if email and email != (row[0] or ""):
+            duplicate = conn.execute(
+                "SELECT id FROM users WHERE LOWER(email) = ? AND id != ?",
+                (email, int(user.id)),
+            ).fetchone()
+            if duplicate is not None:
+                raise _api_error(400, "Email sudah dipakai.", "email_taken")
+
+        if new_password:
+            if not check_password_hash(row[1], old_password):
+                raise _api_error(
+                    400,
+                    "Password lama salah.",
+                    "bad_old_password",
+                )
+            if len(new_password) < 4:
+                raise _api_error(
+                    400,
+                    "Password baru minimal 4 karakter.",
+                    "password_short",
+                )
+            conn.execute(
+                "UPDATE users SET password_hash = ? WHERE id = ?",
+                (generate_password_hash(new_password), int(user.id)),
+            )
+
+        full_name = f"{first_name} {last_name}".strip()
+        conn.execute(
+            "UPDATE users SET first_name = ?, last_name = ?, job_title = ?,"
+            " email = ?, full_name = ? WHERE id = ?",
+            (
+                first_name,
+                last_name,
+                job_title,
+                new_email,
+                full_name,
+                int(user.id),
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    profile = _profile_payload(int(user.id))
+    return {
+        "user_id": int(user.id),
+        **profile,
         "videos_used": _user_video_count(int(user.id)),
         "videos_max": settings.max_videos_per_user,
     }
@@ -631,6 +849,38 @@ def history(user: User = CurrentUser):
             }
         )
     return {"items": data, "count": len(data)}
+
+
+class RenameAnalysisRequest(BaseModel):
+    video_name: str
+
+
+@app.post("/api/rename/{job_id}")
+def rename_analysis(
+    job_id: str,
+    payload: RenameAnalysisRequest,
+    user: User = CurrentUser,
+):
+    if not JOB_ID_RE.match(job_id):
+        raise _api_error(404, "Riwayat tidak ditemukan.", "not_found")
+    if not _owns_job(job_id, int(user.id)):
+        raise _api_error(404, "Riwayat tidak ditemukan.", "not_found")
+
+    new_name = payload.video_name.strip()[:200]
+    if not new_name:
+        raise _api_error(400, "Nama file wajib diisi.", "missing_fields")
+
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        conn.execute(
+            "UPDATE analyses SET video_name = ? WHERE job_id = ? AND user_id = ?",
+            (new_name, job_id, int(user.id)),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    return {"job_id": job_id, "original_name": new_name}
 
 
 @app.get("/api/result/{job_id}")
