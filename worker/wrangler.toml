@@ -1,0 +1,9 @@
+name = "gymcatch-proxy"
+main = "index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+HF_BASE_URL = "https://jasonslav-koribantes.hf.space"
+ALLOWED_ORIGIN = "https://koribantes.pages.dev"
+
+# HF_TOKEN disimpan via `wrangler secret put HF_TOKEN`
