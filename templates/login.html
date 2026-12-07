@@ -9,9 +9,10 @@
     </div>
 
     {% if error %}<div class="error flash error" data-ekey="{{ error_key or '' }}">{{ error }}</div>{% endif %}
+    <div class="error flash error" data-auth-error data-ekey="" hidden></div>
 
     <div class="gc-card-pad">
-        <form method="post" action="/login">
+        <form method="post" action="/login" data-auth-form="login">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="cutout-field">
                 <label for="username" data-id="Username" data-en="Username">Username</label>

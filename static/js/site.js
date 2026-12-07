@@ -2,6 +2,8 @@ document.addEventListener('DOMContentLoaded', () => {
   /* ===== I18n (textContent-safe) ===== */
   let currentLang = ['en', 'id'].includes(localStorage.getItem('gc-lang'))
     ? localStorage.getItem('gc-lang') : 'id';
+  const staticMode = Boolean(window.__GC_API_BASE__);
+  const boundLangButtons = new WeakSet();
 
   const printDateEl = document.getElementById('print-date');
 
@@ -31,7 +33,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     document.querySelectorAll('.m-movement-badge').forEach(el => {
       const key = (el.dataset.mtype || '').trim().toLowerCase();
-      if (MOVEMENT_EN[key]) el.textContent = MOVEMENT_EN[key];
+      if (!el.dataset.gcIdLabel) el.dataset.gcIdLabel = el.textContent;
+      if (lang === 'en' && MOVEMENT_EN[key]) {
+        el.textContent = MOVEMENT_EN[key];
+      } else if (el.dataset.gcIdLabel) {
+        el.textContent = el.dataset.gcIdLabel;
+      }
     });
     document.documentElement.lang = lang;
     document.documentElement.removeAttribute('data-i18n-pending');
@@ -41,20 +48,33 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function applyLanguage(nextLang) {
+    currentLang = ['en', 'id'].includes(nextLang) ? nextLang : 'id';
+    localStorage.setItem('gc-lang', currentLang);
+    translateAll(currentLang);
+    if (typeof refreshDynamicText === 'function') refreshDynamicText();
+    if (typeof refreshUploadTexts === 'function') refreshUploadTexts();
+    setPrintDate();
+    document.dispatchEvent(new CustomEvent('gc:langchange', {
+      detail: { lang: currentLang }
+    }));
+  }
+
+  function bindLangButtons(root) {
+    (root || document).querySelectorAll('.lang-btn').forEach(btn => {
+      if (boundLangButtons.has(btn)) return;
+      boundLangButtons.add(btn);
+      btn.addEventListener('click', () => {
+        currentLang = btn.dataset.lang;
+        applyLanguage(currentLang);
+      });
+    });
+  }
+
   translateAll(currentLang);
   setPrintDate();
   window.addEventListener('beforeprint', setPrintDate);
-
-  document.querySelectorAll('.lang-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentLang = btn.dataset.lang;
-      localStorage.setItem('gc-lang', currentLang);
-      translateAll(currentLang);
-      if (typeof refreshDynamicText === 'function') refreshDynamicText();
-      if (typeof refreshUploadTexts === 'function') refreshUploadTexts();
-      setPrintDate();
-    });
-  });
+  bindLangButtons();
 
   /* ===== Modal helpers (focus trap + focus restore) ===== */
   const FOCUSABLE_SEL = 'a[href], button:not([disabled]), input:not([disabled]),'
@@ -94,11 +114,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* ===== Account menu ===== */
-  const accountWrap = document.querySelector('[data-account]');
-  const accountTrigger = accountWrap
-    ? accountWrap.querySelector('[data-account-trigger]') : null;
-  const accountMenu = accountWrap
-    ? accountWrap.querySelector('[data-account-menu]') : null;
+  let accountWrap = null;
+  let accountTrigger = null;
+  let accountMenu = null;
+  const boundAccountTriggers = new WeakSet();
 
   function setAccountMenu(open) {
     if (!accountWrap || !accountTrigger || !accountMenu) return;
@@ -107,22 +126,34 @@ document.addEventListener('DOMContentLoaded', () => {
     accountWrap.classList.toggle('is-open', open);
   }
 
-  if (accountWrap && accountTrigger && accountMenu) {
-    accountTrigger.addEventListener('click', (e) => {
-      e.stopPropagation();
-      setAccountMenu(accountMenu.hidden);
-    });
-    document.addEventListener('click', (e) => {
-      if (!accountMenu.hidden && !accountWrap.contains(e.target)) {
-        setAccountMenu(false);
-      }
-    });
-    document.addEventListener('focusin', (e) => {
-      if (!accountMenu.hidden && !accountWrap.contains(e.target)) {
-        setAccountMenu(false);
-      }
-    });
+  function bindAccountMenu() {
+    accountWrap = document.querySelector('[data-account]');
+    accountTrigger = accountWrap
+      ? accountWrap.querySelector('[data-account-trigger]') : null;
+    accountMenu = accountWrap
+      ? accountWrap.querySelector('[data-account-menu]') : null;
+    if (accountTrigger && !boundAccountTriggers.has(accountTrigger)) {
+      boundAccountTriggers.add(accountTrigger);
+      accountTrigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setAccountMenu(accountMenu.hidden);
+      });
+    }
   }
+
+  bindAccountMenu();
+  document.addEventListener('click', (e) => {
+    if (accountWrap && accountMenu && !accountMenu.hidden
+        && !accountWrap.contains(e.target)) {
+      setAccountMenu(false);
+    }
+  });
+  document.addEventListener('focusin', (e) => {
+    if (accountWrap && accountMenu && !accountMenu.hidden
+        && !accountWrap.contains(e.target)) {
+      setAccountMenu(false);
+    }
+  });
 
   /* Escape menutup modal aktif; Tab/Shift+Tab dipagari di dalam modal. */
   document.addEventListener('keydown', (e) => {
@@ -405,6 +436,9 @@ document.addEventListener('DOMContentLoaded', () => {
       showUploadError(T[currentLang].noMovement);
       return;
     }
+    if (window.GCStatic && typeof window.GCStatic.analyzeFile === 'function') {
+      return window.GCStatic.analyzeFile(file);
+    }
     showUploadError('');
     progressWrapper.style.display = 'block';
     progressWrapper.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -512,19 +546,18 @@ document.addEventListener('DOMContentLoaded', () => {
       });
       const emptyMsg = document.getElementById('search-empty');
       if (emptyMsg) {
-        emptyMsg.hidden = [...document.querySelectorAll('.activity-card')]
-          .some(card => card.style.display !== 'none');
+        const cards = [...document.querySelectorAll('.activity-card')];
+        emptyMsg.hidden = cards.length === 0
+          || cards.some(card => card.style.display !== 'none');
       }
     });
   }
 
-  document.querySelectorAll('.activity-card[data-href]').forEach(card => {
-    // Navigasi mouse di seluruh kartu; jalur keyboard adalah tautan nama
-    // video (a.activity-name) — menghindari elemen interaktif bersarang.
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('form, button, a')) return;
-      window.location.href = card.dataset.href;
-    });
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('.activity-card[data-href]');
+    if (!card) return;
+    if (e.target.closest('form, button, a')) return;
+    window.location.href = card.dataset.href;
   });
 
   /* Delete confirm + rename modals */
@@ -546,44 +579,62 @@ document.addEventListener('DOMContentLoaded', () => {
     el.addEventListener('click', () => closeModal(renameModal));
   });
 
-  document.querySelectorAll('.card-actions form').forEach(form => {
-    form.addEventListener('submit', (e) => {
-      e.preventDefault();
-      pendingDeleteForm = form;
-      const name = form.dataset.name || '';
-      confirmTitle.textContent = T[currentLang].deleteTitle;
-      confirmMessage.textContent = T[currentLang].deleteBody.replace('{name}', name);
-      confirmOk.textContent = T[currentLang].deleteOk;
-      confirmOk.classList.add('modal-btn-danger');
-      openModal(confirmModal, confirmOk);
-    });
-  });
-
-  if (confirmOk) {
-    confirmOk.addEventListener('click', () => {
-      if (pendingDeleteForm) pendingDeleteForm.submit();
-    });
-  }
-
-  document.querySelectorAll('.btn-rename').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (!renameModal) return;
-      renameTitle.textContent = T[currentLang].renameTitle;
-      renameSave.textContent = T[currentLang].renameSave;
-      renameInput.value = btn.dataset.name;
-      renameForm.action = '/rename/' + encodeURIComponent(btn.dataset.job);
-      openModal(renameModal, renameInput);
-      renameInput.select();
-    });
-  });
-
-  if (renameForm) {
-    renameForm.addEventListener('submit', (e) => {
-      if (!renameInput.value.trim()) {
+  if (!staticMode) {
+    document.querySelectorAll('.card-actions form').forEach(form => {
+      form.addEventListener('submit', (e) => {
         e.preventDefault();
-        renameInput.focus();
-      }
+        pendingDeleteForm = form;
+        const name = form.dataset.name || '';
+        confirmTitle.textContent = T[currentLang].deleteTitle;
+        confirmMessage.textContent = T[currentLang].deleteBody.replace('{name}', name);
+        confirmOk.textContent = T[currentLang].deleteOk;
+        confirmOk.classList.add('modal-btn-danger');
+        openModal(confirmModal, confirmOk);
+      });
     });
+
+    if (confirmOk) {
+      confirmOk.addEventListener('click', () => {
+        if (pendingDeleteForm) pendingDeleteForm.submit();
+      });
+    }
+
+    document.querySelectorAll('.btn-rename').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!renameModal) return;
+        renameTitle.textContent = T[currentLang].renameTitle;
+        renameSave.textContent = T[currentLang].renameSave;
+        renameInput.value = btn.dataset.name;
+        renameForm.action = '/rename/' + encodeURIComponent(btn.dataset.job);
+        openModal(renameModal, renameInput);
+        renameInput.select();
+      });
+    });
+
+    if (renameForm) {
+      renameForm.addEventListener('submit', (e) => {
+        if (!renameInput.value.trim()) {
+          e.preventDefault();
+          renameInput.focus();
+        }
+      });
+    }
   }
+
+  window.GC = {
+    staticMode,
+    getLang: () => currentLang,
+    setLanguage: applyLanguage,
+    translateAll,
+    bindLangButtons,
+    bindAccountMenu,
+    openModal,
+    closeModal,
+    showUploadError,
+    clearFile,
+    refreshDynamicText,
+    refreshUploadTexts,
+    getMovementType: () => (movementInput ? movementInput.value : 'squat_standard')
+  };
 });

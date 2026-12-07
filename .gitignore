@@ -44,3 +44,10 @@ old-design/
 
 # Cache test
 .pytest_cache/
+
+# Build statis Cloudflare Pages
+frontend/
+
+# Wrangler / Worker lokal
+.wrangler/
+worker/node_modules/

@@ -1,14 +1,16 @@
 {% extends "base.html" %}
 {% block title %}Koribantes — Profil{% endblock %}
 {% block content %}
-<div class="page-wrap" style="max-width: 640px;">
+<div class="page-wrap" style="max-width: 640px;" data-profile-page>
     <div class="profile-header">
-        <div class="profile-avatar">{{ (user.first_name or user.full_name or user.username or '?')|trim|first|upper }}</div>
-        <h1>{{ user.first_name or user.full_name or user.username }} {{ user.last_name or '' }}</h1>
-        <p>{{ user.job_title or user.email or 'Fitness Education' }}</p>
+        <div class="profile-avatar" data-profile-avatar>{{ (user.first_name or user.full_name or user.username or '?')|trim|first|upper }}</div>
+        <h1 data-profile-name>{{ user.first_name or user.full_name or user.username }} {{ user.last_name or '' }}</h1>
+        <p data-profile-subtitle>{{ user.job_title or user.email or 'Fitness Education' }}</p>
     </div>
 
-    <form action="{{ url_for('profile_update') }}" method="POST">
+    <div class="error flash error" data-profile-error hidden></div>
+
+    <form action="{{ url_for('profile_update') }}" method="POST" data-profile-form>
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
         <div class="form-section-title" data-id="Profil" data-en="Profile">Profil</div>
@@ -50,7 +52,7 @@
         </div>
     </form>
 
-    <form id="logout-form" method="post" action="{{ url_for('logout') }}" style="display: none;">
+    <form id="logout-form" method="post" action="{{ url_for('logout') }}" data-logout-form style="display: none;">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     </form>
 </div>

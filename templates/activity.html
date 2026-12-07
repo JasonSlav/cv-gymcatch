@@ -21,8 +21,7 @@
 </header>
 
 <div class="page-wrap activity-page">
-    {% if rows %}
-    <div class="activity-list" id="activityList">
+    <div class="activity-list" id="activityList"{% if not rows %} hidden{% endif %}>
         {% for r in rows %}
         {% set cls = 'good' if r.score_label == 'Baik' else ('fair' if r.score_label == 'Cukup' else 'bad') %}
         {% set is_static = (r.exercise_type or '') == 'static' or (r.movement_type or '') == 'vsit_hold' %}
@@ -132,9 +131,8 @@
     <p id="search-empty" class="empty-msg" hidden
        data-id="Tidak ada aktivitas yang cocok."
        data-en="No matching activity found.">Tidak ada aktivitas yang cocok.</p>
-    {% else %}
-    <div class="empty-card" data-id="Belum ada riwayat analisis." data-en="No analysis history yet.">Belum ada riwayat analisis.</div>
-    {% endif %}
+    <div class="empty-card" id="activity-empty"{% if rows %} hidden{% endif %}
+         data-id="Belum ada riwayat analisis." data-en="No analysis history yet.">Belum ada riwayat analisis.</div>
 </div>
 
 <!-- Modal konfirmasi -->
