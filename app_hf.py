@@ -1,0 +1,768 @@
+# WARNING: Logic mirrors app_flask.py. Sync required jika mengubah route di salah satu.
+# TODO: extract to src/services/ post-demo.
+# Importing app_flask triggers init_db() at module level (idempotent). Safe & intentional.
+
+"""JSON API GymCatch untuk Hugging Face Spaces (Gradio Server mode).
+
+Endpoint:
+- GET  /                            -> health check JSON
+- POST /api/register                -> buat user
+- POST /api/login                   -> signed bearer token
+- GET  /api/me                      -> profil + kuota
+- POST /api/analyze                 -> analisis video + Supabase/local storage
+- GET  /api/history                 -> 50 riwayat terakhir
+- GET  /api/result/<job_id>         -> detail satu riwayat
+- GET  /api/download/<job_id>/<file> -> file hasil (local) / redirect signed URL
+- POST /api/delete/<job_id>         -> hapus riwayat + artefak
+
+Jalankan:
+    python app_hf.py
+    -> http://localhost:7860
+"""
+
+from __future__ import annotations
+
+import os
+
+# HF Spaces menyetel GRADIO_SSR_MODE=true; API JSON ini butuh CSR agar
+# route FastAPI custom (terutama GET /) tidak ditimpa UI Gradio.
+os.environ.setdefault("GRADIO_SSR_MODE", "false")
+
+import json
+import shutil
+import sqlite3
+import tempfile
+import threading
+import uuid
+from datetime import datetime
+from pathlib import Path
+
+from fastapi import (
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    UploadFile,
+)
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from gradio import Server
+from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
+from pydantic import BaseModel
+from werkzeug.security import check_password_hash, generate_password_hash
+
+from src.config import settings
+from src.feedback_i18n import feedbacks_en
+from src.pipeline import DEFAULT_MODEL_PATH, PipelineError, analyze_video
+from src.report import JOINT_ANGLE_CSV, JOINT_ANGLE_PNG, find_angle_csv, find_angle_plot
+from src.storage import (
+    StorageError,
+    SupabaseStorage,
+    build_storage,
+    job_key,
+)
+
+# Import ini sengaja memicu init_db() (lihat header). Dipakai ulang untuk
+# schema, helper DB, dan konstanta gerakan agar tidak duplikasi lebih jauh.
+from app_flask import (
+    ALLOWED_EXTENSIONS,
+    ANALYSIS_LOCK,
+    DB_PATH,
+    JOB_ID_RE,
+    PROGRESS_JOB_ID_RE,
+    User,
+    _MOVEMENT_GROUP_OF,
+    _chart_angle_series_from_data,
+    _get_hash,
+    _movement_label,
+    _parse_angle_data,
+    _parse_metric_details,
+    _read_angle_series,
+    _score_label_en,
+    _user_video_count,
+)
+
+OUTPUT_DIR = settings.output_dir
+MAX_FILE_SIZE_MB = settings.max_file_size_mb
+
+API_TOKEN_MAX_AGE = int(os.environ.get("GYMCATCH_API_TOKEN_MAX_AGE", "604800"))
+DEFAULT_ALLOWED_ORIGINS = "https://*.pages.dev,http://localhost:5500"
+PAGES_ORIGIN_REGEX = r"https://.*\.pages\.dev"
+
+
+def _api_error(status_code: int, message: str, error_key: str) -> HTTPException:
+    return HTTPException(
+        status_code=status_code,
+        detail={"error": message, "error_key": error_key},
+    )
+
+
+def _allowed_origins() -> list[str]:
+    raw = os.environ.get("ALLOWED_ORIGINS", DEFAULT_ALLOWED_ORIGINS)
+    return [
+        origin.strip()
+        for origin in raw.split(",")
+        if origin.strip() and "*" not in origin
+    ]
+
+
+def _allowed_origin_regex() -> str:
+    return os.environ.get("ALLOWED_ORIGIN_REGEX", PAGES_ORIGIN_REGEX)
+
+
+token_serializer = URLSafeTimedSerializer(
+    settings.secret_key or "gymcatch-dev-secret-prototype",
+    salt="gymcatch-api-auth",
+)
+
+bearer_scheme = HTTPBearer(auto_error=False)
+
+_storage_instance = None
+_storage_lock = threading.Lock()
+
+
+def _storage():
+    global _storage_instance
+    if _storage_instance is None:
+        with _storage_lock:
+            if _storage_instance is None:
+                _storage_instance = build_storage(settings)
+    return _storage_instance
+
+
+def _owns_job(job_id: str, user_id: int) -> bool:
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        row = conn.execute(
+            "SELECT 1 FROM analyses WHERE job_id = ? AND user_id = ?",
+            (job_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+    return row is not None
+
+
+def _email_exists(email: str) -> bool:
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        row = conn.execute(
+            "SELECT 1 FROM users WHERE LOWER(email) = ?", (email,)
+        ).fetchone()
+    finally:
+        conn.close()
+    return row is not None
+
+
+def _media_url(job_id: str, filename: str, download_name: str | None = None) -> str:
+    """URL file hasil: signed URL Supabase atau endpoint download lokal."""
+    if isinstance(_storage(), SupabaseStorage):
+        return _storage().get_presigned_url(
+            job_key(job_id, filename),
+            download_name=download_name,
+        )
+    return f"/api/download/{job_id}/{Path(filename).as_posix()}"
+
+
+def _artifact_names(job_id: str) -> dict[str, str | None]:
+    """Nama artefak hasil pipeline; fallback nama kanonik untuk Supabase."""
+    folder = OUTPUT_DIR / job_id
+    video_name = next(
+        (f.name for f in sorted(folder.glob("squat_annotated.*"))), None
+    )
+    plot_path = find_angle_plot(folder)
+    csv_path = find_angle_csv(folder)
+    if folder.exists():
+        return {
+            "video": video_name,
+            "plot": plot_path.name if plot_path else None,
+            "csv": csv_path.name if csv_path else None,
+        }
+    return {
+        "video": video_name or "squat_annotated.webm",
+        "plot": plot_path.name if plot_path else JOINT_ANGLE_PNG,
+        "csv": csv_path.name if csv_path else JOINT_ANGLE_CSV,
+    }
+
+
+def _sample_names(job_id: str) -> list[str]:
+    folder = OUTPUT_DIR / job_id
+    if folder.exists():
+        return [f.name for f in sorted(folder.glob("sample_*.jpg"))]
+    return ["sample_start.jpg", "sample_mid.jpg", "sample_end.jpg"]
+
+
+def _timestamp_labels(raw: str) -> tuple[str, str]:
+    bulan_id = (
+        "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+        "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+    )
+    bulan_en = (
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    )
+    try:
+        dt = datetime.fromisoformat(raw)
+        label_id = dt.strftime(f"%d {bulan_id[dt.month - 1]} %Y, %H:%M")
+        label_en = dt.strftime(f"%d {bulan_en[dt.month - 1]} %Y, %H:%M")
+        return label_id, label_en
+    except Exception:
+        return raw, raw
+
+
+def _angle_payload(row) -> tuple[dict | None, dict | None]:
+    stored_angles = _parse_angle_data(row["angle_data"])
+    folder = OUTPUT_DIR / row["job_id"]
+    angle_data = (
+        stored_angles
+        if stored_angles is not None
+        else _read_angle_series(folder)
+    )
+    return angle_data, _chart_angle_series_from_data(angle_data)
+
+
+app = Server(
+    title="GymCatch API",
+    description="JSON API analisis gerakan olahraga GymCatch.",
+    version="1.0.0",
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_allowed_origins(),
+    allow_origin_regex=_allowed_origin_regex(),
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.exception_handler(HTTPException)
+async def _http_exception_json(request, exc: HTTPException):
+    detail = exc.detail
+    payload = detail if isinstance(detail, dict) else {"error": str(detail)}
+    return JSONResponse(
+        status_code=exc.status_code,
+        content=payload,
+        headers=exc.headers,
+    )
+
+
+def _current_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+) -> User:
+    if credentials is None or credentials.scheme.lower() != "bearer":
+        raise _api_error(
+            401,
+            "Authorization bearer token wajib diisi.",
+            "auth_required",
+        )
+    try:
+        payload = token_serializer.loads(
+            credentials.credentials,
+            max_age=API_TOKEN_MAX_AGE,
+        )
+    except SignatureExpired:
+        raise _api_error(401, "Token kedaluwarsa.", "token_expired")
+    except BadSignature:
+        raise _api_error(401, "Token tidak valid.", "token_invalid")
+
+    uid = payload.get("uid")
+    username = payload.get("username")
+    if not isinstance(uid, int):
+        raise _api_error(401, "Token tidak valid.", "token_invalid")
+    user = User.get(uid)
+    if user is None or user.username != username:
+        raise _api_error(401, "User tidak ditemukan.", "user_not_found")
+    return user
+
+
+CurrentUser = Depends(_current_user)
+
+
+@app.get("/")
+def health():
+    return {"status": "ok"}
+
+
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
+    email: str
+
+
+@app.post("/api/register")
+def register(payload: RegisterRequest):
+    username = payload.username.strip()
+    email = payload.email.strip().lower()
+    if not username or not payload.password or not email:
+        raise _api_error(
+            400,
+            "Username, email, dan password wajib diisi.",
+            "missing_fields",
+        )
+    if len(payload.password) < 4:
+        raise _api_error(
+            400,
+            "Password minimal 4 karakter.",
+            "password_short",
+        )
+    if _email_exists(email):
+        raise _api_error(400, "Email sudah dipakai.", "email_taken")
+
+    user = User.create(
+        username,
+        generate_password_hash(payload.password),
+        email=email,
+    )
+    if user is None:
+        raise _api_error(400, "Username sudah dipakai.", "username_taken")
+    return {"user_id": int(user.id), "username": user.username}
+
+
+class LoginRequest(BaseModel):
+    username: str
+    password: str
+
+
+@app.post("/api/login")
+def login(payload: LoginRequest):
+    username = payload.username.strip()
+    user = User.find_by_username(username) if username else None
+    if user is None or not check_password_hash(_get_hash(username), payload.password):
+        raise _api_error(
+            401,
+            "Username atau password salah.",
+            "bad_credentials",
+        )
+    token = token_serializer.dumps(
+        {"uid": int(user.id), "username": user.username}
+    )
+    return {
+        "token": token,
+        "user_id": int(user.id),
+        "username": user.username,
+    }
+
+
+@app.get("/api/me")
+def me(user: User = CurrentUser):
+    return {
+        "user_id": int(user.id),
+        "username": user.username,
+        "videos_used": _user_video_count(int(user.id)),
+        "videos_max": settings.max_videos_per_user,
+    }
+
+
+@app.post("/api/analyze")
+def analyze(
+    video: UploadFile = File(None),
+    movement_type: str = Form("squat_standard"),
+    job_id: str = Form(""),
+    user: User = CurrentUser,
+):
+    if not PROGRESS_JOB_ID_RE.match(job_id):
+        job_id = uuid.uuid4().hex[:12]
+    movement_type = (movement_type or "squat_standard").strip().lower()
+    if movement_type not in _MOVEMENT_GROUP_OF:
+        raise _api_error(400, "Gerakan tidak dikenal.", "bad_movement")
+
+    videos_max = settings.max_videos_per_user
+    if videos_max > 0:
+        videos_used = _user_video_count(int(user.id))
+        if videos_used >= videos_max:
+            raise _api_error(
+                429,
+                (
+                    f"Kuota video tercapai ({videos_used}/{videos_max}). "
+                    "Hapus video lama untuk mengunggah lagi."
+                ),
+                "quota_exceeded",
+            )
+
+    if video is None or not video.filename:
+        raise _api_error(
+            400,
+            "Tidak ada file video yang diunggah.",
+            "no_video",
+        )
+    suffix = Path(video.filename).suffix.lower()
+    if suffix not in ALLOWED_EXTENSIONS:
+        raise _api_error(
+            400,
+            "Format tidak didukung. Gunakan mp4 atau mov.",
+            "bad_format",
+        )
+
+    data = video.file.read()
+    size_mb = len(data) / (1024 * 1024)
+    if size_mb > MAX_FILE_SIZE_MB:
+        raise _api_error(
+            400,
+            (
+                f"Ukuran file {size_mb:.1f} MB melebihi batas "
+                f"{MAX_FILE_SIZE_MB} MB."
+            ),
+            "too_large",
+        )
+
+    tmp_path: Path | None = None
+    out_dir = OUTPUT_DIR / f"req_{uuid.uuid4().hex[:12]}"
+    try:
+        with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
+            tmp.write(data)
+            tmp_path = Path(tmp.name)
+
+        with ANALYSIS_LOCK:
+            result = analyze_video(
+                video_path=tmp_path,
+                model_path=DEFAULT_MODEL_PATH,
+                output_dir=str(out_dir),
+                movement_type=movement_type,
+            )
+    except PipelineError as exc:
+        shutil.rmtree(out_dir, ignore_errors=True)
+        raise _api_error(
+            422,
+            f"Gagal menganalisis video: {exc}",
+            "pipeline_error",
+        )
+    except Exception as exc:  # noqa: BLE001
+        shutil.rmtree(out_dir, ignore_errors=True)
+        raise _api_error(
+            500,
+            f"Terjadi kesalahan tak terduga: {exc}",
+            "server_error",
+        )
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            try:
+                tmp_path.unlink()
+            except OSError:
+                pass
+
+    job_dir = result.annotated_video_path.parent
+    job_id = job_dir.name
+    try:
+        _storage().save_job(job_dir, job_id)
+    except (StorageError, OSError) as exc:
+        shutil.rmtree(out_dir, ignore_errors=True)
+        raise _api_error(
+            500,
+            f"Gagal menyimpan hasil analisis: {exc}",
+            "storage_error",
+        )
+
+    left = result.left_analysis
+    right = result.right_analysis
+    if result.display_mode == "both":
+        primary = left if left.rep_count >= right.rep_count else right
+    elif result.display_mode == "left":
+        primary = left
+    elif result.display_mode == "right":
+        primary = right
+    else:
+        primary = left
+
+    if result.score_side in ("kiri", "kanan"):
+        primary = left if result.score_side == "kiri" else right
+
+    reps_value = (
+        0 if result.metric_kind in ("hold", "sequence") else primary.rep_count
+    )
+
+    samples = [
+        _media_url(job_id, path.name)
+        for path in result.sample_frames
+        if path is not None and Path(path).exists()
+    ]
+    plot_name = (
+        result.plot_path.name
+        if result.plot_path is not None and Path(result.plot_path).exists()
+        else None
+    )
+    video_name = result.annotated_video_path.name
+    video_url = _media_url(job_id, video_name)
+    plot_url = _media_url(job_id, plot_name) if plot_name else None
+    angle_payload = {
+        "mode": result.display_mode,
+        "left": list(result.left_angles),
+        "right": list(result.right_angles),
+    }
+
+    try:
+        with ANALYSIS_LOCK:
+            conn = sqlite3.connect(DB_PATH)
+            try:
+                conn.execute(
+                    "INSERT INTO analyses (job_id, timestamp, video_name, score,"
+                    " score_label, reps, rom, stability, consistency, feedbacks,"
+                    " folder_path, user_id, movement_type, duration_sec,"
+                    " exercise_type, movement_control, metric_kind,"
+                    " metric_details, angle_data)"
+                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    (
+                        job_id,
+                        datetime.now().isoformat(timespec="seconds"),
+                        video.filename,
+                        round(result.score, 1) if result.score is not None else None,
+                        result.score_label,
+                        reps_value,
+                        round(primary.rom, 1) if primary.rom is not None else None,
+                        round(result.stability),
+                        (
+                            round(primary.consistency, 3)
+                            if primary.consistency is not None
+                            else None
+                        ),
+                        json.dumps(list(result.feedback_list), ensure_ascii=False),
+                        f"output/{job_id}",
+                        int(user.id),
+                        result.movement_type,
+                        round(result.duration_sec, 1),
+                        result.exercise_type,
+                        (
+                            round(result.movement_control, 1)
+                            if result.movement_control is not None
+                            else None
+                        ),
+                        result.metric_kind,
+                        (
+                            json.dumps(result.metric_details, ensure_ascii=False)
+                            if result.metric_details is not None
+                            else None
+                        ),
+                        json.dumps(angle_payload, ensure_ascii=False),
+                    ),
+                )
+                conn.commit()
+            finally:
+                conn.close()
+    except Exception as exc:  # noqa: BLE001 — history gagal tidak membatalkan analisis
+        print(f"[WARN] Gagal menyimpan history: {exc}")
+
+    return {
+        "job_id": job_id,
+        "score": round(result.score, 1) if result.score is not None else None,
+        "score_label": result.score_label,
+        "reps": reps_value,
+        "metric_kind": result.metric_kind,
+        "metric_details": result.metric_details,
+        "rom": round(primary.rom, 1) if primary.rom is not None else None,
+        "stability": round(result.stability),
+        "consistency": (
+            round(primary.consistency, 3)
+            if primary.consistency is not None
+            else None
+        ),
+        "duration_sec": round(result.duration_sec, 1),
+        "movement_control": (
+            round(result.movement_control, 1)
+            if result.movement_control is not None
+            else None
+        ),
+        "movement_control_details": result.movement_control_details,
+        "side": primary.side,
+        "movement_type": result.movement_type,
+        "exercise_type": result.exercise_type,
+        "feedbacks": list(result.feedback_list),
+        "process_sec": round(result.process_sec, 2),
+        "samples": samples,
+        "plot_url": plot_url,
+        "video_url": video_url,
+        "is_browser_playable": video_name.lower().endswith(".webm"),
+        "angle_data": angle_payload,
+    }
+
+
+@app.get("/api/history")
+def history(user: User = CurrentUser):
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        rows = conn.execute(
+            "SELECT id, job_id, timestamp, video_name, score, score_label, reps,"
+            " rom, consistency, stability, folder_path, movement_type,"
+            " duration_sec, exercise_type, metric_kind, metric_details,"
+            " angle_data"
+            " FROM analyses WHERE user_id = ?"
+            " ORDER BY timestamp DESC, id DESC LIMIT 50",
+            (int(user.id),),
+        ).fetchall()
+    finally:
+        conn.close()
+
+    data = []
+    for row in rows:
+        angle_data, angle_series = _angle_payload(row)
+        timestamp_label, timestamp_label_en = _timestamp_labels(row["timestamp"])
+        artifacts = _artifact_names(row["job_id"])
+        data.append(
+            {
+                "id": row["id"],
+                "job_id": row["job_id"],
+                "timestamp": row["timestamp"],
+                "timestamp_label": timestamp_label,
+                "timestamp_label_en": timestamp_label_en,
+                "original_name": row["video_name"],
+                "score": row["score"],
+                "score_label": row["score_label"],
+                "score_label_en": _score_label_en(row["score_label"]),
+                "reps": row["reps"],
+                "rom": row["rom"],
+                "stability": row["stability"],
+                "consistency": row["consistency"],
+                "movement_type": row["movement_type"],
+                "movement_label": _movement_label(row["movement_type"]),
+                "duration_sec": row["duration_sec"],
+                "exercise_type": row["exercise_type"],
+                "metric_kind": row["metric_kind"],
+                "metric": _parse_metric_details(row["metric_details"]),
+                "angle_data": angle_data,
+                "angle_series": angle_series,
+                "files": artifacts,
+            }
+        )
+    return {"items": data, "count": len(data)}
+
+
+@app.get("/api/result/{job_id}")
+def result_detail(job_id: str, user: User = CurrentUser):
+    if not JOB_ID_RE.match(job_id):
+        raise _api_error(404, "Riwayat tidak ditemukan.", "not_found")
+    if not _owns_job(job_id, int(user.id)):
+        raise _api_error(404, "Riwayat tidak ditemukan.", "not_found")
+
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        row = conn.execute(
+            "SELECT * FROM analyses WHERE job_id = ? AND user_id = ?",
+            (job_id, int(user.id)),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        raise _api_error(404, "Riwayat tidak ditemukan.", "not_found")
+
+    try:
+        feedbacks = json.loads(row["feedbacks"]) if row["feedbacks"] else []
+    except (ValueError, TypeError):
+        feedbacks = []
+
+    artifacts = _artifact_names(job_id)
+    video_name = artifacts["video"]
+    plot_name = artifacts["plot"]
+    csv_name = artifacts["csv"]
+    angle_data, angle_series = _angle_payload(row)
+    timestamp_label, timestamp_label_en = _timestamp_labels(row["timestamp"])
+
+    return {
+        "job_id": row["job_id"],
+        "timestamp": row["timestamp"],
+        "timestamp_label": timestamp_label,
+        "timestamp_label_en": timestamp_label_en,
+        "original_name": row["video_name"],
+        "score": row["score"],
+        "score_label": row["score_label"],
+        "score_label_en": _score_label_en(row["score_label"]),
+        "reps": row["reps"],
+        "rom": row["rom"],
+        "stability": row["stability"],
+        "consistency": row["consistency"],
+        "movement_type": row["movement_type"],
+        "movement_label": _movement_label(row["movement_type"]),
+        "duration_sec": row["duration_sec"],
+        "exercise_type": row["exercise_type"],
+        "metric_kind": row["metric_kind"],
+        "metric": _parse_metric_details(row["metric_details"]),
+        "movement_control": row["movement_control"],
+        "feedbacks": feedbacks,
+        "feedbacks_en": feedbacks_en(feedbacks),
+        "files": artifacts,
+        "samples": _sample_names(job_id),
+        "video_url": _media_url(job_id, video_name) if video_name else None,
+        "plot_url": _media_url(job_id, plot_name) if plot_name else None,
+        "csv_url": (
+            _media_url(job_id, csv_name, download_name=csv_name)
+            if csv_name
+            else None
+        ),
+        "angle_data": angle_data,
+        "angle_series": angle_series,
+        "is_browser_playable": bool(
+            video_name and video_name.lower().endswith(".webm")
+        ),
+    }
+
+
+@app.get("/api/download/{job_id}/{file_path:path}")
+def download_file(job_id: str, file_path: str, user: User = CurrentUser):
+    if not JOB_ID_RE.match(job_id):
+        raise _api_error(404, "File tidak ditemukan.", "not_found")
+    if not _owns_job(job_id, int(user.id)):
+        raise _api_error(404, "File tidak ditemukan.", "not_found")
+
+    relative = Path(file_path.strip("/"))
+    if not relative.name or ".." in relative.parts or relative.is_absolute():
+        raise _api_error(404, "File tidak ditemukan.", "not_found")
+    filename = relative.as_posix()
+
+    if isinstance(_storage(), SupabaseStorage):
+        try:
+            url = _storage().get_presigned_url(
+                job_key(job_id, filename),
+                download_name=relative.name,
+            )
+        except StorageError as exc:
+            raise _api_error(
+                500,
+                f"Gagal membuat signed URL: {exc}",
+                "storage_error",
+            )
+        return RedirectResponse(url, status_code=302)
+
+    target = (OUTPUT_DIR / job_id / relative).resolve()
+    job_root = (OUTPUT_DIR / job_id).resolve()
+    if job_root not in target.parents or not target.is_file():
+        raise _api_error(404, "File tidak ditemukan.", "not_found")
+    return FileResponse(target, filename=relative.name, as_attachment=True)
+
+
+@app.post("/api/delete/{job_id}")
+def delete_analysis(job_id: str, user: User = CurrentUser):
+    if not JOB_ID_RE.match(job_id):
+        raise _api_error(404, "Riwayat tidak ditemukan.", "not_found")
+    if not _owns_job(job_id, int(user.id)):
+        raise _api_error(404, "Riwayat tidak ditemukan.", "not_found")
+
+    try:
+        _storage().delete_prefix(job_key(job_id))
+    except (StorageError, OSError) as exc:
+        raise _api_error(
+            500,
+            f"Gagal menghapus artefak analisis: {exc}",
+            "storage_error",
+        )
+
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        conn.execute(
+            "DELETE FROM analyses WHERE job_id = ? AND user_id = ?",
+            (job_id, int(user.id)),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+    shutil.rmtree(OUTPUT_DIR / job_id, ignore_errors=True)
+    return Response(status_code=204)
+
+
+if __name__ == "__main__":
+    app.launch(
+        server_name="0.0.0.0",
+        server_port=7860,
+        show_error=True,
+        ssr_mode=False,
+    )
