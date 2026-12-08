@@ -1,6 +1,6 @@
-# WARNING: Logic mirrors app_flask.py. Sync required jika mengubah route di salah satu.
+# WARNING: Logic mirrors the Flask UI app. Sync required jika mengubah route di salah satu.
 # TODO: extract to src/services/ post-demo.
-# Importing app_flask triggers init_db() at module level (idempotent). Safe & intentional.
+# DB via src.db (SQLAlchemy dual-dialect); init_db() dipanggil module-level di bawah.
 
 """JSON API GymCatch untuk Hugging Face Spaces (Gradio Server mode).
 
@@ -33,6 +33,7 @@ import os
 os.environ.setdefault("GRADIO_SSR_MODE", "false")
 
 import json
+import re
 import shutil
 import sqlite3
 import tempfile
@@ -69,25 +70,53 @@ from src.storage import (
     job_key,
 )
 
-# Import ini sengaja memicu init_db() (lihat header). Dipakai ulang untuk
-# schema, helper DB, dan konstanta gerakan agar tidak duplikasi lebih jauh.
-from app_flask import (
-    ALLOWED_EXTENSIONS,
-    ANALYSIS_LOCK,
+# Helper DB, schema, dan konstanta gerakan kini tinggal di src.db /
+# src.movements.catalog — modul Flask UI tidak lagi diimpor di sini
+# (menghindari side-effect Flask app + init ganda di HF).
+from src.db import (
     DB_PATH,
-    JOB_ID_RE,
-    PROGRESS_JOB_ID_RE,
     User,
-    _MOVEMENT_GROUP_OF,
-    _chart_angle_series_from_data,
-    _get_hash,
-    _movement_label,
-    _parse_angle_data,
-    _parse_metric_details,
-    _read_angle_series,
-    _score_label_en,
-    _user_video_count,
+    chart_angle_series_from_data,
+    count_user_analyses,
+    create_user,
+    get_user_by_id,
+    get_user_by_username,
+    get_user_password_hash,
+    init_db,
+    parse_angle_data,
+    parse_metric_details,
+    read_angle_series,
+    score_label_en,
 )
+from src.movements.catalog import MOVEMENT_GROUP_OF, movement_label
+
+ALLOWED_EXTENSIONS = {".mp4", ".mov"}
+JOB_ID_RE = re.compile(r"^req_[0-9a-f]{12}$")
+PROGRESS_JOB_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+
+# Mencegah 2 analisis berjalan bersamaan (MediaPipe & writer tidak thread-safe).
+ANALYSIS_LOCK = threading.Lock()
+
+# Alias lokal: call sites lama tidak berubah; DB path dibaca saat call
+# agar monkeypatch app_hf.DB_PATH pada test tetap dihormati.
+_MOVEMENT_GROUP_OF = MOVEMENT_GROUP_OF
+_movement_label = movement_label
+_parse_angle_data = parse_angle_data
+_parse_metric_details = parse_metric_details
+_read_angle_series = read_angle_series
+_chart_angle_series_from_data = chart_angle_series_from_data
+_score_label_en = score_label_en
+
+
+def _get_hash(username: str) -> str:
+    return get_user_password_hash(username, db_path=DB_PATH)
+
+
+def _user_video_count(user_id) -> int:
+    return count_user_analyses(user_id, db_path=DB_PATH)
+
+
+init_db()
 
 OUTPUT_DIR = settings.output_dir
 MAX_FILE_SIZE_MB = settings.max_file_size_mb
@@ -327,7 +356,7 @@ def _current_user(
     username = payload.get("username")
     if not isinstance(uid, int):
         raise _api_error(401, "Token tidak valid.", "token_invalid")
-    user = User.get(uid)
+    user = get_user_by_id(uid, db_path=DB_PATH)
     if user is None or user.username != username:
         raise _api_error(401, "User tidak ditemukan.", "user_not_found")
     return user
@@ -366,10 +395,11 @@ def register(payload: RegisterRequest):
     if _email_exists(email):
         raise _api_error(400, "Email sudah dipakai.", "email_taken")
 
-    user = User.create(
+    user = create_user(
         username,
         generate_password_hash(payload.password),
         email=email,
+        db_path=DB_PATH,
     )
     if user is None:
         raise _api_error(400, "Username sudah dipakai.", "username_taken")
@@ -403,7 +433,7 @@ class ResetPasswordRequest(BaseModel):
 @app.post("/api/login")
 def login(payload: LoginRequest):
     username = payload.username.strip()
-    user = User.find_by_username(username) if username else None
+    user = get_user_by_username(username, db_path=DB_PATH) if username else None
     if user is None or not check_password_hash(_get_hash(username), payload.password):
         raise _api_error(
             401,
