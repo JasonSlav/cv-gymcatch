@@ -35,7 +35,6 @@ os.environ.setdefault("GRADIO_SSR_MODE", "false")
 import json
 import re
 import shutil
-import sqlite3
 import tempfile
 import threading
 import uuid
@@ -57,6 +56,7 @@ from gradio import Server
 import spaces
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 from pydantic import BaseModel
+from sqlalchemy import text
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from src.config import settings
@@ -74,11 +74,13 @@ from src.storage import (
 # src.movements.catalog — modul Flask UI tidak lagi diimpor di sini
 # (menghindari side-effect Flask app + init ganda di HF).
 from src.db import (
+    Analysis,
     DB_PATH,
     User,
     chart_angle_series_from_data,
     count_user_analyses,
     create_user,
+    get_session,
     get_user_by_id,
     get_user_by_username,
     get_user_password_hash,
@@ -172,47 +174,44 @@ def _storage():
 
 
 def _owns_job(job_id: str, user_id: int) -> bool:
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        row = conn.execute(
-            "SELECT 1 FROM analyses WHERE job_id = ? AND user_id = ?",
-            (job_id, user_id),
-        ).fetchone()
-    finally:
-        conn.close()
+    with get_session(db_path=DB_PATH) as session:
+        row = session.execute(
+            text(
+                "SELECT 1 FROM analyses"
+                " WHERE job_id = :job_id AND user_id = :user_id"
+            ),
+            {"job_id": job_id, "user_id": user_id},
+        ).first()
     return row is not None
 
 
 def _email_exists(email: str) -> bool:
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        row = conn.execute(
-            "SELECT 1 FROM users WHERE LOWER(email) = ?", (email,)
-        ).fetchone()
-    finally:
-        conn.close()
+    with get_session(db_path=DB_PATH) as session:
+        row = session.execute(
+            text("SELECT 1 FROM users WHERE LOWER(email) = :email"),
+            {"email": email},
+        ).first()
     return row is not None
 
 
 def _profile_payload(user_id: int) -> dict:
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        row = conn.execute(
-            "SELECT username, email, first_name, last_name, job_title, full_name"
-            " FROM users WHERE id = ?",
-            (user_id,),
-        ).fetchone()
-    finally:
-        conn.close()
+    with get_session(db_path=DB_PATH) as session:
+        row = session.execute(
+            text(
+                "SELECT username, email, first_name, last_name, job_title, full_name"
+                " FROM users WHERE id = :user_id"
+            ),
+            {"user_id": user_id},
+        ).mappings().first()
     if row is None:
         return {}
     return {
-        "username": row[0] or "",
-        "email": row[1] or "",
-        "first_name": row[2] or "",
-        "last_name": row[3] or "",
-        "job_title": row[4] or "",
-        "full_name": row[5] or "",
+        "username": row["username"] or "",
+        "email": row["email"] or "",
+        "first_name": row["first_name"] or "",
+        "last_name": row["last_name"] or "",
+        "job_title": row["job_title"] or "",
+        "full_name": row["full_name"] or "",
     }
 
 
@@ -456,22 +455,19 @@ def forgot_password(payload: ForgotPasswordRequest):
     if not email:
         raise _api_error(400, "Email wajib diisi.", "missing_fields")
 
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        row = conn.execute(
-            "SELECT id, username FROM users WHERE LOWER(email) = ?",
-            (email,),
-        ).fetchone()
-    finally:
-        conn.close()
+    with get_session(db_path=DB_PATH) as session:
+        row = session.execute(
+            text("SELECT id, username FROM users WHERE LOWER(email) = :email"),
+            {"email": email},
+        ).mappings().first()
 
     if row is None:
         raise _api_error(404, "Email tidak ditemukan.", "email_not_found")
 
     token = reset_serializer.dumps(
-        {"uid": int(row[0]), "email": email, "username": row[1]}
+        {"uid": int(row["id"]), "email": email, "username": row["username"]}
     )
-    return {"token": token, "username": row[1], "email": email}
+    return {"token": token, "username": row["username"], "email": email}
 
 
 @app.post("/api/reset-password")
@@ -504,20 +500,19 @@ def reset_password(payload: ResetPasswordRequest):
             "password_mismatch",
         )
 
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        exists = conn.execute(
-            "SELECT id FROM users WHERE id = ?", (uid,)
-        ).fetchone()
+    with get_session(db_path=DB_PATH) as session:
+        exists = session.execute(
+            text("SELECT id FROM users WHERE id = :uid"), {"uid": uid}
+        ).first()
         if exists is None:
             raise _api_error(400, "Link reset tidak valid.", "reset_invalid")
-        conn.execute(
-            "UPDATE users SET password_hash = ? WHERE id = ?",
-            (generate_password_hash(payload.new_password), uid),
+        session.execute(
+            text("UPDATE users SET password_hash = :password_hash WHERE id = :uid"),
+            {
+                "password_hash": generate_password_hash(payload.new_password),
+                "uid": uid,
+            },
         )
-        conn.commit()
-    finally:
-        conn.close()
 
     return {"status": "ok"}
 
@@ -547,26 +542,28 @@ def update_profile(
     old_password = payload.old_password or ""
     new_password = payload.new_password or ""
 
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        row = conn.execute(
-            "SELECT email, password_hash FROM users WHERE id = ?",
-            (int(user.id),),
-        ).fetchone()
+    with get_session(db_path=DB_PATH) as session:
+        row = session.execute(
+            text("SELECT email, password_hash FROM users WHERE id = :user_id"),
+            {"user_id": int(user.id)},
+        ).mappings().first()
         if row is None:
             raise _api_error(401, "User tidak ditemukan.", "user_not_found")
 
-        new_email = email if email else (row[0] or "")
-        if email and email != (row[0] or ""):
-            duplicate = conn.execute(
-                "SELECT id FROM users WHERE LOWER(email) = ? AND id != ?",
-                (email, int(user.id)),
-            ).fetchone()
+        new_email = email if email else (row["email"] or "")
+        if email and email != (row["email"] or ""):
+            duplicate = session.execute(
+                text(
+                    "SELECT id FROM users"
+                    " WHERE LOWER(email) = :email AND id != :user_id"
+                ),
+                {"email": email, "user_id": int(user.id)},
+            ).first()
             if duplicate is not None:
                 raise _api_error(400, "Email sudah dipakai.", "email_taken")
 
         if new_password:
-            if not check_password_hash(row[1], old_password):
+            if not check_password_hash(row["password_hash"], old_password):
                 raise _api_error(
                     400,
                     "Password lama salah.",
@@ -578,27 +575,30 @@ def update_profile(
                     "Password baru minimal 4 karakter.",
                     "password_short",
                 )
-            conn.execute(
-                "UPDATE users SET password_hash = ? WHERE id = ?",
-                (generate_password_hash(new_password), int(user.id)),
+            session.execute(
+                text("UPDATE users SET password_hash = :password_hash WHERE id = :user_id"),
+                {
+                    "password_hash": generate_password_hash(new_password),
+                    "user_id": int(user.id),
+                },
             )
 
         full_name = f"{first_name} {last_name}".strip()
-        conn.execute(
-            "UPDATE users SET first_name = ?, last_name = ?, job_title = ?,"
-            " email = ?, full_name = ? WHERE id = ?",
-            (
-                first_name,
-                last_name,
-                job_title,
-                new_email,
-                full_name,
-                int(user.id),
+        session.execute(
+            text(
+                "UPDATE users SET first_name = :first_name, last_name = :last_name,"
+                " job_title = :job_title, email = :email, full_name = :full_name"
+                " WHERE id = :user_id"
             ),
+            {
+                "first_name": first_name,
+                "last_name": last_name,
+                "job_title": job_title,
+                "email": new_email,
+                "full_name": full_name,
+                "user_id": int(user.id),
+            },
         )
-        conn.commit()
-    finally:
-        conn.close()
 
     profile = _profile_payload(int(user.id))
     return {
@@ -747,52 +747,52 @@ def analyze(
 
     try:
         with ANALYSIS_LOCK:
-            conn = sqlite3.connect(DB_PATH)
-            try:
-                conn.execute(
-                    "INSERT INTO analyses (job_id, timestamp, video_name, score,"
-                    " score_label, reps, rom, stability, consistency, feedbacks,"
-                    " folder_path, user_id, movement_type, duration_sec,"
-                    " exercise_type, movement_control, metric_kind,"
-                    " metric_details, angle_data)"
-                    " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                    (
-                        job_id,
-                        datetime.now().isoformat(timespec="seconds"),
-                        video.filename,
-                        round(result.score, 1) if result.score is not None else None,
-                        result.score_label,
-                        reps_value,
-                        round(primary.rom, 1) if primary.rom is not None else None,
-                        round(result.stability),
-                        (
+            with get_session(db_path=DB_PATH) as session:
+                session.add(
+                    Analysis(
+                        job_id=job_id,
+                        timestamp=datetime.now().isoformat(timespec="seconds"),
+                        video_name=video.filename,
+                        score=(
+                            round(result.score, 1)
+                            if result.score is not None
+                            else None
+                        ),
+                        score_label=result.score_label,
+                        reps=reps_value,
+                        rom=(
+                            round(primary.rom, 1)
+                            if primary.rom is not None
+                            else None
+                        ),
+                        stability=round(result.stability),
+                        consistency=(
                             round(primary.consistency, 3)
                             if primary.consistency is not None
                             else None
                         ),
-                        json.dumps(list(result.feedback_list), ensure_ascii=False),
-                        f"output/{job_id}",
-                        int(user.id),
-                        result.movement_type,
-                        round(result.duration_sec, 1),
-                        result.exercise_type,
-                        (
+                        feedbacks=json.dumps(
+                            list(result.feedback_list), ensure_ascii=False
+                        ),
+                        folder_path=f"output/{job_id}",
+                        user_id=int(user.id),
+                        movement_type=result.movement_type,
+                        duration_sec=round(result.duration_sec, 1),
+                        exercise_type=result.exercise_type,
+                        movement_control=(
                             round(result.movement_control, 1)
                             if result.movement_control is not None
                             else None
                         ),
-                        result.metric_kind,
-                        (
+                        metric_kind=result.metric_kind,
+                        metric_details=(
                             json.dumps(result.metric_details, ensure_ascii=False)
                             if result.metric_details is not None
                             else None
                         ),
-                        json.dumps(angle_payload, ensure_ascii=False),
-                    ),
+                        angle_data=json.dumps(angle_payload, ensure_ascii=False),
+                    )
                 )
-                conn.commit()
-            finally:
-                conn.close()
     except Exception as exc:  # noqa: BLE001 — history gagal tidak membatalkan analisis
         print(f"[WARN] Gagal menyimpan history: {exc}")
 
@@ -832,20 +832,18 @@ def analyze(
 
 @app.get("/api/history")
 def history(user: User = CurrentUser):
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    try:
-        rows = conn.execute(
-            "SELECT id, job_id, timestamp, video_name, score, score_label, reps,"
-            " rom, consistency, stability, folder_path, movement_type,"
-            " duration_sec, exercise_type, metric_kind, metric_details,"
-            " angle_data"
-            " FROM analyses WHERE user_id = ?"
-            " ORDER BY timestamp DESC, id DESC LIMIT 50",
-            (int(user.id),),
-        ).fetchall()
-    finally:
-        conn.close()
+    with get_session(db_path=DB_PATH) as session:
+        rows = session.execute(
+            text(
+                "SELECT id, job_id, timestamp, video_name, score, score_label, reps,"
+                " rom, consistency, stability, folder_path, movement_type,"
+                " duration_sec, exercise_type, metric_kind, metric_details,"
+                " angle_data"
+                " FROM analyses WHERE user_id = :user_id"
+                " ORDER BY timestamp DESC, id DESC LIMIT 50"
+            ),
+            {"user_id": int(user.id)},
+        ).mappings().all()
 
     data = []
     for row in rows:
@@ -900,15 +898,14 @@ def rename_analysis(
     if not new_name:
         raise _api_error(400, "Nama file wajib diisi.", "missing_fields")
 
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        conn.execute(
-            "UPDATE analyses SET video_name = ? WHERE job_id = ? AND user_id = ?",
-            (new_name, job_id, int(user.id)),
+    with get_session(db_path=DB_PATH) as session:
+        session.execute(
+            text(
+                "UPDATE analyses SET video_name = :video_name"
+                " WHERE job_id = :job_id AND user_id = :user_id"
+            ),
+            {"video_name": new_name, "job_id": job_id, "user_id": int(user.id)},
         )
-        conn.commit()
-    finally:
-        conn.close()
 
     return {"job_id": job_id, "original_name": new_name}
 
@@ -920,15 +917,11 @@ def result_detail(job_id: str, user: User = CurrentUser):
     if not _owns_job(job_id, int(user.id)):
         raise _api_error(404, "Riwayat tidak ditemukan.", "not_found")
 
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    try:
-        row = conn.execute(
-            "SELECT * FROM analyses WHERE job_id = ? AND user_id = ?",
-            (job_id, int(user.id)),
-        ).fetchone()
-    finally:
-        conn.close()
+    with get_session(db_path=DB_PATH) as session:
+        row = session.execute(
+            text("SELECT * FROM analyses WHERE job_id = :job_id AND user_id = :user_id"),
+            {"job_id": job_id, "user_id": int(user.id)},
+        ).mappings().first()
     if row is None:
         raise _api_error(404, "Riwayat tidak ditemukan.", "not_found")
 
@@ -1032,15 +1025,11 @@ def delete_analysis(job_id: str, user: User = CurrentUser):
             "storage_error",
         )
 
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        conn.execute(
-            "DELETE FROM analyses WHERE job_id = ? AND user_id = ?",
-            (job_id, int(user.id)),
+    with get_session(db_path=DB_PATH) as session:
+        session.execute(
+            text("DELETE FROM analyses WHERE job_id = :job_id AND user_id = :user_id"),
+            {"job_id": job_id, "user_id": int(user.id)},
         )
-        conn.commit()
-    finally:
-        conn.close()
 
     shutil.rmtree(OUTPUT_DIR / job_id, ignore_errors=True)
     return Response(status_code=204)

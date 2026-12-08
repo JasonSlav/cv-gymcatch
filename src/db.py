@@ -156,9 +156,11 @@ def _engine_for(db_path=None) -> Engine:
 engine = _create_engine(settings.database_url)
 _ENGINES[_url_from_db_path(None)] = engine
 
-# Path DB default; modul app (mis. app_hf) mengimpor nama ini agar tetap
-# bisa di-patch per-test (monkeypatch app_hf.DB_PATH).
-DB_PATH = settings.db_path
+# URL database default (settings.database_url); modul app (mis. app_hf)
+# mengimpor nama ini agar tetap bisa di-patch per-test (monkeypatch
+# app_hf.DB_PATH). Nilai berupa URL (sqlite:///... atau postgresql://...)
+# ATAU Path file — keduanya dinormalisasi oleh _url_from_db_path.
+DB_PATH = settings.database_url
 
 
 @contextmanager
