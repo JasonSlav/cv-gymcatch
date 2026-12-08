@@ -26,5 +26,9 @@ gradio==6.10.0
 # --- Storage (Supabase Storage) ---
 supabase==2.33.0
 
+# --- Database (SQLite lokal / Postgres Supabase) ---
+SQLAlchemy==2.0.41
+psycopg[binary]==3.2.9
+
 # --- Environment ---
 python-dotenv==1.2.4
