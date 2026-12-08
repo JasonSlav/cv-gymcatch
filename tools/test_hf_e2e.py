@@ -120,6 +120,10 @@ def main() -> int:
         return 1
 
     session = requests.Session()
+    # Kontingensi: kalau HF menolak X-HF-Authorization (401 di layer platform),
+    # switch ke {"Authorization": f"Bearer {hf_token}"} dan ubah ekspektasi
+    # 2 edge test "without JWT" dari auth_required -> token_invalid.
+    # app_hf._extract_app_token membaca X-App-Token dulu, fallback Authorization.
     session.headers.update({HF_AUTH_HEADER: f"Bearer {hf_token}"})
     session.headers.update({"User-Agent": "gymcatch-hf-e2e/1.0"})
 
@@ -173,7 +177,7 @@ def main() -> int:
         start = time.perf_counter()
         response = session.get(
             f"{base_url}/api/me",
-            headers={"Authorization": f"Bearer {app_token}"},
+            headers={"X-App-Token": f"Bearer {app_token}"},
             timeout=60,
         )
         _print_response(name, response, start)
@@ -193,7 +197,7 @@ def main() -> int:
             data = {"movement_type": "squat_standard"}
             response = session.post(
                 f"{base_url}/api/analyze",
-                headers={"Authorization": f"Bearer {app_token}"},
+                headers={"X-App-Token": f"Bearer {app_token}"},
                 files=files,
                 data=data,
                 timeout=180,
@@ -213,7 +217,7 @@ def main() -> int:
         start = time.perf_counter()
         response = session.get(
             f"{base_url}/api/history",
-            headers={"Authorization": f"Bearer {app_token}"},
+            headers={"X-App-Token": f"Bearer {app_token}"},
             timeout=60,
         )
         _print_response(name, response, start)
@@ -234,7 +238,7 @@ def main() -> int:
         start = time.perf_counter()
         response = session.get(
             f"{base_url}/api/result/{job_id}",
-            headers={"Authorization": f"Bearer {app_token}"},
+            headers={"X-App-Token": f"Bearer {app_token}"},
             timeout=60,
         )
         _print_response(name, response, start)
@@ -249,7 +253,7 @@ def main() -> int:
         start = time.perf_counter()
         result_response = session.get(
             f"{base_url}/api/result/{job_id}",
-            headers={"Authorization": f"Bearer {app_token}"},
+            headers={"X-App-Token": f"Bearer {app_token}"},
             timeout=60,
         )
         _require_status(result_response, 200)
@@ -257,7 +261,7 @@ def main() -> int:
         filename = str(_require_key(files, "video"))
         response = session.get(
             f"{base_url}/api/download/{job_id}/{filename}",
-            headers={"Authorization": f"Bearer {app_token}"},
+            headers={"X-App-Token": f"Bearer {app_token}"},
             timeout=180,
             allow_redirects=True,
         )
@@ -271,7 +275,7 @@ def main() -> int:
         start = time.perf_counter()
         response = session.post(
             f"{base_url}/api/delete/{job_id}",
-            headers={"Authorization": f"Bearer {app_token}"},
+            headers={"X-App-Token": f"Bearer {app_token}"},
             timeout=120,
         )
         _print_response(name, response, start)
@@ -284,7 +288,7 @@ def main() -> int:
         start = time.perf_counter()
         response = session.get(
             f"{base_url}/api/history",
-            headers={"Authorization": f"Bearer {app_token}"},
+            headers={"X-App-Token": f"Bearer {app_token}"},
             timeout=60,
         )
         _print_response(name, response, start)
@@ -357,7 +361,7 @@ def main() -> int:
         other_job_id = f"req_{os.urandom(6).hex()}"
         response = session.get(
             f"{base_url}/api/result/{other_job_id}",
-            headers={"Authorization": f"Bearer {app_token}"},
+            headers={"X-App-Token": f"Bearer {app_token}"},
             timeout=60,
         )
         _print_response(name, response, start)
