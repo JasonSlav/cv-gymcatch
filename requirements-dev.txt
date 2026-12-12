@@ -2,3 +2,10 @@
 pytest==9.1.1
 iniconfig==2.3.1
 pluggy==1.7.0
+
+# Dependensi HF/API untuk test app_hf (FastAPI + Gradio Server)
+fastapi==0.163.2
+gradio==6.10.0
+spaces==0.53.0
+httpx==0.28.1
+python-multipart==0.0.34

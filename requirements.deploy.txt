@@ -21,7 +21,11 @@ flatbuffers==25.12.19
 protobuf==5.29.6
 
 # --- Server API (Gradio Server mode) ---
+fastapi==0.163.2
 gradio==6.10.0
+spaces==0.53.0
+httpx==0.28.1
+python-multipart==0.0.34
 
 # --- Storage (Supabase Storage) ---
 supabase==2.33.0
